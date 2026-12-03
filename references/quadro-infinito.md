@@ -10,7 +10,12 @@ e a ponta `assets/quadro-infinito/exemplo/funnel-hacking/laboratorio-exemplo/`.
 O **quadro infinito** é o painel visual de UM caso pesquisado: uma página HTML única
 (`<alvo>/QUADRO-INFINITO-<ALVO>.html`) que abre com dois cliques, sem internet, e mostra o funil inteiro (etapas,
 ligações, preços, promessas, prints, vídeos, transcrições, escada de valor, anúncios, VSLs, concorrentes, pontas e as
-marcas à mão). A lista de todos os casos fica em `funnel-hacking/CASOS-HACKEADOS.html` (refeita a cada montagem).
+marcas à mão). A lista de todos os casos fica em `[pasta-do-funnel-hacking]/CASOS-HACKEADOS.html` (refeita a cada montagem).
+
+`[pasta-do-funnel-hacking]` = a pasta fixa onde mora TODA pesquisa e TODO painel: a pasta Documentos do usuário +
+`Funnel Hacking` (Mac: `~/Documents/Funnel Hacking`; Windows: a pasta Documentos de verdade, mesmo no OneDrive). Para
+saber o caminho completo (e criá-la na primeira vez), rode `node [base-da-skill]/scripts/quadro/pasta-do-funnel-hacking.js`.
+Nunca salve pesquisa na pasta onde o Claude Code foi aberto.
 
 Você **não desenha nada**: você escreve a **ficha** — 11 arquivos JSON em `<alvo>/quadro/` — e roda o **montador**.
 O montador confere a ficha, mede as mídias, gera miniaturas, lê os textos (transcrições, mapas) e embute tudo no HTML.
@@ -28,7 +33,7 @@ O montador confere a ficha, mede as mídias, gera miniaturas, lê os textos (tra
 ## 3. Onde cada coisa mora (árvore no computador do usuário)
 
 ```
-funnel-hacking/
+[pasta-do-funnel-hacking]/            Documentos/Funnel Hacking (pasta fixa)
   CASOS-HACKEADOS.html               NOVO (montador) · lista de casos; botão "Voltar" do quadro
   <alvo>/                            pesquisa, não muda
     _estado.md                       pesquisa, não muda (só leitura)
@@ -55,7 +60,7 @@ funnel-hacking/
 | `produtos.json` | ficha "Hackeando o produto" de cada produto | tudo acima (ver `references/ficha-hackeando-o-produto.md`) |
 | `diagnostico.json` | fortes e fracos (só fatos) | mapa do funil, `objetivo-3-escalados/dossies/`, prints |
 | `concorrentes.json` | concorrentes do mesmo ângulo e páginas mais escaladas | `objetivo-1-concorrentes/_concorrentes.md`, `objetivo-3-escalados/ranking.md` |
-| `pontas.json` | pessoas/empresas achadas dentro do caso | pastas irmãs em `funnel-hacking/` citadas no `_estado.md` |
+| `pontas.json` | pessoas/empresas achadas dentro do caso | pastas irmãs em `[pasta-do-funnel-hacking]` citadas no `_estado.md` |
 | `anotacoes.json` | marcas à mão (círculo, sublinhado, notas) | o que você leu nas peças acima (sempre com fonte) |
 
 **Tudo é opcional.** Peça ausente = região some do quadro e o item some do dock (o menu de baixo). Um caso que só tem
@@ -83,7 +88,7 @@ anúncios pode ter só `caso.json` + `anuncios.json`. Nunca invente dado para "e
 9. O conferidor verifica que cada arquivo citado existe; arquivo renomeado = erro com o campo e o nome.
 10. Campo de mídia (`arquivo`, `imagem`, `imagens`, `prints`, `poster`, `video`, `transcricao`, `mapa`, `estado`) nunca
     recebe endereço da internet (`https://...`): o quadro abre sem internet, use o arquivo salvo. Link de texto
-    (`destino`, `url`, `link`, `endereco`) continua livre. Atalho (link simbólico) que leva para fora da `funnel-hacking/` é recusado.
+    (`destino`, `url`, `link`, `endereco`) continua livre. Atalho (link simbólico) que leva para fora da pasta-mãe do caso (a `[pasta-do-funnel-hacking]`) é recusado.
 11. `funil.json` → `etapas[].id` só com letras, números, `-` e `_` (ex.: `CK01`). Contagens (`anuncios.json` →
     `resumo.total/ativos/parados`, `resumo.textos[i][0]`, `resumo.destinos[i][1]`, `criativos[].anuncios/ativos`;
     `concorrentes.json` → `escalados.lista[].anuncios/ativos`) são **números sem aspas**.
@@ -411,7 +416,7 @@ lado de outras páginas medidas.
 
 ### 7.10 `pontas.json` — pessoas e empresas achadas no caso
 
-Fonte: pastas irmãs em `funnel-hacking/` investigadas à parte (citadas no `_estado.md` do caso).
+Fonte: pastas irmãs em `[pasta-do-funnel-hacking]` investigadas à parte (citadas no `_estado.md` do caso).
 
 - `lista` (lista):
   - `grupo` (texto) — `"Parceiros da clínica"` (agrupa os cartões).
@@ -471,18 +476,22 @@ Poucas marcas; cada uma acrescenta um fato que o leitor não veria sozinho. Regr
 ## 8. Comandos
 
 `[base-da-skill]` = pasta da skill instalada (Mac/Linux `~/.claude/skills/funnel-hacking`; Windows
-`%USERPROFILE%\.claude\skills\funnel-hacking`). Dê sempre o caminho COMPLETO da pasta do caso em `--caso`.
+`%USERPROFILE%\.claude\skills\funnel-hacking`). Dê sempre o caminho COMPLETO da pasta do caso em `--caso`, entre aspas
+(a `[pasta-do-funnel-hacking]` tem espaço no nome).
+
+0. Pasta fixa (ao iniciar a skill): `node [base-da-skill]/scripts/quadro/pasta-do-funnel-hacking.js` → imprime o caminho
+   completo de `[pasta-do-funnel-hacking]` e cria a pasta se faltar. Toda pesquisa vai para `[pasta-do-funnel-hacking]/<alvo>/`.
 
 1. Conferir a ficha (não grava nada):
    `node [base-da-skill]/scripts/quadro/conferir-ficha.js --caso <pasta-do-caso>` → `✅ Ficha conferida` ou a lista de `❌`.
 2. Montar o quadro (confere antes; se houver erro, não grava nada):
    `node [base-da-skill]/scripts/quadro/montar-quadro.js --caso <pasta-do-caso> [--abrir]`
-   Ex.: `node [base-da-skill]/scripts/quadro/montar-quadro.js --caso /caminho/do/projeto/funnel-hacking/clinica-sorriso-exemplo --abrir`
+   Ex.: `node [base-da-skill]/scripts/quadro/montar-quadro.js --caso "[pasta-do-funnel-hacking]/clinica-sorriso-exemplo" --abrir`
    Saída: `✅ Quadro montado: .../QUADRO-INFINITO-CLINICA-SORRISO-EXEMPLO.html` e `✅ Lista de casos: .../CASOS-HACKEADOS.html`.
-   `--raiz <pasta funnel-hacking>` só se a lista de casos não for a pasta-mãe do caso. `--abrir` abre no navegador.
-3. Casos sem quadro (ao iniciar a skill): `node [base-da-skill]/scripts/quadro/casos-sem-quadro.js --montar`, rodado **da
-   pasta do projeto (a que contém `funnel-hacking/`)**; de outro lugar, diga onde está com `--raiz <pasta>`
-   (ex.: `--raiz /caminho/do/projeto/funnel-hacking`). Lista `montar` (tem ficha, falta o HTML ou ele está velho — monta na hora),
+   Caso dentro da `[pasta-do-funnel-hacking]` (mesmo em subpastas): a lista fica nela, sozinha. `--raiz <pasta>` só para
+   caso guardado fora dela. `--abrir` abre no navegador.
+3. Casos sem quadro (ao iniciar a skill): `node [base-da-skill]/scripts/quadro/casos-sem-quadro.js --montar`, de **qualquer
+   pasta**: sem `--raiz`, ele olha a `[pasta-do-funnel-hacking]` (para olhar outra pasta: `--raiz <pasta>`). Lista `montar` (tem ficha, falta o HTML ou ele está velho — monta na hora),
    `preencher` (tem material de pesquisa salvo, sem ficha; casos antigos sem `_estado.md` entram só dentro de "Casos com Hacking Etico Feito/"), `ok` (em dia) e, se houver, `sem material` (só o `_estado.md`, ou pasta vazia: nada para preencher, não tente).
    Um caso que falha na conferência não derruba os outros: o comando mostra os `❌` e segue; sai com código 0 e fecha com um resumo.
 
@@ -491,8 +500,9 @@ copiado para fora de `<alvo>/`, as mídias somem. Para mostrar a alguém, mande 
 
 ## 9. Ao iniciar a skill (casos sem painel)
 
-1. Da pasta do projeto (a que contém `funnel-hacking/`), rode `node [base-da-skill]/scripts/quadro/casos-sem-quadro.js --montar`
-   (ou de qualquer lugar com `--raiz <pasta>`). Ele monta sozinho os casos da lista `montar`.
+1. Rode `node [base-da-skill]/scripts/quadro/pasta-do-funnel-hacking.js` (caminho da `[pasta-do-funnel-hacking]`) e, de
+   qualquer pasta, `node [base-da-skill]/scripts/quadro/casos-sem-quadro.js --montar` (sem `--raiz`: olha a
+   `[pasta-do-funnel-hacking]`). Ele monta sozinho os casos da lista `montar`.
 2. Para cada caso da lista `preencher`, **um por vez**, diga ao usuário em uma linha ("Montando o painel de <alvo>...") e:
    leia `_estado.md` e os arquivos salvos → escreva `quadro/*.json` seguindo este guia → rode o montador.
    **Nunca pesquise nada** nesta etapa. Pontas (pastas citadas no `pontas.json` de outro caso) não entram.

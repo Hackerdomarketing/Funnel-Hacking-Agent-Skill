@@ -2,7 +2,8 @@
 // Monta o QUADRO INFINITO de um caso: le a ficha (<caso>/quadro/*.json), confere, mede as midias, gera as miniaturas,
 // le os textos citados (transcricoes, mapas) e junta tudo num HTML unico <caso>/QUADRO-INFINITO-<ALVO>.html,
 // que abre com dois cliques (file://), sem internet. No fim refaz a lista de todos os casos (CASOS-HACKEADOS.html).
-// Uso:  node scripts/quadro/montar-quadro.js --caso <pasta-do-caso> [--raiz <pasta-funnel-hacking>] [--abrir]
+// Uso:  node scripts/quadro/montar-quadro.js --caso <pasta-do-caso> [--raiz <pasta-da-lista>] [--abrir]
+//   sem --raiz: caso dentro da pasta fixa "Funnel Hacking" (Documentos) -> a lista fica nela.
 // Nunca altera as midias da pesquisa: so escreve <caso>/quadro/miniaturas/, o HTML do caso e a lista da raiz.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -14,7 +15,7 @@ const { gerarMiniaturas } = require('./miniaturas');
 const { montarListaDeCasos, NOME_DA_LISTA, PASTA_DOS_CASOS_FEITOS } = require('./montar-lista-de-casos');
 const embutir = require('./embutir');
 const { pathToFileURL } = require('node:url');
-const { paraUrl, nomeDoArquivoDoQuadro, caminhoRelativoPermitido, dentroDaPastaMae } = require('./caminhos');
+const { paraUrl, nomeDoArquivoDoQuadro, caminhoRelativoPermitido, dentroDaPastaMae, pastaDoFunnelHacking } = require('./caminhos');
 const { adaptarFicha, nomeDaMiniatura, semIdsDeRastreio, semIdsDeRastreioEmTudo } = require('../../assets/quadro-infinito/motor/adaptador.js');
 
 const PASTA_DAS_MINIATURAS = 'quadro/miniaturas/';
@@ -283,9 +284,15 @@ function abrirNoNavegador(arquivo) {
   }
 }
 
-// Raiz da lista quando --raiz nao vem: a pasta acima do caso; se o caso mora em "Casos com Hacking Etico Feito/",
-// a raiz e a funnel-hacking/ (uma acima dela), onde a lista de todos os casos fica.
+// Raiz da lista quando --raiz nao vem: se o caso mora dentro da pasta fixa "Funnel Hacking" (Documentos), e ela.
+// Fora dela: a pasta acima do caso; se o caso mora em "Casos com Hacking Etico Feito/", uma acima dessa.
 function raizPadrao(pastaDoCaso) {
+  const fixa = pastaDoFunnelHacking({ criar: false });
+  const real = (p) => { try { return fs.realpathSync.native(p); } catch (_) { return path.resolve(p); } };
+  for (const [base, caso] of [[path.resolve(fixa), path.resolve(pastaDoCaso)], [real(fixa), real(pastaDoCaso)]]) {
+    const relativo = path.relative(base, caso);
+    if (relativo && !relativo.startsWith('..') && !path.isAbsolute(relativo)) return fixa;
+  }
   const mae = path.dirname(pastaDoCaso);
   return path.basename(mae) === PASTA_DOS_CASOS_FEITOS ? path.dirname(mae) : mae;
 }
