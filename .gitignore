@@ -26,3 +26,6 @@ tests/quadro/.nomes-proibidos.local
 _legado-local/
 docs/superpowers/
 .superpowers/
+
+# Registro da ultima checagem de atualizacao (so existe na pasta instalada da skill)
+.ultima-checagem-de-atualizacao
