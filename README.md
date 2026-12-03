@@ -42,7 +42,7 @@ Uma **Skill com orquestracao dinamica de subagentes** — o padrao mais poderoso
 Use quando precisar:
 
 1. Descobrir concorrentes de um nicho (20-40, diretos + indiretos)
-2. Encontrar ofertas escaladas para modelar
+2. Encontrar ofertas escaladas para benchmarking (acessar o material)
 3. Rankear concorrentes por escala e gerar dossies profundos
 4. Mapear funil completo de um concorrente especifico
 5. Capturar VSL bloqueada de concorrente
@@ -75,6 +75,10 @@ Basta invocar:
 ```
 
 O sistema vai perguntar: objetivo (1, 2, 3, 4 ou todos), nicho, keywords — e executa tudo sozinho.
+
+### Painel do caso (quadro infinito)
+
+Cada caso pesquisado vira um painel visual que abre com dois cliques, sem internet: `funnel-hacking/<alvo>/QUADRO-INFINITO-<ALVO>.html`, com o funil inteiro (etapas, precos, promessas, prints, VSLs, transcricoes, escada de valor, anuncios, concorrentes e pontas), mais a lista `funnel-hacking/CASOS-HACKEADOS.html`. A IA nao escreve HTML: ela preenche uma ficha de dados (`<alvo>/quadro/*.json`) que so aponta para os arquivos que a pesquisa ja salvou, seguindo o guia `references/quadro-infinito.md`, e roda `node scripts/quadro/montar-quadro.js --caso <pasta-do-caso>` (o montador confere a ficha, mede as midias, gera miniaturas e embute tudo; funciona no Mac e no Windows so com Node). Ao iniciar, a skill roda `node scripts/quadro/casos-sem-quadro.js --montar` para montar os paineis que faltam. Exemplo ficticio completo em `assets/quadro-infinito/exemplo/`.
 
 ### Uso dentro de um squad de agentes
 
@@ -160,17 +164,21 @@ Ou crie um **Projeto** no Claude e adicione os 3 arquivos como conhecimento — 
 
 ```
 funnel-hacking/
-├── SKILL.md                              # Instrucoes operacionais completas (1020 linhas)
+├── SKILL.md                              # Instrucoes operacionais completas
 ├── README.md                             # Este arquivo
 ├── references/
-│   ├── metodologia-completa.md           # Documento-mestre (2697 linhas, 12.704 palavras)
-│   └── fallbacks-e-falhas.md             # 31 pontos de falha com solucoes preventivas
+│   ├── metodologia-completa.md           # Documento-mestre (teoria, conceitos e tecnicas)
+│   ├── fallbacks-e-falhas.md             # 31 pontos de falha com solucoes preventivas
+│   ├── ficha-hackeando-o-produto.md      # 20 perguntas da ficha de cada produto
+│   └── quadro-infinito.md                # Guia da ficha do painel (para a IA)
 ├── scripts/
 │   ├── google-dork-funnel.sh             # Gerador de queries Google Dorking
 │   ├── download-vsl.sh                   # Captura de VSL bloqueadas (5 metodos)
 │   ├── funnel-crawler.js                 # Navegacao automatizada de funis (Playwright)
-│   └── screenshot-page.js               # Screenshot full-page de qualquer URL (Playwright)
-└── assets/                               # Templates e recursos futuros
+│   ├── screenshot-page.js                # Screenshot full-page de qualquer URL (Playwright)
+│   └── quadro/                           # Montador do painel (montar-quadro.js, conferir-ficha.js, casos-sem-quadro.js)
+└── assets/
+    └── quadro-infinito/                  # Motor do painel, fontes, icones e caso de exemplo
 ```
 
 ## Output Gerado (no projeto ativo)
@@ -202,6 +210,11 @@ funnel-hacking/
         criativos.md          ← Anuncios coletados
         copies-vendas.md      ← Headlines, hooks, CTAs
         estruturas-oferta.md  ← Precos, bonus, garantias
+
+  quadro/                     ← Ficha do painel (11 JSON) preenchida pela IA
+  QUADRO-INFINITO-<ALVO>.html ← Painel do caso (gerado pelo montador)
+
+funnel-hacking/CASOS-HACKEADOS.html ← Lista de todos os casos (gerada pelo montador)
 ```
 
 ## Scripts Incluidos
@@ -212,10 +225,10 @@ Gera todas as queries de busca avancada para um dominio:
 
 ```bash
 # Uso basico
-./scripts/google-dork-funnel.sh exemplo.com.br
+./scripts/google-dork-funnel.sh example.com
 
 # Com keyword do nicho
-./scripts/google-dork-funnel.sh exemplo.com.br "emagrecimento"
+./scripts/google-dork-funnel.sh example.com "emagrecimento"
 ```
 
 Gera queries para: paginas indexadas, paginas de funil (21 inurl:), subdominios, URLs diretas (robots.txt, sitemap), ferramentas de espionagem, evidencia de ads, trafego, WHOIS, e padroes de URL por plataforma.

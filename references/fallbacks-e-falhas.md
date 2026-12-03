@@ -21,7 +21,7 @@ Sistema de prevencao de falhas para o skill /funnel-hacking. 31 pontos de falha 
 - **Solucao:** Extrair dados de:
   - <meta property="og:title"> = headline
   - <meta property="og:description"> = descricao
-  - <script> tags com pixel IDs, GTM IDs, URLs de API
+  - <script> tags: SO quais ferramentas existem e URLs de API (NUNCA anotar o numero do pixel da Meta nem do GTM — regra 16a do SKILL.md)
   - <link> tags que revelam outras paginas
   - Se HTML realmente vazio: WebSearch "cache:[url]"
 
@@ -93,7 +93,7 @@ Sistema de prevencao de falhas para o skill /funnel-hacking. 31 pontos de falha 
   1. Normalizar URLs: remover www, trailing slash, lowercase
   2. Agrupar por dominio raiz
   3. Verificar se nomes diferentes apontam pro mesmo dominio
-  4. Verificar se dominios diferentes usam mesmo pixel
+  4. (removido) busca por pixel compartilhado e PROIBIDA — regra 16a do SKILL.md
   5. MERGE: manter entrada mais completa, adicionar aliases
 
 ### F12: Falso positivo (nao-concorrente na lista)
@@ -143,7 +143,7 @@ Sistema de prevencao de falhas para o skill /funnel-hacking. 31 pontos de falha 
   4. WebFetch dnsdumpster.com
   5. WebSearch "securitytrails [dominio] subdomains"
   6. WebSearch "[dominio] related domains"
-  7. Registrar "nao mapeavel" + compensar com Google Dorking e pixel tracking
+  7. Registrar "nao mapeavel" + compensar com Google Dorking (sem pixel/GTM)
 
 ### F18: SimilarWeb inacessivel
 - **Probabilidade:** CERTEZA para WebFetch direto
@@ -249,7 +249,7 @@ Sistema de prevencao de falhas para o skill /funnel-hacking. 31 pontos de falha 
 |------|-------------|
 | WebFetch bloqueado | WebSearch como fallback imediato |
 | Subagente sem output | Re-disparar (max 2x) |
-| Dados duplicados | Deduplicacao por dominio + pixel |
+| Dados duplicados | Deduplicacao por dominio |
 | Dados desatualizados | Check de frescor (WebFetch 200?) |
 | Nicho pequeno | Expandir para adjacentes + internacional |
 | Volume excessivo | Priorizar top 50 por sinais de escala |

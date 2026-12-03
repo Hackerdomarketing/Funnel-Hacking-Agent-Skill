@@ -1,0 +1,53 @@
+{
+  "lista": [
+    {
+      "produto": "Avaliação com escaneamento 3D",
+      "etapas": ["A1", "A2", "R1", "Q1", "V1", "CK1", "OB1", "W1"],
+      "respostas": {
+        "concorrente": { "valor": "Dra. Exemplo · Clínica Sorriso Exemplo", "fonte": "_estado.md (Alvo)" },
+        "instagram": { "valor": "@sorrisoexemplo (85 mil seguidores)", "fonte": "Perfil do Instagram (lido em 20/11/2026)" },
+        "produto": { "valor": "Avaliação de 40 minutos com escaneamento 3D do sorriso e plano por escrito", "fonte": "Checkout (prints 06 e 07)" },
+        "paginaDeVendas": { "valor": ["sorriso.example.com/teste (sorteio: quiz ou VSL)", "sorriso.example.com/avaliacao (direto para o checkout)", "Checkout: pagafacil.example.com/avaliacao-97"], "fonte": "objetivo-4-funis/funil-clinica-sorriso-exemplo.md, seção 2" },
+        "promessa": { "valor": "Ver o sorriso novo no escaneamento 3D antes de decidir qualquer tratamento.", "fonte": "VSL \"Sorriso sem medo\" (transcrição)" },
+        "problema": { "valor": "Quem esconde o sorriso nas fotos e tem medo de desgastar os dentes.", "fonte": "Criativo 01 e VSL (transcrições)" },
+        "preco": { "valor": "R$ 97 (ou 3x de R$ 34,30)", "fonte": "Checkout (print 06)" },
+        "comoDemonstraMetodo": { "valor": { "texto": "O quiz devolve um resultado com o nome do lead e a VSL mostra o escaneamento 3D de uma paciente fictícia.", "imagens": ["objetivo-4-funis/screenshots/04-quiz-fim.png", "objetivo-4-funis/screenshots/05-vsl-celular.png"] }, "fonte": "Prints 04 e 05" },
+        "formatoDeEntrega": { "valor": "Consulta presencial na unidade Centro, marcada pelo WhatsApp.", "fonte": "Página de obrigado (print 08)" },
+        "anunciosPrometem": { "valor": "\"Seu sorriso combina com lentes? Faça o teste de 1 minuto.\" e \"Antes e depois em 2 consultas.\"", "fonte": "Biblioteca de Anúncios (20 anúncios)" },
+        "estrategiaDeVendas": { "valor": "Sorteio entre quiz (60%) e VSL (40%), checkout de R$ 97 com kit de R$ 147 e WhatsApp em até 10 minutos.", "fonte": "Etapas R1, CK1 e OB1" },
+        "garantia": { "valor": null, "fonte": "Nenhuma página fala em garantia" },
+        "pontosFortes": { "valor": ["Preço baixo de entrada", "Contato humano em até 10 minutos"], "fonte": "Checkout e página de obrigado" },
+        "pontosFracos": { "valor": ["O botão da VSL só aparece aos 10:52"], "fonte": "Página da VSL (print 05)" }
+      }
+    },
+    {
+      "produto": "Tratamento com lentes de contato dental",
+      "etapas": ["CO", "CT"],
+      "respostas": {
+        "concorrente": { "valor": "Clínica Sorriso Exemplo", "fonte": "_estado.md (Alvo)" },
+        "produto": { "valor": "Protocolo Sorriso 360: lentes de cerâmica com clareamento", "fonte": "VSL \"Sorriso sem medo\" (10:10)" },
+        "promessa": { "valor": "O sorriso do escaneamento em 2 consultas, sem desgastar os dentes.", "fonte": "VSL \"Sorriso sem medo\" (11:20)" },
+        "problema": { "valor": "Dentes amarelados, desalinhados ou desgastados.", "fonte": "Quiz, pergunta 1 (print 02)" },
+        "preco": { "valor": "A partir de R$ 12.000 (10 lentes), em até 18x", "fonte": "VSL \"Sorriso sem medo\" (11:20)" },
+        "comoResolve": { "valor": "Lentes finas de cerâmica coladas sobre os dentes, feitas por um laboratório parceiro.", "fonte": "VSL e página do Laboratório Prótese Exemplo" },
+        "formatoDeEntrega": { "valor": "Duas consultas presenciais.", "fonte": "VSL \"Sorriso sem medo\" (11:20)" },
+        "provas": { "valor": "Depoimento de paciente na página da VSL (\"Fiz em duas consultas.\")", "fonte": "Página da VSL (print 05)" },
+        "maiorVantagem": { "valor": "Ver o resultado no escaneamento antes de pagar o tratamento.", "fonte": "VSL \"Sorriso sem medo\"" }
+      }
+    },
+    {
+      "produto": "Mentoria Consultório Cheio",
+      "etapas": ["B1", "EV", "AU", "WM", "CKM"],
+      "respostas": {
+        "concorrente": { "valor": "Dra. Exemplo (Consultório Cheio Exemplo)", "fonte": "Página de inscrição (print 10)" },
+        "instagram": { "valor": "@sorrisoexemplo", "fonte": "Link da bio" },
+        "produto": { "valor": "Mentoria em grupo de 3 meses para dentistas", "fonte": "Página de inscrição (print 10)" },
+        "paginaDeVendas": { "valor": "mentoria.example.org/semana", "fonte": "Link da bio" },
+        "promessa": { "valor": "Consultório cheio sem depender de convênio.", "fonte": "Página de inscrição (print 09)" },
+        "preco": { "valor": "R$ 1.997 (12x)", "fonte": "Link de pagamento (print 11, fora do ar)" },
+        "estrategiaDeVendas": { "valor": "Três aulas grátis ao vivo; a oferta aparece na 3ª noite.", "fonte": "Página de inscrição (print 10)" },
+        "pontosFracos": { "valor": ["Checkout fora do ar (404) em 20/11"], "fonte": "Print 11" }
+      }
+    }
+  ]
+}

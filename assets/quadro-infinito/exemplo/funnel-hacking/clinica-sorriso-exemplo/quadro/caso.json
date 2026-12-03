@@ -1,0 +1,31 @@
+{
+  "identidade": {
+    "pessoa": "Dra. Exemplo",
+    "empresa": "Clínica Sorriso Exemplo",
+    "nicho": "Odontologia estética",
+    "chips": ["Dra. Exemplo · Clínica Sorriso Exemplo", "3 portas de entrada", "20 anúncios lidos", "11 prints", "1 VSL baixada", "20/11/2026"]
+  },
+  "titulo": "Dra. Exemplo · Clínica Sorriso Exemplo",
+  "subtitulo": "Caso fictício de exemplo · leitura de 20/11/2026",
+  "resposta": [
+    "Dois negócios com o mesmo rosto: a clínica vende uma avaliação de {precoEntrada} que sobe para o tratamento de {precoTopo}, e a Dra. Exemplo vende uma mentoria para outros dentistas.",
+    "{portas} portas de entrada, {anuncios} anúncios lidos ({ativos} ativos), {vsls} VSL baixada e {prints} prints.",
+    "{quebras} quebra técnica no caminho: {primeiraQuebra}"
+  ],
+  "pesquisas": [
+    { "objetivo": "2", "nome": "Anúncios (20 lidos)", "data": "20/11", "quando": "2026-11-20 09:40", "regiao": "criativos", "feita": true },
+    { "objetivo": "4", "nome": "Funil completo", "data": "20/11", "quando": "2026-11-20 13:20", "regiao": "funis", "feita": true },
+    { "objetivo": "5", "nome": "VSL", "data": "20/11", "quando": "2026-11-20 11:15", "regiao": "vsls", "feita": true },
+    { "objetivo": "7", "nome": "Infiltração com prints", "data": "20/11", "quando": "2026-11-20 12:00", "regiao": "prints", "feita": true },
+    { "objetivo": "3", "nome": "Concorrentes", "data": "20/11", "quando": "2026-11-20 14:00", "regiao": "concorrentes", "feita": true },
+    { "objetivo": "caso", "nome": "Pontas e mais escalados", "data": "20/11", "quando": "2026-11-20 14:30", "regiao": "pontas", "feita": true }
+  ],
+  "rotulos": {
+    "empresa": "Clínica Sorriso Exemplo",
+    "criativos": { "galeria": "Criativos de anúncio da Clínica Sorriso Exemplo" },
+    "pontas": { "titulo": "Pontas da Clínica Sorriso Exemplo", "texto": "Empresas e pessoas que apareceram ao hackear este funil. Cada uma foi investigada à parte; clique para ver o que foi achado, os prints e o mapa do funil." },
+    "escalados": { "sobretitulo": "Investigação do caso", "fonte": "Biblioteca de Anúncios (leitura de 20/11/2026)" },
+    "concorrentes": { "texto": "Só o nome e o destino do anúncio de cada um.", "fonteDaNota": "busca por palavra na Biblioteca de Anúncios" },
+    "contagemDuplaDe": "Clínica Sorriso Exemplo"
+  }
+}

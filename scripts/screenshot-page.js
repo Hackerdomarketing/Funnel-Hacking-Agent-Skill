@@ -3,9 +3,9 @@
  * Screenshot Page — Captura screenshot full-page de qualquer URL via Playwright
  *
  * Uso:
- *   node screenshot-page.js --url="https://exemplo.com" --output="./screenshot.png"
- *   node screenshot-page.js --url="https://exemplo.com" --output="./dir/" --width=1920
- *   node screenshot-page.js --url="https://exemplo.com" --download --download-output="./downloads"
+ *   node screenshot-page.js --url="https://example.com" --output="./screenshot.png"
+ *   node screenshot-page.js --url="https://example.com" --output="./dir/" --width=1920
+ *   node screenshot-page.js --url="https://example.com" --download --download-output="./downloads"
  *
  * Opcoes:
  *   --url         URL da pagina (obrigatorio)

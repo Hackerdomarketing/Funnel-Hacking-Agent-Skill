@@ -16,7 +16,9 @@ VERMELHO='\033[0;31m'
 RESET='\033[0m'
 NEGRITO='\033[1m'
 
-REPO_RAW="https://raw.githubusercontent.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill/main"
+REPO_GIT="https://github.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill.git"
+# FUNNEL_HACKING_ARQUIVO: so para teste (aponta para um .tar.gz local); o normal e baixar do GitHub
+REPO_ARQUIVO="${FUNNEL_HACKING_ARQUIVO:-https://codeload.github.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill/tar.gz/refs/heads/main}"
 SKILL_DIR="$HOME/.claude/skills/funnel-hacking"
 CLAUDE_MD="$HOME/.claude/CLAUDE.md"
 
@@ -131,49 +133,70 @@ echo ""
 echo -e "${AZUL}${NEGRITO}── FASE 2: Instalando a skill ──${RESET}"
 echo ""
 
-# ── 2.1: Criar pastas ────────────────────────────────────
-echo -e "${AMARELO}▶ Criando pastas da skill...${RESET}"
-mkdir -p "$SKILL_DIR/scripts"
-mkdir -p "$SKILL_DIR/references"
-mkdir -p "$SKILL_DIR/assets"
-echo -e "${VERDE}  ✓ Pastas criadas${RESET}"
+# ── 2.1: Baixar a skill inteira de uma vez ───────────────
+# Um arquivo compactado do repositório (tudo junto) em vez de arquivo por arquivo:
+# assim vêm todas as peças do painel (assets/quadro-infinito, scripts/quadro, references).
+echo -e "${AMARELO}▶ Baixando a skill completa...${RESET}"
 
-# ── 2.2: Baixar arquivos principais ──────────────────────
-echo -e "${AMARELO}▶ Baixando arquivos da skill...${RESET}"
+PASTA_TEMPORARIA="$(mktemp -d 2>/dev/null || mktemp -d -t funnel-hacking)"
+PASTA_BAIXADA=""
 
-curl -fsSL "$REPO_RAW/SKILL.md"       -o "$SKILL_DIR/SKILL.md"
-curl -fsSL "$REPO_RAW/README.md"      -o "$SKILL_DIR/README.md"
-curl -fsSL "$REPO_RAW/package.json"   -o "$SKILL_DIR/package.json"
+if curl -fsSL "$REPO_ARQUIVO" -o "$PASTA_TEMPORARIA/skill.tar.gz" && tar -xzf "$PASTA_TEMPORARIA/skill.tar.gz" -C "$PASTA_TEMPORARIA"; then
+    PASTA_BAIXADA="$(find "$PASTA_TEMPORARIA" -mindepth 1 -maxdepth 1 -type d -name 'Funnel-Hacking-Agent-Skill-*' | head -1)"
+fi
+if [ -z "$PASTA_BAIXADA" ] && command -v git &>/dev/null; then
+    echo -e "  Arquivo compactado indisponível. Tentando com git..."
+    git clone --depth 1 "$REPO_GIT" "$PASTA_TEMPORARIA/repositorio" &>/dev/null && PASTA_BAIXADA="$PASTA_TEMPORARIA/repositorio"
+fi
+if [ -z "$PASTA_BAIXADA" ] || [ ! -f "$PASTA_BAIXADA/SKILL.md" ]; then
+    echo -e "${VERMELHO}  ✗ Não consegui baixar a skill. Verifique a internet e rode o instalador de novo.${RESET}"
+    rm -rf "$PASTA_TEMPORARIA"
+    exit 1
+fi
+echo -e "${VERDE}  ✓ Skill baixada${RESET}"
+# ferramentas de desenvolvimento do painel (scripts/quadro/dev/) nao vao para o computador de quem usa a skill
+rm -rf "$PASTA_BAIXADA/scripts/quadro/dev"
 
-echo -e "${VERDE}  ✓ Arquivos principais baixados${RESET}"
+# ── 2.2: Copiar para a pasta da skill ────────────────────
+echo -e "${AMARELO}▶ Copiando arquivos da skill...${RESET}"
+mkdir -p "$SKILL_DIR/scripts" "$SKILL_DIR/references" "$SKILL_DIR/assets"
 
-# ── 2.3: Baixar scripts ──────────────────────────────────
-echo -e "${AMARELO}▶ Baixando scripts de automação...${RESET}"
+for ARQUIVO in SKILL.md README.md package.json package-lock.json; do
+    [ -f "$PASTA_BAIXADA/$ARQUIVO" ] && cp "$PASTA_BAIXADA/$ARQUIVO" "$SKILL_DIR/$ARQUIVO"
+done
+# Pastas do painel: trocadas inteiras (nada velho sobra misturado com o novo)
+for PASTA in assets/quadro-infinito scripts/quadro; do
+    if [ -d "$PASTA_BAIXADA/$PASTA" ]; then
+        rm -rf "$SKILL_DIR/$PASTA"
+        mkdir -p "$SKILL_DIR/$PASTA"
+        cp -R "$PASTA_BAIXADA/$PASTA/." "$SKILL_DIR/$PASTA/"
+    fi
+done
+# Demais arquivos (scripts de pesquisa, references e o resto de assets): copiados por cima, sem apagar nada
+for PASTA in scripts references assets; do
+    [ -d "$PASTA_BAIXADA/$PASTA" ] && cp -R "$PASTA_BAIXADA/$PASTA/." "$SKILL_DIR/$PASTA/"
+done
 
-curl -fsSL "$REPO_RAW/scripts/google-dork-funnel.sh" -o "$SKILL_DIR/scripts/google-dork-funnel.sh"
-curl -fsSL "$REPO_RAW/scripts/download-vsl.sh"       -o "$SKILL_DIR/scripts/download-vsl.sh"
-curl -fsSL "$REPO_RAW/scripts/funnel-crawler.js"     -o "$SKILL_DIR/scripts/funnel-crawler.js"
-curl -fsSL "$REPO_RAW/scripts/screenshot-page.js"    -o "$SKILL_DIR/scripts/screenshot-page.js"
+chmod +x "$SKILL_DIR/scripts/"*.sh 2>/dev/null
+rm -rf "$PASTA_TEMPORARIA"
 
-chmod +x "$SKILL_DIR/scripts/google-dork-funnel.sh"
-chmod +x "$SKILL_DIR/scripts/download-vsl.sh"
+echo -e "${VERDE}  ✓ SKILL.md, references/, scripts/ (com scripts/quadro/) e assets/quadro-infinito/ instalados${RESET}"
 
-echo -e "${VERDE}  ✓ Scripts prontos${RESET}"
-
-# ── 2.4: Baixar referências ──────────────────────────────
-echo -e "${AMARELO}▶ Baixando documentação de referência...${RESET}"
-
-curl -fsSL "$REPO_RAW/references/metodologia-completa.md" -o "$SKILL_DIR/references/metodologia-completa.md"
-curl -fsSL "$REPO_RAW/references/fallbacks-e-falhas.md"   -o "$SKILL_DIR/references/fallbacks-e-falhas.md"
-
-echo -e "${VERDE}  ✓ Referências baixadas${RESET}"
-
-# ── 2.5: Instalar dependências npm ───────────────────────
+# ── 2.3: Instalar dependências npm ───────────────────────
 echo -e "${AMARELO}▶ Instalando dependências da skill...${RESET}"
 
 if command -v npm &>/dev/null; then
-    cd "$SKILL_DIR" && npm install --silent 2>/dev/null
-    echo -e "${VERDE}  ✓ Dependências instaladas (Playwright disponível)${RESET}"
+    PLAYWRIGHT_OK=0
+    if cd "$SKILL_DIR" && npm install --silent 2>/dev/null; then
+        # navegador do Playwright: só serve para as miniaturas do painel (sem ele o painel usa as imagens originais)
+        echo -e "  Baixando o navegador do Playwright (para as miniaturas do painel) — pode demorar alguns minutos..."
+        npx --yes playwright install chromium &>/dev/null && PLAYWRIGHT_OK=1
+    fi
+    if [ "$PLAYWRIGHT_OK" = "1" ]; then
+        echo -e "${VERDE}  ✓ Dependências instaladas (Playwright disponível)${RESET}"
+    else
+        echo -e "${AMARELO}  ⚠ As miniaturas por imagem ficam sem Playwright — o painel funciona mesmo assim (usa as imagens originais).${RESET}"
+    fi
 else
     echo -e "  npm não disponível — pulando. A skill funciona normalmente."
     echo -e "  (Apenas funções avançadas ficarão desativadas)"

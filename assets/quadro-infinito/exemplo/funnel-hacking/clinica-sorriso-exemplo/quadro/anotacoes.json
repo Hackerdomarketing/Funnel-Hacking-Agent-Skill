@@ -1,0 +1,17 @@
+{
+  "lista": [
+    { "regiao": "escada", "tipo": "nota", "id": "conclusao", "papel": "conclusao", "apoios": ["det-entrada", "det-sorteio"],
+      "alvo": "nome-A-3-1", "texto": "O dinheiro está no *tratamento*: a avaliação de R$ 97 só abre a agenda.", "fonte": "VSL \"Sorriso sem medo\" (11:20) · etapas CK1 e CT", "tamanho": 32, "largura": 330, "estilo": "cursiva", "giro": -2 },
+    { "regiao": "escada", "tipo": "circulo", "alvo": "nome-A-3-1", "folga": 30, "folgaY": 2, "soTexto": true },
+
+    { "regiao": "escada", "tipo": "sublinhado", "alvo": "preco-A-1-1" },
+    { "regiao": "escada", "tipo": "nota", "id": "det-entrada", "papel": "detalhe", "prova": "numero", "alvo": "degrau-A-1-1",
+      "texto": "R$ 97 na entrada contra R$ 12.000 no topo", "fonte": "Checkout PagaFácil e VSL (11:20)", "tamanho": 28, "largura": 330 },
+
+    { "regiao": "funis", "tipo": "nota", "id": "det-sorteio", "papel": "detalhe", "prova": "divisao", "alvo": "etapa-R1",
+      "texto": "Sorteio *invisível*: 60% caem no quiz, 40% na VSL", "fonte": "Medido: 30 aberturas do link · etapa R1", "tamanho": 28, "largura": 330, "giro": -2 },
+
+    { "regiao": "portas", "tipo": "nota", "id": "postit-parado", "papel": "detalhe", "prova": "numero", "estilo": "postit", "alvo": "portas-3",
+      "texto": "*6* anúncios parados levavam a este link desde 28/10.", "fonte": "Biblioteca de Anúncios · criativo 03", "tamanho": 28, "largura": 250 }
+  ]
+}

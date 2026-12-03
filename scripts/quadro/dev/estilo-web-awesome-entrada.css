@@ -1,0 +1,13 @@
+/* Tema da Web Awesome (tokens) + so as escalas de cor usadas: marca (vermelha), cinza e perigo
+   + os utilitarios usados: layout (wa-cluster, wa-stack, wa-split), espacos (wa-gap-*), alinhamento,
+   texto so para leitor de tela e FOUCE (wa-cloak).
+   Nada de native.css: ele reestiliza h1, p e blockquote da pagina inteira. */
+@import url('@awesome.me/webawesome/dist/styles/themes/default.css');
+@import url('@awesome.me/webawesome/dist/styles/color/variants/brand.css');
+@import url('@awesome.me/webawesome/dist/styles/color/variants/neutral.css');
+@import url('@awesome.me/webawesome/dist/styles/color/variants/danger.css');
+@import url('@awesome.me/webawesome/dist/styles/utilities/fouce.css');
+@import url('@awesome.me/webawesome/dist/styles/utilities/layout.css');
+@import url('@awesome.me/webawesome/dist/styles/utilities/gap.css');
+@import url('@awesome.me/webawesome/dist/styles/utilities/align-items.css');
+@import url('@awesome.me/webawesome/dist/styles/utilities/visually-hidden.css');

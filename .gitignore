@@ -17,3 +17,12 @@ __pycache__/
 
 # Logs
 *.log
+
+# Nomes de casos reais (so na maquina do dono; os testes leem para garantir que nao vazam no repositorio)
+tests/quadro/.nomes-proibidos.local
+
+# Material local que nao vai para o repositorio publico
+.playwright-mcp/
+_legado-local/
+docs/superpowers/
+.superpowers/

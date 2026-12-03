@@ -1,0 +1,30 @@
+{
+  "lista": [
+    {
+      "grupo": "Parceiros da clínica",
+      "pasta": "../laboratorio-exemplo",
+      "nome": "Laboratório Prótese Exemplo",
+      "papel": "Faz as lentes de cerâmica da clínica",
+      "prints": [
+        "objetivo-4-funis/screenshots/01-parceiros-celular.png",
+        "objetivo-4-funis/screenshots/02-cadastro-celular.png"
+      ],
+      "totalPrints": 2,
+      "videos": 0,
+      "mapa": "objetivo-4-funis/funil-laboratorio-exemplo.md",
+      "estado": "_estado.md",
+      "achados": [
+        "A página de parceiros cita a Clínica Sorriso Exemplo entre 40 clínicas atendidas.",
+        "Formulário de cadastro de clínica parceira (não enviado)."
+      ]
+    },
+    {
+      "grupo": "Parceiros da clínica",
+      "nome": "PagaFácil Exemplo",
+      "papel": "Plataforma de pagamento da avaliação e da mentoria",
+      "achados": [
+        "Os dois checkouts do caso estão na mesma plataforma; o da mentoria devolve 404."
+      ]
+    }
+  ]
+}
