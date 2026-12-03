@@ -1,7 +1,7 @@
 # Inteligencia de Mercado: Funnel Hacking Etico (Benchmarking)
 
 > Documento de referencia completo para o sistema de inteligencia de mercado.
-> Consolida conhecimento de Russell Brunson (Funnel Hacking), praticas do mercado digital brasileiro e os 4 objetivos operacionais do sistema.
+> Metodo de Funnel Hacking de Rafa Marks (Brasil), com tecnicas de Direct Response Marketing, praticas do mercado digital brasileiro e os 4 objetivos operacionais do sistema.
 
 ---
 
@@ -21,24 +21,16 @@ Cada nivel alimenta o proximo. Juntos, formam um sistema completo de inteligenci
 
 ---
 
-## Origem do Conceito: Funnel Hacking (Russell Brunson)
+## Origem do Metodo
 
-### Quem e Russell Brunson
+O metodo desta skill e de **Rafa Marks**, do Brasil. As tecnicas, a ordem de trabalho (descobrir, encontrar, estudar,
+mapear), as regras de pesquisa e o painel visual foram criados por ele, apoiados em tecnicas de **Direct Response
+Marketing**.
 
-Russell Brunson e o fundador do **ClickFunnels**, uma das maiores plataformas de construcao de funis de vendas do mundo. Autor de tres livros fundamentais:
+A palavra "funnel hacking" circula no mercado digital; Russell Brunson falou dela anos atras num webinar, e isso serviu
+de inspiracao. Mas as tecnicas desta skill nao vem dele nem de nenhum livro dele.
 
-- **DotCom Secrets** — a ciencia dos funis de vendas online
-- **Expert Secrets** — como se posicionar como especialista e criar movimentos
-- **Traffic Secrets** — como gerar trafego para seus funis
-
-Brunson nao inventou o conceito de funil de vendas, mas popularizou o termo **Funnel Hacking** e criou toda uma metodologia ao redor dele.
-
-### Definicao Original
-
-> "Funnel Hacking is the process of strategically investigating the sales and marketing process of your competitors — the funnels they're using, the traffic sources they're buying from, and the offers they're making — so you can model what's working and build your own funnel based on proven strategies."
-> — Russell Brunson
-
-### Os 3 Passos do Funnel Hacking (Brunson)
+### Os 3 Passos do Funnel Hacking
 
 **Passo 1: Identificar concorrentes com sucesso comprovado**
 - Nao qualquer concorrente. Concorrentes que estao VENDENDO.
@@ -70,13 +62,12 @@ do projeto): a nota aponta o fato, a decisao e do usuario.
 | Registra a oferta, o preco e o stack de valor | Monta uma oferta a partir da dele |
 | ACESSO AO MATERIAL | RECEITA PRONTA |
 
-Brunson sempre enfatiza: voce esta hackeando a **estrategia**, nao o **conteudo**.
+Regra do metodo: voce esta estudando a **estrategia**, nao o **conteudo**.
 
 ### Exemplos Praticos de Funis para Hackear
 
 1. **Webinar Automatizado (Automated Webinar Funnel)**
    - Pagina de registro → Pagina de confirmacao → Webinar gravado → Oferta → Checkout → Upsell → Area de membros
-   - Russell usa este funil para vender ClickFunnels e cursos high-ticket
 
 2. **Livro Gratis + Frete (Free + Shipping Book Funnel)**
    - Anuncio "Livro Gratis" → Landing page → Checkout (so frete R$27-47) → Order Bump (audiobook R$37) → Upsell 1 (curso R$197) → Upsell 2 (mentoria R$497)
@@ -241,7 +232,7 @@ Cada fase filtra. Comeca com 20-40 e termina mapeando 2-3 funis em detalhe total
 
 #### 1. Comprar o Produto (A Mais Poderosa)
 
-Russell Brunson diz: "A melhor forma de hackear um funil e se tornar cliente."
+A melhor forma de ver um funil inteiro e se tornar cliente.
 
 **Por que e a mais poderosa:**
 - Voce ve 100% do funil — inclusive as partes que nenhuma ferramenta consegue ver
@@ -2496,7 +2487,7 @@ Cada pagina mapeada recebe um status:
 
 ## Notas sobre Offer Hacking e Creative Hacking
 
-### Offer Hacking (Russell Brunson)
+### Offer Hacking
 
 O Offer Hacking e uma extensao do Funnel Hacking focada especificamente na **construcao da oferta**. Enquanto o Funnel Hacking analisa a ESTRUTURA do funil, o Offer Hacking analisa a OFERTA em si.
 
