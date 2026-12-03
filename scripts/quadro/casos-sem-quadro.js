@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Varredura da abertura da skill: olha os casos de funnel-hacking/ e diz quais ja tem painel, quais precisam
+// Varredura da abertura da skill: olha os casos da pasta fixa "Funnel Hacking" e diz quais ja tem painel, quais precisam
 // que o painel seja montado (tem ficha, falta o HTML ou ele esta velho) e quais foram pesquisados mas ainda
 // nao tem ficha (a IA preenche a ficha a partir do que a pesquisa ja salvou; casos antigos sem _estado.md tambem).
-// Uso:  node scripts/quadro/casos-sem-quadro.js [--raiz <pasta-funnel-hacking>] [--montar]
-//   sem --raiz: usa ./funnel-hacking (rode da pasta do projeto).
+// Uso:  node scripts/quadro/casos-sem-quadro.js [--raiz <pasta>] [--montar]
+//   sem --raiz: usa a pasta fixa Documentos/Funnel Hacking (criada se faltar), de qualquer pasta onde for rodado.
 //   --montar : roda o montador em cada caso da lista "montar", um por vez.
 // So le as pastas. O unico que grava e o montador (quadro/miniaturas, o HTML do caso e a lista de casos).
 const fs = require('node:fs');
@@ -11,6 +11,7 @@ const path = require('node:path');
 const {
   descobrirCasos, acharQuadroNovo, listar, montarListaDeCasos, E_QUADRO_NOVO, E_QUADRO_ANTIGO, PASTAS_BRUTAS,
 } = require('./montar-lista-de-casos');
+const { pastaDoFunnelHacking } = require('./caminhos');
 
 const ARQUIVOS_DE_CONTROLE = new Set(['_estado.md', '_prompt-retomada.md']);
 // lixo do sistema que aparece sozinho nas pastas (nao e pesquisa)
@@ -88,14 +89,14 @@ function imprimirLista(titulo, lista) {
 async function principal(argumentos) {
   const opcoes = lerArgumentos(argumentos);
   if (opcoes.erro) {
-    console.error(`Erro: ${opcoes.erro}\nUso: node scripts/quadro/casos-sem-quadro.js [--raiz <pasta-funnel-hacking>] [--montar]`);
+    console.error(`Erro: ${opcoes.erro}\nUso: node scripts/quadro/casos-sem-quadro.js [--raiz <pasta>] [--montar]`);
     return 2;
   }
-  const raiz = path.resolve(opcoes.raiz || path.join(process.cwd(), 'funnel-hacking'));
+  const raiz = path.resolve(opcoes.raiz || pastaDoFunnelHacking());
   let ehPasta = false;
   try { ehPasta = fs.statSync(raiz).isDirectory(); } catch { /* ehPasta continua false */ }
   if (!ehPasta) {
-    console.error(`Erro: não achei a pasta funnel-hacking em ${raiz}.\nRode da pasta do projeto (a que contém funnel-hacking/) ou diga onde ela está com --raiz <pasta>.`);
+    console.error(`Erro: não achei a pasta ${raiz}.\nConfira o caminho passado em --raiz (sem --raiz, a varredura usa Documentos/Funnel Hacking).`);
     return 2;
   }
 

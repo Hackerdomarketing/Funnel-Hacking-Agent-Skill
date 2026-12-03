@@ -76,9 +76,13 @@ Basta invocar:
 
 O sistema vai perguntar: objetivo (1, 2, 3, 4 ou todos), nicho, keywords — e executa tudo sozinho.
 
+### Onde ficam os casos
+
+Toda pesquisa e todo painel ficam numa pasta fixa, criada na primeira vez que a skill roda: `Documentos/Funnel Hacking` (Mac: `~/Documents/Funnel Hacking`; Windows: a sua pasta Documentos, mesmo se estiver no OneDrive), nunca na pasta onde o Claude Code foi aberto. Para ver o caminho: `node scripts/quadro/pasta-do-funnel-hacking.js`.
+
 ### Painel do caso (quadro infinito)
 
-Cada caso pesquisado vira um painel visual que abre com dois cliques, sem internet: `funnel-hacking/<alvo>/QUADRO-INFINITO-<ALVO>.html`, com o funil inteiro (etapas, precos, promessas, prints, VSLs, transcricoes, escada de valor, anuncios, concorrentes e pontas), mais a lista `funnel-hacking/CASOS-HACKEADOS.html`. A IA nao escreve HTML: ela preenche uma ficha de dados (`<alvo>/quadro/*.json`) que so aponta para os arquivos que a pesquisa ja salvou, seguindo o guia `references/quadro-infinito.md`, e roda `node scripts/quadro/montar-quadro.js --caso <pasta-do-caso>` (o montador confere a ficha, mede as midias, gera miniaturas e embute tudo; funciona no Mac e no Windows so com Node). Ao iniciar, a skill roda `node scripts/quadro/casos-sem-quadro.js --montar` para montar os paineis que faltam. Exemplo ficticio completo em `assets/quadro-infinito/exemplo/`.
+Cada caso pesquisado vira um painel visual que abre com dois cliques, sem internet: `Funnel Hacking/<alvo>/QUADRO-INFINITO-<ALVO>.html`, com o funil inteiro (etapas, precos, promessas, prints, VSLs, transcricoes, escada de valor, anuncios, concorrentes e pontas), mais a lista `Funnel Hacking/CASOS-HACKEADOS.html`. A IA nao escreve HTML: ela preenche uma ficha de dados (`<alvo>/quadro/*.json`) que so aponta para os arquivos que a pesquisa ja salvou, seguindo o guia `references/quadro-infinito.md`, e roda `node scripts/quadro/montar-quadro.js --caso <pasta-do-caso>` (o montador confere a ficha, mede as midias, gera miniaturas e embute tudo; funciona no Mac e no Windows so com Node). Ao iniciar, a skill roda `node scripts/quadro/casos-sem-quadro.js --montar` para montar os paineis que faltam. Exemplo ficticio completo em `assets/quadro-infinito/exemplo/`.
 
 ### Uso dentro de um squad de agentes
 
@@ -87,8 +91,8 @@ A skill pode ser integrada como **step de um processo sequencial** em squads de 
 **Forma A — Orquestrador chama a skill como step:**
 ```
 Step 3: Executar /funnel-hacking com objetivo 1, nicho [X], keywords [Y]
-        Aguardar completion dos arquivos em funnel-hacking/
-        Ler funnel-hacking/objetivo-1-concorrentes/relatorio-final.md
+        Aguardar completion dos arquivos em Documentos/Funnel Hacking/<alvo>/
+        Ler Documentos/Funnel Hacking/<alvo>/objetivo-1-concorrentes/relatorio-final.md
         Passar lista de concorrentes para o Step 4
 ```
 
@@ -100,9 +104,9 @@ Task: "Execute a metodologia do /funnel-hacking, Objetivo 1,
 
 **Forma C — Squad le output ja gerado:**
 ```
-funnel-hacking/_concorrentes.md      → input para agente de posicionamento
-funnel-hacking/dossies/dossie-X.md   → input para agente de estrategia
-funnel-hacking/swipefile/copies.md   → input para agente de copy
+Funnel Hacking/<alvo>/objetivo-1-concorrentes/_concorrentes.md  → input para agente de posicionamento
+Funnel Hacking/<alvo>/objetivo-3-escalados/dossies/dossie-X.md   → input para agente de estrategia
+Funnel Hacking/<alvo>/swipefile/copies-vendas.md                 → input para agente de copy
 ```
 
 **Exemplo de squad com funnel-hacking como step:**
@@ -176,15 +180,15 @@ funnel-hacking/
 │   ├── download-vsl.sh                   # Captura de VSL bloqueadas (5 metodos)
 │   ├── funnel-crawler.js                 # Navegacao automatizada de funis (Playwright)
 │   ├── screenshot-page.js                # Screenshot full-page de qualquer URL (Playwright)
-│   └── quadro/                           # Montador do painel (montar-quadro.js, conferir-ficha.js, casos-sem-quadro.js)
+│   └── quadro/                           # Montador do painel (montar-quadro.js, conferir-ficha.js, casos-sem-quadro.js, pasta-do-funnel-hacking.js)
 └── assets/
     └── quadro-infinito/                  # Motor do painel, fontes, icones e caso de exemplo
 ```
 
-## Output Gerado (no projeto ativo)
+## Output Gerado (na pasta fixa Documentos/Funnel Hacking)
 
 ```
-funnel-hacking/
+Funnel Hacking/<alvo>/
   _estado.md                  ← Progresso (append-only com timestamps)
   _prompt-retomada.md         ← Prompt para continuar em nova sessao
   |
@@ -214,7 +218,7 @@ funnel-hacking/
   quadro/                     ← Ficha do painel (11 JSON) preenchida pela IA
   QUADRO-INFINITO-<ALVO>.html ← Painel do caso (gerado pelo montador)
 
-funnel-hacking/CASOS-HACKEADOS.html ← Lista de todos os casos (gerada pelo montador)
+Funnel Hacking/CASOS-HACKEADOS.html ← Lista de todos os casos (gerada pelo montador)
 ```
 
 ## Scripts Incluidos
