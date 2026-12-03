@@ -96,10 +96,11 @@ test('4. caso dentro de "Casos com Hacking Etico Feito/": a lista vai para a fun
   assert.ok(!fs.existsSync(path.join(raiz, PASTA_DOS_CASOS_FEITOS, 'CASOS-HACKEADOS.html')), 'lista nao vai para dentro da pasta dos casos feitos');
 });
 
-test('4. SKILL.md: o comando do Passo 5 mostra o --raiz', () => {
+test('4. SKILL.md: o comando do Passo 5 monta o caso da pasta fixa, sem --raiz (a lista fica nela sozinha)', () => {
   const skill = fs.readFileSync(path.join(RAIZ, 'SKILL.md'), 'utf8');
   const passo5 = skill.slice(skill.indexOf('### Passo 5'), skill.indexOf('## OBJETIVO 1'));
-  assert.match(passo5, /montar-quadro\.js --caso [^\n]+ --raiz /);
+  assert.match(passo5, /montar-quadro\.js --caso "\[pasta-do-funnel-hacking\]\/\[nome-do-alvo\]"\n/);
+  assert.ok(passo5.includes('`--raiz <pasta>` so para caso guardado fora dela'));
 });
 
 // ---------- 6. endereco da internet em campo de midia ----------
@@ -186,7 +187,7 @@ test('11. tema da lista sai dos trechos marcados no quadro.css (nao depende do c
 });
 
 // ---------- 12. SKILL.md: verificacao da instalacao e Passo 0 ----------
-test('12. SKILL.md define [base-da-skill], confere o montador e da o comando de Mac e Windows; Passo 0 pula sem funnel-hacking/', () => {
+test('12. SKILL.md define [base-da-skill], confere o montador e da o comando de Mac e Windows; Passo 0 acha a pasta fixa', () => {
   const skill = fs.readFileSync(path.join(RAIZ, 'SKILL.md'), 'utf8');
   const verificacao = skill.slice(0, skill.indexOf('# Funnel Hacking —'));
   assert.ok(verificacao.includes('`[base-da-skill]` ='), 'define [base-da-skill]');
@@ -195,7 +196,13 @@ test('12. SKILL.md define [base-da-skill], confere o montador e da o comando de 
   assert.match(verificacao, /install\.sh \| bash/);
   assert.match(verificacao, /irm https:\/\/raw\.githubusercontent\.com\/Hackerdomarketing\/Funnel-Hacking-Agent-Skill\/main\/install\.ps1 \| iex/);
   const passo0 = skill.slice(skill.indexOf('### Passo 0'), skill.indexOf('### Passo 1'));
-  assert.match(passo0, /NAO tem `funnel-hacking\/`.*pular este passo em silencio/);
+  assert.ok(passo0.includes('node [base-da-skill]/scripts/quadro/pasta-do-funnel-hacking.js'), 'Passo 0 roda o achador da pasta fixa');
+  assert.ok(passo0.includes('[pasta-do-funnel-hacking]/[nome-do-alvo]/'), 'toda pesquisa vai para a pasta fixa');
+  assert.match(passo0, /vazia \(primeira pesquisa\), pular o resto deste passo em silencio/);
+  assert.ok(!/casos-sem-quadro\.js[^\n]*--raiz/.test(passo0), 'a varredura nao precisa de --raiz');
+  // nenhuma regra manda salvar em funnel-hacking/ relativo ao projeto (o exemplo dentro de assets/ pode)
+  const relativos = skill.split('\n').filter((l) => /(^|[^/\w-])funnel-hacking\//.test(l.replace(/assets\/quadro-infinito\/exemplo\/funnel-hacking\//g, '')));
+  assert.deepStrictEqual(relativos, []);
 });
 
 // ---------- 13. sem "barra lateral", pixel so presenca, sem sugerir copiar/modelar ----------
