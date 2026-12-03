@@ -32,7 +32,8 @@ function chavesUsadas(valor, saida = new Set()) {
 
 const ler = (arquivo) => fs.readFileSync(arquivo, 'utf8');
 // o nome do dono montado em pedacos, para este proprio arquivo nao conte-lo
-const NOME_DO_DONO = new RegExp('\\b' + 'Ra' + 'fa' + '\\b');
+// O nome do dono so pode aparecer como credito de autor do metodo ("Rafa Marks"); solto, continua proibido.
+const NOME_DO_DONO = new RegExp('\\b' + 'Ra' + 'fa' + '\\b(?! Marks\\b)');
 
 test('o guia existe', () => {
   assert.ok(fs.existsSync(GUIA), 'falta references/quadro-infinito.md');
