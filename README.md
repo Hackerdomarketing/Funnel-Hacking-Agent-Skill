@@ -150,6 +150,9 @@ irm https://raw.githubusercontent.com/Hackerdomarketing/Funnel-Hacking-Agent-Ski
 
 Depois de instalar, abra o Claude Code e digite `/funnel-hacking` para ativar.
 
+Nao precisa reinstalar para receber melhorias: a skill se atualiza sozinha uma vez por dia (quando e usada e ha
+internet). Para desligar, defina a variavel de ambiente `FUNNEL_HACKING_SEM_ATUALIZAR=1`.
+
 ---
 
 ### Para Claude Chat (claude.ai — sem Claude Code)

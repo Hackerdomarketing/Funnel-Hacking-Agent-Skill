@@ -156,7 +156,7 @@ New-Item -ItemType Directory -Force -Path "$SKILL_DIR\scripts"    | Out-Null
 New-Item -ItemType Directory -Force -Path "$SKILL_DIR\references" | Out-Null
 New-Item -ItemType Directory -Force -Path "$SKILL_DIR\assets"     | Out-Null
 
-foreach ($ARQUIVO in @("SKILL.md", "README.md", "package.json", "package-lock.json")) {
+foreach ($ARQUIVO in @("SKILL.md", "README.md", "package.json", "package-lock.json", "VERSAO")) {
     $ORIGEM = Join-Path $PASTA_BAIXADA $ARQUIVO
     if (Test-Path $ORIGEM) { Copy-Item -Path $ORIGEM -Destination (Join-Path $SKILL_DIR $ARQUIVO) -Force }
 }
@@ -175,6 +175,8 @@ foreach ($PASTA in @("scripts", "references", "assets")) {
     $ORIGEM = Join-Path $PASTA_BAIXADA $PASTA
     if (Test-Path $ORIGEM) { Copy-Item -Path (Join-Path $ORIGEM "*") -Destination (Join-Path $SKILL_DIR $PASTA) -Recurse -Force }
 }
+# instalacao nova: a atualizacao automatica (scripts\atualizar-skill.js) volta a conferir do zero
+Remove-Item -Force (Join-Path $SKILL_DIR ".ultima-checagem-de-atualizacao") -ErrorAction SilentlyContinue
 Remove-Item -Recurse -Force $PASTA_TEMPORARIA -ErrorAction SilentlyContinue
 
 Write-Host "  OK - SKILL.md, references\, scripts\ (com scripts\quadro\) e assets\quadro-infinito\ instalados" -ForegroundColor Green
