@@ -123,6 +123,77 @@ function escolherOpcao(daUrl, guardada, doCaso) {
   return { ligado: doCaso === true, guardar: false };
 }
 
+/* ---------- ASCENSAO (regra do dono do projeto, 2026-12-03) ----------
+   Uma ligacao de um funil para outro so e "Ascensao" quando sobe na escada de valor pelo PRECO (em reais):
+     frontend -> backend, frontend -> highend, backend -> highend (uma SEGUNDA ascensao: o caminho pode ter duas pilulas)
+     e produto MAIS CARO dentro do backend ou do highend ("Ascensão no backend" / "Ascensão no highend").
+   Dentro do frontend, produto mais caro NAO e ascensao (e aumento de ticket); descendo ou mesmo preco: nunca. Quais niveis sobem "por dentro"
+   (produto mais caro do mesmo nivel) fica em SOBE_DENTRO_DO_NIVEL (uma linha so).
+   As fronteiras ficam so aqui (ajustaveis):
+     frontend = de R$ 0 (gratis conta como frontend) ate menos de R$ 697   (pedido: R$ 7 a R$ 397)
+     backend  = de R$ 697 ate menos de R$ 4.000                            (pedido: R$ 697 a R$ 2.997)
+     highend  = R$ 4.000 ou mais
+   Preco desconhecido (sem "R$", outra moeda, texto sem numero) = sem nivel = nunca ascensao (nao se adivinha). */
+const FRONTEIRAS_DE_PRECO = { inicioDoBackend: 697, inicioDoHighend: 4000 };
+const SOBE_DENTRO_DO_NIVEL = { frontend: false, backend: true, highend: true };
+const ORDEM_DOS_NIVEIS = { frontend: 0, backend: 1, highend: 2 };
+/* Preco CHEIO em reais, lido do texto como ele aparece na pagina/na ficha:
+     "R$ 1.997" -> 1997; "12x de R$ 416,42 (R$ 4.997)" -> 4997 (o total entre parenteses depois da parcela);
+     "R$ 1.997 à vista ou 12x de R$ 199" e "12x de R$ 199 ou R$ 1.997 à vista" -> 1997 (o primeiro valor que nao e parcela);
+     "De R$ 997 por R$ 497" e "R$ 84 (de R$ 420, 80% de desconto)" -> o preco atual (valor depois de "de"/"original"/"total" e preco
+     antigo, ancora ou soma, nunca o preco); "12x de R$ 29,70" (so a parcela) -> 356.4 (parcelas x valor);
+     "Grátis" -> 0; "$497" -> null (outra moeda: sem nivel). */
+function valorEmReais(preco) {
+  if (typeof preco === 'number') return Number.isFinite(preco) && preco >= 0 ? preco : null;
+  const texto = String(preco == null ? '' : preco);
+  if (/^\s*(gr[aá]tis|gratuito|free)\b/i.test(texto)) return 0;
+  const numeroEmReais = (milhares, centavos) => parseFloat(milhares.replace(/\./g, '') + (centavos ? '.' + centavos : ''));
+  const valores = [];
+  const procurarValores = /R\$\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?/g;
+  let encontrado;
+  while ((encontrado = procurarValores.exec(texto)) !== null) {
+    const textoAntes = texto.slice(0, encontrado.index);
+    const parcelas = /(\d+)\s*x\s*(de\s*)?$/i.exec(textoAntes);
+    valores.push({
+      valor: numeroEmReais(encontrado[1], encontrado[2]),
+      parcelas: parcelas ? parseInt(parcelas[1], 10) : null,
+      entreParenteses: /\(\s*$/.test(textoAntes),
+      precoAntigoOuSoma: !parcelas && /(?<!cerca\s+|perto\s+)\b(de|original(\s+declarado)?|total|soma)\s*:?\s*["“]?\s*$/i.test(textoAntes),
+    });
+  }
+  if (!valores.length) return null;
+  const totalDepoisDaParcela = valores.find((item, posicao) => item.entreParenteses && !item.parcelas && posicao > 0 && valores[posicao - 1].parcelas);
+  if (totalDepoisDaParcela) return totalDepoisDaParcela.valor;
+  const precoAtual = valores.find(item => !item.parcelas && !item.precoAntigoOuSoma);
+  if (precoAtual) return precoAtual.valor;
+  const soParcelado = valores.find(item => item.parcelas);
+  if (soParcelado) return Math.round(soParcelado.valor * soParcelado.parcelas * 100) / 100;
+  return valores[0].valor;
+}
+function faixaDoPreco(preco) {
+  const valor = valorEmReais(preco);
+  if (valor === null) return null;
+  if (valor >= FRONTEIRAS_DE_PRECO.inicioDoHighend) return 'highend';
+  if (valor >= FRONTEIRAS_DE_PRECO.inicioDoBackend) return 'backend';
+  return 'frontend';
+}
+/* Que ascensao e: "backend" / "highend" (subiu de nivel), "dentro-do-highend" (highend mais caro) ou null (nao e).
+   origem = o preco do que o lead ja comprou/esta comprando; destino = o preco do produto do funil de chegada. */
+function nivelDaAscensao(precoDaOrigem, precoDoDestino) {
+  const nivelDaOrigem = faixaDoPreco(precoDaOrigem), nivelDoDestino = faixaDoPreco(precoDoDestino);
+  if (!nivelDaOrigem || !nivelDoDestino) return null;
+  if (ORDEM_DOS_NIVEIS[nivelDoDestino] > ORDEM_DOS_NIVEIS[nivelDaOrigem]) return nivelDoDestino;
+  if (nivelDaOrigem === nivelDoDestino && SOBE_DENTRO_DO_NIVEL[nivelDoDestino] && valorEmReais(precoDoDestino) > valorEmReais(precoDaOrigem)) return 'dentro-do-' + nivelDoDestino;
+  return null;
+}
+function ehAscensao(precoDaOrigem, precoDoDestino) { return nivelDaAscensao(precoDaOrigem, precoDoDestino) !== null; }
+/* texto da pilula: "Ascensão para o backend" / "Ascensão para o highend" / "Ascensão no highend" */
+function textoDaAscensao(nivel) {
+  if (!nivel) return '';
+  const subidaDentroDoNivel = /^dentro-do-(.+)$/.exec(nivel);
+  return subidaDentroDoNivel ? `Ascensão no ${subidaDentroDoNivel[1]}` : `Ascensão para o ${nivel}`;
+}
+
 function adaptarFicha(quadro) {
   const Q = objeto(quadro);
   const ficha = copiar(objeto(Q.ficha));
@@ -172,6 +243,11 @@ function adaptarFicha(quadro) {
       contagemVista: c.anuncios != null || c.ativos != null,
       gancho: c.gancho || '',
       midia,
+      /* criativo sem midia guardada (video apagado, nunca baixado): o cartao compacto mostra os dados salvos
+         e o aviso "vídeo não guardado". "tipo" diz o que era ("video" ou "imagem"); "duracao" vem como texto da pesquisa. */
+      tipoSemMidia: midia ? '' : (c.tipo === 'imagem' ? 'imagem' : c.tipo === 'video' || c.duracao ? 'video' : ''),
+      duracaoTexto: typeof c.duracao === 'string' ? c.duracao : '',
+      pagina: c.pagina || '',
       transcricao: c.transcricao || (video ? semExtensao(src) + '.txt' : ''),
     });
   });
@@ -248,4 +324,4 @@ function adaptarFicha(quadro) {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = { adaptarFicha, MENU_PADRAO, MOSAICO_PADRAO, nomeDaMiniatura, nomeCurtoDoArquivo, nomeDoPrint, escolherOpcao, semIdsDeRastreio, semIdsDeRastreioEmTudo, nomeDaPastaDaPonta };
+if (typeof module !== 'undefined') module.exports = { adaptarFicha, MENU_PADRAO, MOSAICO_PADRAO, nomeDaMiniatura, nomeCurtoDoArquivo, nomeDoPrint, escolherOpcao, semIdsDeRastreio, semIdsDeRastreioEmTudo, nomeDaPastaDaPonta, valorEmReais, faixaDoPreco, ehAscensao, nivelDaAscensao, textoDaAscensao, FRONTEIRAS_DE_PRECO, SOBE_DENTRO_DO_NIVEL };

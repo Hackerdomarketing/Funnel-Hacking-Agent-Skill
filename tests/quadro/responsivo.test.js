@@ -148,3 +148,21 @@ test('toque num botao do dock nao deixa o balao preso; o teclado (Tab) continua 
     assert.ok(r.texto.length > 2, 'o balao do teclado esta vazio');
   } finally { await fechar(); }
 });
+
+test('o quadro sempre abre no modo noturno: o modo claro vale so durante a visita (nada fica lembrado)', async () => {
+  const { pagina, fechar } = await abrir(1440, 900);
+  try {
+    await pagina.evaluate(() => document.getElementById('botao-tema').click());
+    await pagina.waitForFunction(() => document.documentElement.classList.contains('modo-claro'));
+    await pagina.reload();
+    await pagina.waitForFunction(() => document.documentElement.dataset.pronto === '1', null, { timeout: 30000 });
+    const depois = await pagina.evaluate(() => ({ escuro: document.documentElement.classList.contains('wa-dark'),
+      claro: document.documentElement.classList.contains('modo-claro'), lembrado: localStorage.getItem('quadro-modo-claro') }));
+    assert.deepStrictEqual(depois, { escuro: true, claro: false, lembrado: null });
+    // memoria velha de versoes anteriores e apagada ao abrir
+    await pagina.evaluate(() => localStorage.setItem('quadro-modo-claro', '1'));
+    await pagina.reload();
+    await pagina.waitForFunction(() => document.documentElement.dataset.pronto === '1', null, { timeout: 30000 });
+    assert.deepStrictEqual(await pagina.evaluate(() => [document.documentElement.classList.contains('modo-claro'), localStorage.getItem('quadro-modo-claro')]), [false, null]);
+  } finally { await fechar(); }
+});

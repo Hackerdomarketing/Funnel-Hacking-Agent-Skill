@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { montarListaDeCasos } = require('../../scripts/quadro/montar-lista-de-casos');
+const { montarListaDeCasos, limparEmpresa, pareceDominio } = require('../../scripts/quadro/montar-lista-de-casos');
 const embutir = require('../../scripts/quadro/embutir');
 
 function criarRaiz() {
@@ -40,7 +40,7 @@ function montarRaizDoBrief() {
   return raiz;
 }
 
-test('lista tem A e C, esconde b (citada no pontas.json de A) e mostra "1 ponta dentro do quadro"', () => {
+test('lista tem A e C, esconde b (citada no pontas.json de A) e mostra "1 ponta"', () => {
   const raiz = montarRaizDoBrief();
   try {
     const resultado = montarListaDeCasos(raiz);
@@ -50,7 +50,7 @@ test('lista tem A e C, esconde b (citada no pontas.json de A) e mostra "1 ponta 
     const { casos } = lerCasosDoHtml(resultado.arquivo);
     assert.deepStrictEqual(casos.map((c) => c.id), ['a', 'c']);
     const a = casos[0];
-    assert.ok(a.numeros.some(([v, r]) => v === '1' && r === 'ponta dentro do quadro'), JSON.stringify(a.numeros));
+    assert.ok(a.numeros.some(([v, r]) => v === '1' && r === 'ponta'), JSON.stringify(a.numeros));
     assert.ok(a.numeros.some(([v, r]) => v === '2' && /prints/.test(r)));
     assert.ok(a.numeros.some(([v, r]) => v === '1' && /VSL/.test(r)));
     assert.ok(a.numeros.some(([v, r]) => v === '2' && /vídeos de anúncio/.test(r)));
@@ -147,17 +147,18 @@ test('html cru de pagina salva (pastas brutas) e o quadro novo dentro de quadro/
   }
 });
 
-test('ordem: quadro novo primeiro; depois o mais recente; datas vazias por ultimo', () => {
+test('ordem: do mais recente ao mais antigo, tenha ou nao quadro novo; datas vazias por ultimo', () => {
   const raiz = criarRaiz();
   try {
     escrever(raiz, 'antigo/_estado.md', 'Alvo: Antigo\n[2026-01-01 10:00] x\n');
     escrever(raiz, 'recente/_estado.md', 'Alvo: Recente\n[2026-11-01 10:00] x\n');
     escrever(raiz, 'sem-data/_estado.md', 'Alvo: Sem Data\n');
+    for (const id of ['antigo', 'recente', 'sem-data']) escrever(raiz, `${id}/notas.md`, 'x');
     escrever(raiz, 'novo/_estado.md', 'Alvo: Novo\n[2026-02-01 10:00] x\n');
     escrever(raiz, 'novo/QUADRO-INFINITO-NOVO.html', '<html></html>');
     const { arquivo } = montarListaDeCasos(raiz);
     const { casos } = lerCasosDoHtml(arquivo);
-    assert.deepStrictEqual(casos.map((c) => c.id), ['novo', 'recente', 'antigo', 'sem-data']);
+    assert.deepStrictEqual(casos.map((c) => c.id), ['recente', 'novo', 'antigo', 'sem-data']);
     assert.strictEqual(casos[3].mes, 'sem data registrada');
   } finally {
     fs.rmSync(raiz, { recursive: true, force: true });
@@ -174,7 +175,7 @@ test('pontas.json com barra invertida (estilo Windows) tambem esconde a pasta ir
     assert.deepStrictEqual(resultado.escondidas, ['filha']);
     const { casos } = lerCasosDoHtml(resultado.arquivo);
     assert.deepStrictEqual(casos.map((c) => c.id), ['mae']);
-    assert.ok(casos[0].numeros.some(([v, r]) => v === '2' && r === 'pontas dentro do quadro'));
+    assert.ok(casos[0].numeros.some(([v, r]) => v === '2' && r === 'pontas'));
   } finally {
     fs.rmSync(raiz, { recursive: true, force: true });
   }
@@ -198,6 +199,7 @@ test('texto com </script> ou <!-- vindo do _estado.md nao quebra a pagina embuti
   const raiz = criarRaiz();
   try {
     escrever(raiz, 'z/_estado.md', 'Alvo: Z\nNicho: </script><!-- ola\n');
+    escrever(raiz, 'z/notas.md', 'x');
     const { arquivo } = montarListaDeCasos(raiz);
     const html = fs.readFileSync(arquivo, 'utf8');
     const trecho = html.slice(html.indexOf('const CASOS = '), html.indexOf('const GERADO_EM'));
@@ -212,7 +214,8 @@ test('a Web Awesome embutida define todo componente wa-* que a lista de casos us
   const motor = path.join(embutir.PASTA_DO_PACOTE, 'motor');
   const usado = fs.readFileSync(path.join(motor, 'casos-hackeados.html'), 'utf8') + fs.readFileSync(path.join(motor, 'casos.js'), 'utf8');
   const nomes = [...new Set([...usado.matchAll(/<(wa-[a-z-]+)/g)].map((m) => m[1]))];
-  assert.ok(nomes.includes('wa-dropdown') && nomes.includes('wa-input'));
+  assert.ok(nomes.includes('wa-button') && nomes.includes('wa-input'));
+  assert.ok(!nomes.includes('wa-dropdown'), 'a lista nao tem mais menu de opcoes no botao');
   const biblioteca = embutir.lerWebAwesomeJs();
   for (const nome of nomes) assert.ok(biblioteca.includes(`"${nome}"`), `Web Awesome sem ${nome}`);
 });
@@ -243,6 +246,7 @@ test('citacao mutua (A cita B e B cita A): nenhum dos dois some, e a lista avisa
     escrever(raiz, 'b/_estado.md', 'Alvo: B\n');
     escrever(raiz, 'b/quadro/pontas.json', JSON.stringify({ lista: [{ nome: 'A', pasta: '../a' }] }));
     escrever(raiz, 'c/_estado.md', 'Alvo: C\n');
+    escrever(raiz, 'c/notas.md', 'x');
     const resultado = montarListaDeCasos(raiz);
     assert.deepStrictEqual(resultado.escondidas, []);
     assert.strictEqual(resultado.casos, 3);
@@ -285,11 +289,106 @@ test('"ponta" no singular e "pontas" no plural; casos.js fica em modo estrito de
     escrever(raiz, 'm/quadro/pontas.json', JSON.stringify({ lista: [{ nome: 'x', pasta: '../x' }] }));
     const { arquivo } = montarListaDeCasos(raiz);
     const { casos, html } = lerCasosDoHtml(arquivo);
-    assert.deepStrictEqual(casos[0].numeros, [['1', 'ponta dentro do quadro']]);
+    assert.deepStrictEqual(casos[0].numeros, [['1', 'ponta']]);
     // 'use strict' so vale como PRIMEIRA instrucao do script: o script que traz ICONES/CASOS/casos.js comeca com ela
     const inicio = html.indexOf('const ICONES = ');
     const abertura = html.lastIndexOf('<script>', inicio);
     assert.ok(/^<script>\s*'use strict';/.test(html.slice(abertura, inicio)), 'use strict nao e a primeira instrucao');
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('empresa: ID numerico some; dominio vira minusculo e marcado; nome normal fica', () => {
+  assert.deepStrictEqual(limparEmpresa('Página anunciante 102546286055639'), { empresa: '', empresaEDominio: false });
+  assert.deepStrictEqual(limparEmpresa('1234567890'), { empresa: '', empresaEDominio: false });
+  assert.deepStrictEqual(limparEmpresa('98765 4321'), { empresa: '', empresaEDominio: false });
+  assert.deepStrictEqual(limparEmpresa('Example-Loja.COM.br'), { empresa: 'example-loja.com.br', empresaEDominio: true });
+  assert.deepStrictEqual(limparEmpresa('www.example.com/'), { empresa: 'www.example.com', empresaEDominio: true });
+  assert.deepStrictEqual(limparEmpresa('Empresa Exemplo LTDA'), { empresa: 'Empresa Exemplo LTDA', empresaEDominio: false });
+  assert.deepStrictEqual(limparEmpresa('Loja 360'), { empresa: 'Loja 360', empresaEDominio: false });
+  assert.deepStrictEqual(limparEmpresa(''), { empresa: '', empresaEDominio: false });
+  assert.ok(pareceDominio('example.com.br') && pareceDominio('SITE-EXAMPLE.COM') && !pareceDominio('Pessoa Exemplo') && !pareceDominio('Escola S.A. do Brasil'));
+});
+
+test('caso: empresa limpa vai para a lista; nome que e dominio fica marcado (sem caixa alta na tela)', () => {
+  const raiz = criarRaiz();
+  try {
+    escrever(raiz, 'id/_estado.md', 'Alvo: Pessoa Id\n[2026-11-02 10:00] x\n');
+    escrever(raiz, 'id/quadro/caso.json', JSON.stringify({ identidade: { pessoa: 'Pessoa Id', empresa: 'Página anunciante 102546286055639' } }));
+    escrever(raiz, 'dom/_estado.md', 'Alvo: x\n[2026-11-01 10:00] x\n');
+    escrever(raiz, 'dom/quadro/caso.json', JSON.stringify({ identidade: { pessoa: 'site-example.com.br', empresa: 'EMPRESA EXEMPLO LTDA' } }));
+    const { casos } = lerCasosDoHtml(montarListaDeCasos(raiz).arquivo);
+    const id = casos.find((c) => c.id === 'id');
+    const dom = casos.find((c) => c.id === 'dom');
+    assert.strictEqual(id.empresa, '');
+    assert.strictEqual(id.nomeEDominio, false);
+    assert.strictEqual(dom.nome, 'site-example.com.br');
+    assert.strictEqual(dom.nomeEDominio, true);
+    assert.strictEqual(dom.empresa, 'EMPRESA EXEMPLO LTDA');
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('mesma pessoa em dois casos: os dois mostram o que os diferencia, mesmo sem empresa valida', () => {
+  const raiz = criarRaiz();
+  try {
+    escrever(raiz, 'pessoa-loja-a/_estado.md', '[2026-11-02 10:00] x\n');
+    escrever(raiz, 'pessoa-loja-a/quadro/caso.json', JSON.stringify({ identidade: { pessoa: 'Pessoa Repetida', empresa: 'Loja A' } }));
+    escrever(raiz, 'pessoa-loja-b/_estado.md', '[2026-11-01 10:00] x\n');
+    escrever(raiz, 'pessoa-loja-b/quadro/caso.json', JSON.stringify({ identidade: { pessoa: 'Pessoa Repetida', empresa: '123456789012' } }));
+    const { casos } = lerCasosDoHtml(montarListaDeCasos(raiz).arquivo);
+    assert.strictEqual(casos[0].empresa, 'Loja A');
+    assert.ok(casos[1].empresa, 'o segundo caso precisa de algo que o diferencie');
+    assert.ok(!/\d{10}/.test(casos[1].empresa), casos[1].empresa);
+    assert.notStrictEqual(casos[0].empresa, casos[1].empresa);
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('o rodape usa o nome real da pasta raiz', () => {
+  const raiz = path.join(criarRaiz(), 'Pasta Exemplo FH');
+  try {
+    escrever(raiz, 'a/_estado.md', 'Alvo: A\n');
+    const html = fs.readFileSync(montarListaDeCasos(raiz).arquivo, 'utf8');
+    assert.ok(html.includes('const PASTA_RAIZ = "Pasta Exemplo FH"'), 'nome da pasta raiz nao foi para a pagina');
+    assert.ok(!html.includes('funnel-hacking/ (sem alterar'), 'texto antigo do rodape');
+  } finally {
+    fs.rmSync(path.dirname(raiz), { recursive: true, force: true });
+  }
+});
+
+test('o "Último quadro montado" (destaque) e o mais recente que TEM quadro novo; os sem quadro ficam na grade', () => {
+  const raiz = criarRaiz();
+  try {
+    escrever(raiz, 'mais-novo-sem-quadro/_estado.md', 'Alvo: Sem Quadro\n[2026-12-02 10:00] x\n');
+    escrever(raiz, 'mais-novo-sem-quadro/anuncios/a.mp4', 'x');
+    escrever(raiz, 'com-quadro/_estado.md', 'Alvo: Com Quadro\n[2026-11-20 10:00] x\n');
+    escrever(raiz, 'com-quadro/QUADRO-INFINITO-C.html', '<html></html>');
+    escrever(raiz, 'antigo-com-quadro/_estado.md', 'Alvo: Antigo\n[2026-10-01 10:00] x\n');
+    escrever(raiz, 'antigo-com-quadro/QUADRO-INFINITO-A.html', '<html></html>');
+    const { casos } = lerCasosDoHtml(montarListaDeCasos(raiz).arquivo);
+    assert.deepStrictEqual(casos.map((c) => c.id), ['mais-novo-sem-quadro', 'com-quadro', 'antigo-com-quadro']);
+    assert.deepStrictEqual(casos.filter((c) => c.destaque).map((c) => c.id), ['com-quadro']);
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('caso sem nenhum material de pesquisa (so _estado.md) nao vira cartao vazio', () => {
+  const raiz = criarRaiz();
+  try {
+    escrever(raiz, 'vazio/_estado.md', 'Alvo: Vazio\n[2026-12-01 10:00] x\n');
+    escrever(raiz, 'vazio/.DS_Store', 'x');
+    escrever(raiz, 'com-material/_estado.md', 'Alvo: Com Material\n[2026-11-01 10:00] x\n');
+    escrever(raiz, 'com-material/notas/pagina.md', 'x');
+    escrever(raiz, 'com-ficha/_estado.md', 'Alvo: Com Ficha\n');
+    escrever(raiz, 'com-ficha/quadro/caso.json', JSON.stringify({ identidade: { pessoa: 'Com Ficha' } }));
+    const resultado = montarListaDeCasos(raiz);
+    assert.deepStrictEqual(lerCasosDoHtml(resultado.arquivo).casos.map((c) => c.id).sort(), ['com-ficha', 'com-material']);
+    assert.deepStrictEqual(resultado.semMaterial, ['vazio']);
   } finally {
     fs.rmSync(raiz, { recursive: true, force: true });
   }
