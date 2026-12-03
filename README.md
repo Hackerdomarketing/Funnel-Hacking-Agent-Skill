@@ -281,7 +281,8 @@ Se o contexto encher ou a sessao for interrompida:
 ## Metodologia
 
 Baseado em:
-- Funnel Hacking (Russell Brunson — ClickFunnels, DotCom Secrets, Expert Secrets, Traffic Secrets)
+- Metodo de Funnel Hacking de **Rafa Marks** (Brasil) — as tecnicas, a ordem de trabalho e o painel sao dele
+- Tecnicas de Direct Response Marketing
 - Benchmarking competitivo do mercado digital brasileiro
 - 16 tecnicas avancadas de espionagem etica (3 niveis)
 - 14 metodos de descoberta de ofertas escaladas

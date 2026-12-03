@@ -1921,7 +1921,7 @@ Extras: `fraseLiteral` + `fonte` (frase exata copiada, nunca parafraseada) e `qu
 - `scripts/quadro/casos-sem-quadro.js` — Varredura do inicio da skill: casos para montar e casos para preencher
 - `assets/quadro-infinito/` — Motor aprovado do painel, fontes, icones e o caso de exemplo ficticio
 
-- `references/metodologia-completa.md` — Documento-mestre com toda a teoria, conceitos e tecnicas detalhadas (Russell Brunson, 3 tipos de hacking, 16 tecnicas avancadas, ferramentas pagas, termos estrategicos)
+- `references/metodologia-completa.md` — Documento-mestre com toda a teoria, conceitos e tecnicas detalhadas (metodo Rafa Marks, 3 tipos de hacking, 16 tecnicas avancadas, ferramentas pagas, termos estrategicos)
 - `references/fallbacks-e-falhas.md` — Auditoria completa de 31 pontos de falha com solucoes preventivas
 - `scripts/google-dork-funnel.sh` — Script bash que gera TODAS as queries de Google Dorking para um dominio dado
 - `scripts/download-vsl.sh` — Script bash para captura de VSL bloqueadas (Vturb, ConvertAI, HLS/M3U8) — 5 metodos em cascata com ffmpeg e yt-dlp
