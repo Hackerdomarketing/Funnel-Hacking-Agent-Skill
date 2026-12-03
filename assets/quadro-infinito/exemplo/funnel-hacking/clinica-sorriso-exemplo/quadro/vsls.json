@@ -1,0 +1,20 @@
+{
+  "lista": [
+    {
+      "rotulo": "Sorriso sem medo",
+      "arquivo": "vsls-capturados/vsl-sorriso-sem-medo.mp4",
+      "transcricao": "vsls-capturados/vsl-sorriso-sem-medo.txt",
+      "origem": "sorriso.example.com/teste?v=b",
+      "oque": "VSL da página B do sorteio: sorriso escondido → lentes sem desgaste → avaliação R$ 97",
+      "gancho": "Se você esconde o sorriso nas fotos, este vídeo é para você."
+    }
+  ],
+  "videoDaEtapa": { "V1": "vsls-capturados/vsl-sorriso-sem-medo.mp4" },
+  "marcaDaVsl": { "vsls-capturados/vsl-sorriso-sem-medo.mp4": "V1" },
+  "duplicadas": {},
+  "aberturas": {
+    "quiz": "Quiz de 4 perguntas; todas as respostas levam ao mesmo resultado. A última tela usa o nome do lead e mostra a avaliação de R$ 97.",
+    "aula": "Depois do pagamento a página de obrigado promete contato no WhatsApp em até 10 minutos; a avaliação presencial apresenta o tratamento."
+  },
+  "aviso": ""
+}

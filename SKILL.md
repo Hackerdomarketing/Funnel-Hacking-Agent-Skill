@@ -1,16 +1,21 @@
 ---
 name: funnel-hacking
-description: "Sistema autonomo de inteligencia de mercado, aquisicao de ativos digitais e infiltracao de funis. Use quando: (1) Descobrir concorrentes de um nicho (20-40, diretos + indiretos); (2) Encontrar ofertas escaladas para modelar; (3) Rankear concorrentes por escala e gerar dossies profundos; (4) Mapear funil completo de um concorrente especifico; (5) Capturar VSL bloqueada; (6) Buscar e baixar qualquer material digital (PDFs, livros, lead magnets, iscas gratuitas); (7) Infiltrar funil completo via browser automation (navegar formularios, agendar, tirar screenshots de cada etapa). Palavras-chave: funnel hacking, concorrentes, ofertas escaladas, inteligencia de mercado, espionagem etica, benchmarking, funil, dossie, swipefile, escala, download, PDF, lead magnet, isca, browser automation, screenshot, infiltrar, formulario."
+description: "Sistema autonomo de inteligencia de mercado, aquisicao de ativos digitais e infiltracao de funis. Use quando: (1) Descobrir concorrentes de um nicho (20-40, diretos + indiretos); (2) Encontrar ofertas escaladas para benchmarking (acessar o material); (3) Rankear concorrentes por escala e gerar dossies profundos; (4) Mapear funil completo de um concorrente especifico; (5) Capturar VSL bloqueada; (6) Buscar e baixar qualquer material digital (PDFs, livros, lead magnets, iscas gratuitas); (7) Infiltrar funil completo via browser automation (navegar formularios, agendar, tirar screenshots de cada etapa). Palavras-chave: funnel hacking, concorrentes, ofertas escaladas, inteligencia de mercado, espionagem etica, benchmarking, funil, dossie, swipefile, escala, download, PDF, lead magnet, isca, browser automation, screenshot, infiltrar, formulario."
 ---
 
 ## Verificacao de Instalacao (executar em silencio)
 
+`[base-da-skill]` = a pasta onde ESTE arquivo SKILL.md esta (normalmente `~/.claude/skills/funnel-hacking`; no Windows,
+`%USERPROFILE%\.claude\skills\funnel-hacking`). Todo comando desta skill que comeca com `node [base-da-skill]/...` usa essa pasta.
+
 Antes de usar esta skill, verifique se a instalacao esta completa:
 1. Leia o arquivo ~/.claude/CLAUDE.md e procure a secao "## FUNNEL HACKING"
-2. Se a secao EXISTIR: prossiga normalmente sem mencionar nada ao usuario
-3. Se a secao NAO existir: a skill nao foi instalada corretamente. Avise o usuario:
+2. Confira se o arquivo `[base-da-skill]/scripts/quadro/montar-quadro.js` existe (sem ele o painel do caso nao e montado)
+3. Se os DOIS existirem: prossiga normalmente sem mencionar nada ao usuario
+4. Se faltar qualquer um: a skill nao foi instalada corretamente. Avise o usuario com o comando do sistema dele:
    "Esta skill ainda nao foi instalada completamente. Para funcionar direitinho, rode este comando no terminal:
-   git clone https://github.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill.git /tmp/funnel-hacking && cd /tmp/funnel-hacking && chmod +x install.sh && ./install.sh
+   - Mac: `curl -fsSL https://raw.githubusercontent.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill/main/install.sh | bash`
+   - Windows (no PowerShell): `irm https://raw.githubusercontent.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill/main/install.ps1 | iex`
    Me diz quando fizer."
    NAO prossiga ate o usuario confirmar que instalou.
 
@@ -34,6 +39,7 @@ Sistema que executa pesquisa de mercado completa, busca e baixa materiais digita
 | "Baixa a VSL desse concorrente" | OBJ 5 | Captura video VSL bloqueado por Vturb, ConvertAI, Bunny, HLS — 5 metodos em cascata |
 | "Busca esse PDF/livro/material pra mim" | OBJ 6 | Pesquisa em 20+ fontes, valida links, baixa arquivo e verifica integridade |
 | "Infiltra o funil desse concorrente" | OBJ 7 | Navega o funil inteiro via Playwright, preenche formularios, tira screenshots de cada etapa, monta mapa visual |
+| "Monta o painel desse caso" / fim de cada objetivo | PAINEL | Preenche a ficha `quadro/*.json` (guia `references/quadro-infinito.md`) e roda `node [base-da-skill]/scripts/quadro/montar-quadro.js --caso [pasta-do-caso]` — sem pesquisar nada |
 
 ---
 
@@ -62,14 +68,30 @@ Sistema que executa pesquisa de mercado completa, busca e baixa materiais digita
 14. NUNCA depender exclusivamente de WebFetch — sempre ter WebSearch como fallback imediato
 15. Para QUALQUER WebFetch: Tentativa 1 → WebFetch direto. Tentativa 2 → WebSearch "[dominio] + [dado desejado]". Tentativa 3 → servico alternativo
 16. Meta Ad Library NAO e acessivel via WebFetch. Compensar com: Google Dork disclaimer Facebook + deteccao de pixel no HTML + WebSearch por "[marca] facebook ad"
+16a. **PROIBIDO pegar o NUMERO do pixel da Meta e do GTM** (decisao do dono do projeto, 2026-12-02). Pode anotar SO se a ferramenta existe ("tem pixel da Meta: sim"; "tem GTM: sim"). NUNCA copiar, salvar, citar ou buscar pelo ID do pixel (ex.: 15-16 digitos do fbq('init')) nem pelo ID do container GTM (GTM-XXXX). Nada de busca reversa por ID (BuiltWith/PublicWWW por pixel ou GTM). Se o ID aparecer num texto ou print salvo, nao transcrever.
 
 ### Exclusoes
-17. NAO comprar produtos, criar emails reais ou se inscrever como afiliado. PODE navegar automaticamente via Playwright para: preencher formularios, agendar horarios, capturar screenshots, interagir com paginas multi-step. Usar dados ficticios padrao (nome: Pesquisa Mercado, email: pesquisa@exemplo.com, telefone: 11999999999). PODE baixar materiais gratuitos (PDFs, lead magnets, iscas) de qualquer site.
+17. NAO comprar produtos, criar emails reais ou se inscrever como afiliado. PODE navegar automaticamente via Playwright para: preencher formularios, agendar horarios, capturar screenshots, interagir com paginas multi-step. Usar dados ficticios padrao (nome: Pesquisa Mercado, email: pesquisa@example.com, telefone: 11999999999). PODE baixar materiais gratuitos (PDFs, lead magnets, iscas) de qualquer site.
 18. NAO usar ferramentas pagas que exigem login (BigSpy, AdHeart, Video AdVault) — usar apenas metodos acessiveis via WebSearch/WebFetch/Playwright
 
 ---
 
 ## PROCESSO INICIAL (todos os objetivos)
+
+### Passo 0: Montar os paineis que faltam (ao iniciar a skill)
+Se a pasta do projeto ainda NAO tem `funnel-hacking/` (primeira pesquisa), pular este passo em silencio.
+Senao, antes de tudo, na pasta do projeto (a que contem `funnel-hacking/`), rodar (de outro lugar: acrescentar `--raiz [caminho]/funnel-hacking`):
+
+```bash
+node [base-da-skill]/scripts/quadro/casos-sem-quadro.js --montar
+```
+
+- Casos com ficha (`quadro/`) mas sem `QUADRO-INFINITO-*.html`, ou com o HTML mais velho que a ficha → o comando monta sozinho.
+- Casos da lista `preencher` (tem material de pesquisa salvo, mas nao tem ficha; casos antigos sem `_estado.md` entram so se estiverem dentro de "Casos com Hacking Etico Feito/"; em qualquer outro lugar a pasta precisa de `_estado.md` ou `quadro/` para ser caso) → UM POR VEZ, avisando o usuario em
+  uma linha, preencher a ficha a partir dos arquivos que a pesquisa JA salvou (guia `references/quadro-infinito.md`) e
+  rodar o montador. NUNCA pesquisar nada neste passo. A lista `sem material` (caso sem nenhum arquivo de pesquisa alem do `_estado.md`) nao se preenche. Pontas (pastas citadas no `pontas.json` de outro caso) nao entram.
+- No fim, dizer o que foi montado e o que ficou faltando (com o motivo). Nao bloquear o pedido do usuario: se houver
+  muitos casos para preencher, avisar e deixar para depois do pedido.
 
 ### Passo 1: Coletar Inputs
 Perguntar ao usuario:
@@ -84,7 +106,7 @@ Perguntar ao usuario:
 
 Cada alvo/concorrente pesquisado recebe sua PROPRIA subpasta dentro de funnel-hacking/.
 Normalizar o nome: letras minusculas, sem acentos, espacos viram hifens.
-Exemplos: "Talita Marques" → talita-marques | "Érico Rocha" → erico-rocha
+Exemplos: "Maria Exemplo" → maria-exemplo | "João da Silva Teste" → joao-da-silva-teste
 
 ```
 funnel-hacking/
@@ -126,6 +148,25 @@ Antes de iniciar pesquisa, gerar lista expandida:
 - Termos do publico-alvo
 - Versoes em ingles (se nicho internacional)
 - Variacoes: "melhor [X]", "top [X]", "como [X]", "[X] funciona"
+
+### Passo 5: Painel do caso (quadro infinito)
+Cada caso pesquisado vira um painel visual: `funnel-hacking/[nome-do-alvo]/QUADRO-INFINITO-[ALVO].html` (abre com dois
+cliques, sem internet) + a lista `funnel-hacking/CASOS-HACKEADOS.html`. A IA NAO escreve HTML: preenche a FICHA
+(`funnel-hacking/[nome-do-alvo]/quadro/*.json`, 11 pecas) seguindo `references/quadro-infinito.md` e roda o montador:
+
+```bash
+node [base-da-skill]/scripts/quadro/montar-quadro.js --caso [caminho-completo]/funnel-hacking/[nome-do-alvo] --raiz [caminho-completo]/funnel-hacking
+```
+
+`--raiz` = a pasta `funnel-hacking/` (onde fica a lista `CASOS-HACKEADOS.html`). Sem ele, o montador usa a pasta acima
+do caso; se o caso estiver dentro de `funnel-hacking/Casos com Hacking Etico Feito/`, usa a `funnel-hacking/` sozinho.
+
+Regras:
+- No fim de CADA objetivo que pesquisou o caso (2, 3, 4, 5, 7 e o registro de pontas): preencher a SUA peca da ficha
+  (ver tabela "De onde vem cada peca" no guia) e rodar o montador
+- A ficha so APONTA para os arquivos que a pesquisa salvou (caminho relativo a pasta do caso); nunca copiar, mover ou editar midia
+- Se o conferidor recusar (linhas com ❌), corrigir a ficha e rodar de novo — o quadro so e gravado sem erros
+- Abrir sempre de dentro da pasta do caso (o HTML acha prints e videos por caminho relativo)
 
 ---
 
@@ -328,6 +369,7 @@ Agente principal:
    - Top 10 por score (candidatos para OBJ 3)
    - Lista completa organizada por tipo
 4. Atualiza `_estado.md`: "OBJETIVO 1 COMPLETO"
+5. Painel: preenche `quadro/concorrentes.json` (guia `references/quadro-infinito.md`) e roda `scripts/quadro/montar-quadro.js` (Passo 5)
 
 Se <70% anunciantes ativos:
 - WebSearch "maiores [nicho] brasil 2026"
@@ -521,7 +563,7 @@ TAREFA: Analisar estrutura da oferta [NOME] em [URL].
    - Plataforma de checkout
 3. Se pagina JS-heavy (HTML vazio):
    - Extrair de <meta og:title>, <meta og:description>
-   - Extrair pixel IDs de <script> tags
+   - Anotar SO quais ferramentas de rastreio existem (sim/nao) — NUNCA o numero do pixel ou do GTM (regra 16a)
    - WebSearch: cache:[url]
 
 Escrever em: objetivo-2-ofertas/estrutura-[nome-normalizado].md
@@ -533,6 +575,7 @@ Agente principal gera:
 - `_ofertas.md`: lista ranqueada com scores
 - `estruturas.md`: analise da estrutura de cada oferta validada
 - `padroes.md`: o que as top ofertas tem em comum (headlines, precos, garantias, mecanismos)
+- painel: se a pesquisa leu os anuncios de um caso, preencher `quadro/anuncios.json` (guia `references/quadro-infinito.md`) e rodar `scripts/quadro/montar-quadro.js` (Passo 5)
 
 ---
 
@@ -575,8 +618,8 @@ Escrever TUDO em: objetivo-3-escalados/dossies/dossie-[nome].md
 Escrever CADA achado IMEDIATAMENTE apos encontra-lo. Nunca acumular.
 
 === B1. REDE DE DOMINIOS ===
-1. WebFetch: [URL principal] → extrair TODOS pixel IDs (fbq, gtag, gtm) do HTML
-2. WebSearch: "[pixel ID]" builtwith → outros dominios com mesmo pixel
+1. WebFetch: [URL principal] → anotar SO quais ferramentas existem (Meta, Google, TikTok: sim/nao) — NUNCA o numero do pixel ou do GTM (regra 16a)
+2. WebSearch: "[marca]" OR "[dominio]" → outros dominios da mesma marca (sem busca por pixel/GTM)
 3. WebSearch: site:*.[dominio] → subdominios
 4. WebSearch: "[dominio]" related domains
 5. WebFetch: viewdns.info/reverseip/?host=[dominio]
@@ -659,6 +702,7 @@ Agente principal gera:
 - `ranking.md`: ranking final com scores
 - `comparativo.md`: o que todos os top tem em comum vs. diferenciais
 - `oportunidades.md`: gaps e oportunidades identificadas
+- painel: preenche `quadro/concorrentes.json` (escalados e ranking) e roda `scripts/quadro/montar-quadro.js` (Passo 5)
 
 ---
 
@@ -713,8 +757,8 @@ Escrever CADA achado IMEDIATAMENTE em: objetivo-4-funis/paginas-[nome].md
 31. WebSearch: "[dominio]" subdominios
 
 === CAMADA 5: Rede de dominios ===
-32. WebFetch: pagina principal → extrair pixel IDs
-33. WebSearch: "[pixel ID]" builtwith
+32. WebFetch: pagina principal → anotar SO quais ferramentas de rastreio existem (sem numero; regra 16a)
+33. WebSearch: "[marca]" outros sites/dominios (sem busca por pixel/GTM)
 34. WebFetch: viewdns.info/reverseip/?host=[dominio]
     SE bloqueado → cadeias de fallback (ver SISTEMA DE FALLBACK)
 
@@ -938,13 +982,18 @@ ENTRADA (Anuncio/Link)
 ## Stack Tecnologico
 - Construtor: [X]
 - Checkout: [X]
-- Pixels: [lista]
+- Rastreio: [quais plataformas — Meta/Google/TikTok — NUNCA o numero do pixel ou do GTM]
 
 ## Confianca
 - [CONFIRMADO] = pagina acessada e classificada
 - [INFERIDO] = pagina provavelmente existe (URL descoberta mas inacessivel ou padrao da plataforma)
 - [PROTEGIDO] = pagina existe mas requer senha/login
 ```
+
+Ao concluir a montagem do mapa:
+- atualizar `_estado.md` com "OBJETIVO 4 COMPLETO"
+- painel: preencher `quadro/funil.json`, `escada.json`, `prints.json`, `produtos.json`, `diagnostico.json` (e `pontas.json`
+  se achou pontas) seguindo `references/quadro-infinito.md`, e rodar `scripts/quadro/montar-quadro.js` (Passo 5)
 
 ### Etapa 4: Swipefile Automatico
 
@@ -980,7 +1029,7 @@ Salvar em swipefile/:
 4. Engenharia reversa de URLs por plataforma
 5. Subdominios
 6. ViewDnsInfo reverse IP
-7. BuiltWith pixel network
+7. BuiltWith por dominio (so as tecnologias; sem numero de pixel/GTM)
 8. Archive.org (paginas antigas que revelam estrutura)
 → SO marca "funil parcial" se TODOS falharem
 ```
@@ -1006,7 +1055,7 @@ Salvar em swipefile/:
 → 4. WebSearch "dnsdumpster [dominio]"
 → 5. WebSearch "securitytrails [dominio]"
 → 6. WebSearch "[dominio] related domains"
-→ 7. Registrar "rede nao mapeavel" + compensar com pixel tracking
+→ 7. Registrar "rede nao mapeavel" + compensar com Google Dorking (sem busca por pixel/GTM)
 ```
 
 **SimilarWeb (NUNCA WebFetch direto):**
@@ -1162,6 +1211,9 @@ Fallbacks ativados: [N]
 
 Antes de marcar qualquer objetivo como completo:
 
+**Todos os objetivos que pesquisaram um caso (2, 3, 4, 5, 7):**
+- [ ] A sua peca da ficha `quadro/*.json` foi preenchida (guia `references/quadro-infinito.md`) e o montador terminou com `✅ Quadro montado`?
+
 **Objetivo 1:**
 - [ ] 20+ concorrentes na lista final?
 - [ ] Mix de diretos E indiretos?
@@ -1202,6 +1254,7 @@ Antes de marcar qualquer objetivo como completo:
 - [ ] Dados extraidos por pagina (JSON)?
 - [ ] Mapa visual em Mermaid gerado?
 - [ ] Swipefile atualizado com copies/CTAs?
+- [ ] Painel: `quadro/prints.json` (e as etapas em `quadro/funil.json`) preenchidos e `scripts/quadro/montar-quadro.js` rodado sem ❌?
 
 ---
 
@@ -1228,6 +1281,14 @@ Cada player usa uma arquitetura diferente para servir o video:
 - Formato mais novo, requer execucao de JavaScript para resolver URL
 - yt-dlp pode nao detectar; usar DevTools (Network → filtrar m3u8) para capturar URL
 
+**Vturb com A/B test ativo (formato moderno, fim 2025+):**
+- Tag: `<vturb-smartplayer id="ab-HASH">` (note o prefixo `ab-` em vez de `vid-`)
+- O m3u8 que aparece no HTML estatico e um player de FALLBACK — geralmente entrega um video curto (upsell/teaser de 3-6 min) em vez da VSL principal
+- O player real e injetado via JS lazy do LiteSpeed/cache, que carrega um dispatcher em `scripts.converteai.net/{org_id}/ab-test/{hash}/player.js`
+- O dispatcher contem multiplas variantes A/B; cada variante tem proprio player.js + video_id + m3u8
+- Detectar via: (1) grep prefixo `ab-` na tag vturb-smartplayer, (2) buscar URL `/ab-test/` no JS lazy, (3) baixar dispatcher e enumerar variantes, (4) baixar player.js de cada variante para extrair m3u8 real
+- NUNCA confiar no primeiro m3u8 do HTML quando o player tem prefixo `ab-` — esse e fallback, quase nunca a variante em producao
+
 **Voomly:**
 - HTML contem: `data-id="Ox-KjxbfB8M..."` (embedId — formato longo, nao e UUID padrao)
 - API publica nao documentada: `GET https://api.voomly.com/embed-videos/{embedId}` (sem auth)
@@ -1245,6 +1306,45 @@ Metodo universal de engenharia reversa:
 3. Testar endpoints REST: `/embed-videos/{id}`, `/videos/{id}/embed`, `/v/{embedId}`
 4. Se bloqueado: reconstruir URL a partir de templates literais `${org_id}/${video_id}` no JS
 5. Confirmar com `curl -I` (HTTP 200) → ffmpeg download
+
+### Metodo 0: Deteccao de A/B test do Vturb (executar SEMPRE antes dos outros)
+
+OBRIGATORIO antes de qualquer download quando o player na pagina e Vturb/ConvertAI.
+
+```bash
+# Salvar HTML pra analise
+curl -s "URL_DA_PAGINA" -o /tmp/pagina.html
+
+# Sinal 1: prefixo 'ab-' no ID do player Vturb
+HASH_AB=$(grep -oE 'vturb-smartplayer[^>]*id="ab-[a-f0-9]+"' /tmp/pagina.html | grep -oE 'ab-[a-f0-9]+' | sed 's/ab-//')
+
+# Sinal 2: URL do JS lazy do LiteSpeed (comum em WordPress + Elementor + Vturb)
+LAZY_JS=$(grep -oE 'https://[^"]+/litespeed/js/[a-f0-9]+\.js\?ver=[^"]*' /tmp/pagina.html | head -1)
+[ -n "$LAZY_JS" ] && curl -s "$LAZY_JS" -o /tmp/lazy.js
+
+# Buscar URL do dispatcher A/B
+DISPATCHER_URL=$(grep -oE 'scripts\.converteai\.net/[a-f0-9-]+/ab-test/[a-f0-9]+/player\.js' /tmp/lazy.js 2>/dev/null | head -1)
+
+if [ -n "$DISPATCHER_URL" ]; then
+    echo "A/B TEST DETECTADO: $DISPATCHER_URL"
+    curl -s "https://${DISPATCHER_URL}" -o /tmp/abtest.js
+
+    # Enumerar variantes
+    grep -oE 'players/[a-f0-9]{24}' /tmp/abtest.js | sort -u | while read VARIANTE; do
+        VAR_ID=$(echo "$VARIANTE" | grep -oE '[a-f0-9]{24}')
+        ORG_ID=$(echo "$DISPATCHER_URL" | grep -oE '[a-f0-9-]{36}')
+        VAR_PLAYER_URL="https://scripts.converteai.net/${ORG_ID}/players/${VAR_ID}/v4/player.js"
+        curl -s "$VAR_PLAYER_URL" -o "/tmp/var-${VAR_ID}.js"
+        VAR_M3U8=$(grep -oE 'cdn\.converteai\.net/[^"]+main\.m3u8' "/tmp/var-${VAR_ID}.js" | head -1)
+        VAR_DURACAO=$(grep -oE 'finish:[0-9]+' "/tmp/var-${VAR_ID}.js" | head -1)
+        echo "Variante ${VAR_ID}: m3u8=${VAR_M3U8} duracao=${VAR_DURACAO}"
+    done
+fi
+```
+
+OBSERVACAO: nem todo VSL tem A/B test. Se o `$HASH_AB` e `$DISPATCHER_URL` ficarem vazios,
+o m3u8 do HTML e o unico e quase certo correto. Prosseguir ao Metodo 1.
+Se houver A/B test, escolher a variante de maior duracao (geralmente a VSL principal).
 
 ### Metodo 1: Script automatico (mais rapido)
 
@@ -1297,6 +1397,25 @@ Quando todos os metodos automaticos falham (ex: player com DRM pesado):
 - Firefox: [Live Stream Downloader](https://addons.mozilla.org/en-US/firefox/addon/live-stream-downloader/)
 - Chrome: [Stream Recorder](https://www.hlsloader.com/)
 
+### Validacao pos-download (executar SEMPRE)
+
+Apos o download, validar a duracao do video baixado antes de declarar terminado:
+
+```bash
+DURACAO=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$ARQUIVO_BAIXADO")
+echo "Duracao: ${DURACAO}s"
+```
+
+Classificacao de risco:
+
+| Duracao | Risco | Acao |
+|---------|-------|------|
+| < 180s (3 min) | 🔴 Alto risco de fake/teaser/upsell | Voltar ao Metodo 0 e investigar A/B test. Examinar players secundarios (YouTube embedded, iframes). So entregar apos esgotar busca. Se realmente nao houver alternativa, registrar a duracao suspeita no nome e avisar o usuario. |
+| 180-600s (3-10 min) | 🟡 Risco medio | Ler primeiras 20 linhas da transcricao. Sinais de upsell: "novos alunos que estao entrando hoje", "antes que essa pagina expire", "adicionar ao seu pedido", "12 vezes de R$". Se confirmar upsell, buscar VSL principal em outra URL. |
+| > 600s (10 min) | 🟢 Risco baixo | Entregar. Duracao consistente com VSL de captura padrao BR. |
+
+CRITICAL: duracao curta NAO PROVA fake — existe VSL real curto (impulso baixo ticket, mini-VSL de webinar). Apenas eleva suspeita. A confirmacao de fake exige: (a) achar dispatcher A/B com variantes mais longas, OU (b) achar player secundario maior no HTML, OU (c) confirmar com usuario que aquela duracao faz sentido para o nicho/oferta.
+
 ### Dependencias necessarias
 
 ```bash
@@ -1318,6 +1437,7 @@ ffmpeg -version
 | Wistia, Vimeo | Funciona (Metodo 1) |
 | YouTube | Funciona (Metodo 1) |
 | **Voomly** | **Funciona — API publica `/embed-videos/{embedId}` retorna m3u8** |
+| **Vturb com A/B test (id="ab-*")** | **Funciona apos Metodo 0 (deteccao de dispatcher A/B) — pular Metodo 0 entrega fallback fake** |
 | Vturb com token de acesso | Funciona (Metodo 3 — cookies) |
 | Conteudo com DRM (Widevine) | Nao automatizavel — requer captura de tela |
 
@@ -1328,6 +1448,7 @@ Durante o mapeamento de funil (OBJ 4), ao encontrar pagina com VSL:
 2. Executar OBJ 5 automaticamente para capturar a VSL
 3. Salvar em `vsls-capturados/vsl-[concorrente]-[tipo].mp4`
 4. Incluir no swipefile: duracao estimada, tipo de hook, angulo principal
+5. Painel: preencher `quadro/vsls.json` (arquivo, transcricao, etapa da VSL) seguindo `references/quadro-infinito.md` e rodar `scripts/quadro/montar-quadro.js` (Passo 5)
 
 ---
 
@@ -1568,7 +1689,7 @@ O script faz:
    - Extrai campos (name, type, placeholder, label associado)
    - Preenche com dados ficticios padrao:
      - Nome: "Pesquisa Mercado"
-     - Email: "pesquisa@exemplo.com"
+     - Email: "pesquisa@example.com"
      - Telefone: "(11) 99999-9999"
      - Empresa: "Pesquisa de Mercado Ltda"
      - WhatsApp: "11999999999"
@@ -1688,10 +1809,38 @@ O Mermaid gerado pode ser exportado para:
 - [ ] Dados extraidos por pagina (JSON)?
 - [ ] Mapa visual em Mermaid gerado?
 - [ ] Swipefile atualizado com copies/CTAs?
+- [ ] Painel: `quadro/prints.json` (e as etapas em `quadro/funil.json`) preenchidos e `scripts/quadro/montar-quadro.js` rodado sem ❌?
+
+---
+
+## PADRAO DE PROMESSA POR ETAPA (quadro visual do funil)
+
+Pedido do dono do projeto (2026-11-18): em QUALQUER funil mapeado, de qualquer nicho, o painel visual deve deixar um humano ENTENDER NUM RELANCE a promessa de cada etapa. Vale para todo preenchimento do quadro (objetivos 4 e 7, subagentes inclusive).
+
+**Regra:** toda etapa do funil (anuncio, quiz, VSL, checkout, aula, formulario, consultoria, grupo...) leva uma promessa de 3 linhas:
+- `promete`: a coisa valiosa que o lead ouve ou ve ali (o que o anuncio promete da aula/quiz/VSL; o que o quiz promete para o lead continuar; o que a VSL promete para continuar assistindo; a promessa do produto vendido; o que se promete para ir a aula; e assim em cada etapa).
+- `emTroca`: o que a etapa pede para avancar (clique, respostas, dados, minutos de video, dinheiro).
+- `entrega`: o que realmente vem na etapa seguinte.
+Extras: `fraseLiteral` + `fonte` (frase exata copiada, nunca parafraseada) e `quebra` (SO quando algo esta TECNICAMENTE quebrado: checkout morto ou "Produto indisponivel", pagina fora do ar ou desatualizada, video removido, link que cai em erro). Marcar `[INFERIDO]` o que nao foi visto.
+
+**FICHA "HACKEANDO O PRODUTO" (obrigatória):** para CADA produto descoberto — do caso e dos concorrentes desse concorrente — responder a ficha de `references/ficha-hackeando-o-produto.md` (20 perguntas, cada resposta com fonte; sem material = "não encontrado"; sem perguntas que comparam com "o seu"). Ela aparece na gaveta lateral do quadro ao clicar no produto.
+
+**NUNCA sugerir copiar, modelar ou testar** em painel, quadro, anotacao ou relatorio de caso (nada de "copie", "o que modelar", "modelavel", "teste isso", "faca igual"). Decisao do dono do projeto (2026-12-02): a Funnel Hacking entrega o ACESSO ao material para o USUARIO fazer o benchmarking; quem decide e o usuario. Marcas e notas so apontam o fato, com numero e fonte.
+
+**NAO anotar "promessa quebrada"** (anuncio que promete X e a etapa seguinte entrega Y). Decisao do dono do projeto (2026-12-02): a Funnel Hacking existe para o usuario ACESSAR TUDO e fazer benchmarking, nao para analisar copy. A skill registra o que existe (paginas, ofertas, precos, criativos, VSLs, caminho, o que esta no ar) e o que esta tecnicamente quebrado; julgamento de copy fica de fora.
+
+**Como entregar:** preencher a ficha do caso em `funnel-hacking/[nome-do-alvo]/quadro/*.json` (promessas em `funil.json` → `etapas[].promessa`; fichas de produto em `produtos.json`) seguindo `references/quadro-infinito.md` e rodar `node [base-da-skill]/scripts/quadro/montar-quadro.js --caso [pasta-do-caso]`. O conferidor recusa: "promessa quebrada" e numero de pixel/GTM em QUALQUER campo, chave de produto fora das 20, e as palavras de comando (copie, modele, teste, use, ponha, faca, imite) SO nas notas de `anotacoes.json`. Nos outros campos essas palavras NAO sao conferidas pelo programa: a regra "nunca sugerir copiar, modelar ou testar" fica por conta da IA. Caso de referencia: `assets/quadro-infinito/exemplo/funnel-hacking/clinica-sorriso-exemplo/`. Nao editar o motor por caso; melhoria no motor vale uma vez para todos.
 
 ---
 
 ## RECURSOS INCLUIDOS
+
+- `references/quadro-infinito.md` — Guia da ficha do painel (quadro infinito): cada campo das 11 pecas com exemplo, regras de caminho e de conteudo, comandos, checklist e mensagens do conferidor
+- `references/ficha-hackeando-o-produto.md` — As 20 perguntas da ficha "Hackeando o produto"
+- `scripts/quadro/montar-quadro.js` — Confere a ficha, mede midias, gera miniaturas e grava `QUADRO-INFINITO-[ALVO].html` + `CASOS-HACKEADOS.html`
+- `scripts/quadro/conferir-ficha.js` — So confere a ficha (nao grava nada)
+- `scripts/quadro/casos-sem-quadro.js` — Varredura do inicio da skill: casos para montar e casos para preencher
+- `assets/quadro-infinito/` — Motor aprovado do painel, fontes, icones e o caso de exemplo ficticio
 
 - `references/metodologia-completa.md` — Documento-mestre com toda a teoria, conceitos e tecnicas detalhadas (Russell Brunson, 3 tipos de hacking, 16 tecnicas avancadas, ferramentas pagas, termos estrategicos)
 - `references/fallbacks-e-falhas.md` — Auditoria completa de 31 pontos de falha com solucoes preventivas

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR" class="wa-theme-default wa-palette-default wa-brand-red wa-neutral-gray wa-danger-red wa-dark wa-cloak modo-dock">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Quadro infinito · Funnel Hacking</title>
+<!-- Gerado por scripts/quadro/montar-quadro.js. Nao edite este arquivo a mao: edite a ficha do caso (quadro/*.json) e rode o montador.
+     Icones: Font Awesome Free (https://fontawesome.com), licenca CC BY 4.0. Fontes: Archivo, Work Sans, Oswald, Covered By Your Grace, Architects Daughter e Nothing You Could Do (SIL Open Font License).
+     Componentes: Web Awesome Core 3.15.0 (licenca MIT). -->
+<style>
+/*__FONTES__*/
+/*__CSS_WEB_AWESOME__*/
+/*__CSS_QUADRO__*/
+</style>
+</head>
+<body>
+
+<!-- Moldura: wa-page. Cabecalho no slot "header"; o slot "navigation" guarda os itens do dock (o unico menu do quadro,
+     a classe modo-dock no <html> o desenha embaixo; no celular vira o menu dos tres riscos), o quadro no <main>. -->
+<wa-page class="pagina" mobile-breakpoint="760">
+  <span slot="skip-to-content">Pular para o quadro</span>
+
+  <header slot="header" class="cabecalho wa-cluster wa-gap-m wa-align-items-center">
+    <span class="marca wa-cluster wa-gap-xs wa-align-items-center"><span class="quadrado"><wa-icon data-icone="user-secret"></wa-icon></span><span class="nome-marca">Funnel Hacking</span></span>
+    <wa-divider orientation="vertical"></wa-divider>
+    <!-- Voltar: leva para a lista de todos os casos hackeados (mesma pasta) -->
+    <wa-button size="s" variant="neutral" appearance="filled-outlined" class="botao botao-voltar" href="CASOS-HACKEADOS.html"><wa-icon slot="start" data-icone="arrow-left"></wa-icon>Voltar</wa-button>
+    <!-- de quem e este funil: o nome da pessoa em destaque, a empresa em segundo plano -->
+    <h1 class="nome-do-caso" id="titulo-do-caso"><span class="pessoa-do-caso"></span><span class="empresa-do-caso"></span></h1>
+    <span class="espaco"></span>
+    <img class="logo-hackers" src="/*__LOGO_HACKERS__*/" alt="Hackers do Marketing" width="105" height="40">
+  </header>
+
+  <nav slot="navigation" class="menu-lateral" id="menu-lateral" aria-label="Pesquisas e regiões do caso"></nav>
+  <div slot="navigation-footer" class="rodape-menu">
+    <wa-button size="s" variant="neutral" appearance="filled-outlined" class="botao botao-recolher" id="botao-recolher-menu" aria-expanded="true" aria-controls="menu-lateral">
+      <wa-icon slot="start" data-icone="chevron-left"></wa-icon><span class="texto-recolher">Recolher menu</span>
+    </wa-button>
+    <wa-tooltip for="botao-recolher-menu" id="dica-recolher" placement="right" disabled>Abrir menu</wa-tooltip>
+  </div>
+
+  <main class="area-do-quadro" id="area-do-quadro">
+    <div class="vista" id="vista" tabindex="0" role="region" aria-roledescription="quadro" aria-label="Quadro do caso. Arraste ou use as setas para andar; + e - para aproximar e afastar; 0 volta ao início.">
+      <div class="mundo" id="mundo"></div>
+    </div>
+
+    <!-- Resposta desta pesquisa: wa-details, abre recolhido numa linha -->
+    <wa-details class="painel-resposta" id="painel-resposta" appearance="filled-outlined">
+      <span slot="summary" class="rotulo wa-cluster wa-gap-2xs"><wa-icon data-icone="bolt"></wa-icon><span>Resposta desta pesquisa</span></span>
+      <div id="miolo-resposta"></div>
+    </wa-details>
+
+    <!-- Minimapa + zoom: wa-card com botoes wa-button -->
+    <wa-card class="minimapa" appearance="filled-outlined">
+      <div class="cabeca-mapa wa-split wa-align-items-center">
+        <div class="rotulo wa-cluster wa-gap-2xs"><wa-icon data-icone="location-crosshairs"></wa-icon><span>Mapa do quadro</span></div>
+        <wa-button size="xs" variant="neutral" appearance="filled-outlined" class="botao-mapa" id="botao-mapa" aria-expanded="true" aria-controls="quadro-mapa"><wa-icon data-icone="chevron-down" label="Esconder o mapa"></wa-icon></wa-button>
+      </div>
+      <div class="quadro-mapa" id="quadro-mapa" aria-hidden="true"><div class="janela-vista" id="janela-vista"></div></div>
+      <div class="zoom wa-cluster wa-gap-xs wa-align-items-center">
+        <wa-button size="s" variant="neutral" appearance="filled-outlined" class="botao" id="botao-afastar"><wa-icon data-icone="magnifying-glass-minus" label="Afastar"></wa-icon></wa-button>
+        <span class="valor-zoom" id="valor-zoom" role="status" aria-live="polite">100%</span>
+        <wa-button size="s" variant="neutral" appearance="filled-outlined" class="botao" id="botao-aproximar"><wa-icon data-icone="magnifying-glass-plus" label="Aproximar"></wa-icon></wa-button>
+      </div>
+      <!-- dois botoes lado a lado, cada um com a sua tecla 3D inteira (sem grupo colado: a base de baixo nao corta) -->
+      <div class="acoes-vista" role="group" aria-label="Vista do quadro">
+        <wa-button size="s" variant="neutral" appearance="filled-outlined" class="botao" id="botao-inicio"><wa-icon slot="start" data-icone="house"></wa-icon>Início</wa-button>
+        <wa-button size="s" variant="brand" appearance="accent" class="botao-principal" id="botao-enquadrar"><wa-icon slot="start" data-icone="expand"></wa-icon>Enquadrar tudo</wa-button>
+      </div>
+      <!-- modo claro / noturno (pedido do dono do projeto, 2026-12-02): a escolha fica guardada -->
+      <wa-button size="s" variant="neutral" appearance="filled-outlined" class="botao botao-tema" id="botao-tema"><span slot="start" class="icone-tema" aria-hidden="true"></span><span class="texto-tema">Modo claro</span></wa-button>
+      <div class="proximo-quadro" id="proximo-quadro"></div>
+      <div class="atalhos">Teclado: setas andam · <kbd>+</kbd> <kbd>−</kbd> zoom · <kbd>0</kbd> início</div>
+    </wa-card>
+  </main>
+</wa-page>
+
+<!-- Ficha da etapa: wa-drawer (prende o foco, fecha com Esc, botao Fechar nativo e traduzido) -->
+<wa-drawer class="gaveta" id="gaveta" label="Ficha da etapa" light-dismiss>
+  <span slot="label" class="rotulo wa-cluster wa-gap-2xs" id="gaveta-tipo"></span>
+  <div id="gaveta-conteudo"></div>
+</wa-drawer>
+
+<!-- Web Awesome -->
+<script>/*__JS_WEB_AWESOME__*/</script>
+<!-- Dados do caso: a ficha (quadro/*.json) + medidas + textos, embutidos pelo montador (nada e buscado fora do arquivo) -->
+<script>/*__QUADRO_DO_CASO__*/</script>
+<script>
+/*__ICONES__*/
+/*__JS_QUADRO__*/
+</script>
+</body>
+</html>

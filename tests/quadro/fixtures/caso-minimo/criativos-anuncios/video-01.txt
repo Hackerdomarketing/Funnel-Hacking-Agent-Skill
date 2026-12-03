@@ -1,0 +1,3 @@
+Primeira frase do anúncio.
+Segunda frase de exemplo.
+Terceira frase de exemplo.

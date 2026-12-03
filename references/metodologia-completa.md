@@ -51,22 +51,24 @@ Brunson nao inventou o conceito de funil de vendas, mas popularizou o termo **Fu
 - Catalogar cada email recebido por 30-60 dias.
 - Printar cada pagina. Salvar cada video.
 
-**Passo 3: Modelar (NAO copiar) a estrutura**
+**Passo 3: Entender a estrutura (benchmarking)**
 - Entender o PORQUE de cada elemento, nao apenas o QUE.
 - Por que o VSL tem 45 minutos? Por que o order bump custa R$37? Por que o upsell e apresentado em video?
-- Criar sua propria versao baseada na ESTRUTURA, nao no conteudo.
+- Registrar o que foi visto, com a fonte de cada fato. A entrega e o material acessado e organizado, nao uma receita.
 
-### PRINCIPIO FUNDAMENTAL: Modelar != Copiar
+### PRINCIPIO FUNDAMENTAL: Benchmarking = entender e acessar o material
 
-Isto e critico e merece destaque:
+Isto e critico e merece destaque. O trabalho da skill e ver, guardar e organizar o que o mercado ja mostra
+publicamente, para o usuario estudar. A skill NUNCA sugere copiar, modelar, testar ou "fazer igual" (decisao do dono
+do projeto): a nota aponta o fato, a decisao e do usuario.
 
-| Copiar | Modelar |
+| O que a skill faz | O que a skill NAO faz |
 |--------|---------|
-| Pega o texto e muda palavras | Entende a estrutura e cria texto proprio |
-| Replica o design pixel por pixel | Entende por que o design funciona e cria o seu |
-| Usa as mesmas cores e fontes | Entende a psicologia das escolhas visuais |
-| Imita a oferta identica | Entende a logica do stack de valor e monta o seu |
-| PLAGIO | INTELIGENCIA |
+| Salva o texto e a VSL e transcreve | Reescreve o texto do concorrente |
+| Tira print de cada pagina | Recomenda reproduzir o design |
+| Anota cores, fontes e plataformas usadas | Diz quais escolhas visuais repetir |
+| Registra a oferta, o preco e o stack de valor | Monta uma oferta a partir da dele |
+| ACESSO AO MATERIAL | RECEITA PRONTA |
 
 Brunson sempre enfatiza: voce esta hackeando a **estrategia**, nao o **conteudo**.
 
@@ -122,7 +124,7 @@ Brunson sempre enfatiza: voce esta hackeando a **estrategia**, nao o **conteudo*
 
 **Pergunta-chave:** "Que oferta esta vendendo?"
 
-**A logica fundamental:** Se um anuncio esta rodando ha muito tempo, significa que esta gerando lucro. Se esta gerando lucro, a oferta converte. Se a oferta converte, pode ser modelada.
+**A logica fundamental:** Se um anuncio esta rodando ha muito tempo, significa que esta gerando lucro. Se esta gerando lucro, a oferta converte. Se a oferta converte, vale estudar como ela e montada.
 
 Detalhando a cadeia logica:
 ```
@@ -130,8 +132,8 @@ Anuncio rodando ha 3+ meses
   → Anunciante esta pagando trafego por 3 meses
     → Se nao tivesse ROI positivo, teria parado
       → Logo, a oferta CONVERTE
-        → A estrutura da oferta pode ser MODELADA
-          → Voce pode criar sua versao baseada nessa estrutura
+        → A estrutura da oferta merece ser ESTUDADA
+          → A skill acessa e organiza o material (paginas, VSL, preco, bumps) para o usuario estudar
 ```
 
 **Foco:** O objeto de analise aqui e a OFERTA, nao o concorrente. Voce pode encontrar uma oferta incrivel de alguem que voce nunca ouviu falar. O que importa e: esta vendendo?
@@ -158,8 +160,8 @@ CAMADA 2 — ESTRUTURA
   O que um profissional ve: tipo de funil, plataformas usadas, stack tecnologico
 
 CAMADA 3 — OPERACAO
-  O que so quem investiga ve: rede de dominios, pixels compartilhados,
-  sequencia de emails, fontes de trafego reais, budget estimado
+  O que so quem investiga ve: rede de dominios, presenca de pixel/GTM (so "tem: sim",
+  nunca o numero — regra 16a), sequencia de emails, fontes de trafego reais, budget estimado
 
 CAMADA 4 — ESTRATEGIA
   O que so quem analisa profundamente entende: por que fazem o que fazem,
@@ -279,7 +281,7 @@ Russell Brunson diz: "A melhor forma de hackear um funil e se tornar cliente."
 **O que procurar no codigo-fonte (Ctrl+U ou Cmd+U):**
 
 - **URLs de redirecionamento:** Links para paginas de upsell, obrigado, membros
-- **Pixels de rastreamento:** Meta Pixel ID, Google Analytics ID, TikTok Pixel
+- **Pixels de rastreamento:** SO se existem (Meta, Google, TikTok: sim/nao). PROIBIDO anotar o numero do pixel da Meta e do GTM (regra 16a do SKILL.md)
 - **IDs de produtos:** Hotmart, Kiwify, ClickFunnels IDs
 - **Scripts de terceiros:** Quais ferramentas usam (chatbot, email, analytics)
 
@@ -556,20 +558,7 @@ Ferramenta profissional de DNS intelligence.
 - **BuiltWith** (builtwith.com) — mostra TODA a stack tecnologica do site
 - **Wappalyzer** (extensao Chrome) — detecta tecnologias em tempo real
 
-**O SEGREDO DO PIXEL ID:**
-
-Quando voce descobre o Pixel ID de um concorrente (via Meta Pixel Helper ou codigo-fonte), voce pode usar o BuiltWith para fazer busca reversa:
-
-```
-1. Instalar Meta Pixel Helper
-2. Visitar site do concorrente
-3. Anotar o Pixel ID (ex: 123456789012345)
-4. Ir ao BuiltWith: builtwith.com
-5. Buscar pelo Pixel ID
-6. O BuiltWith mostra TODOS os sites que usam aquele mesmo Pixel
-```
-
-**Por que isso e poderoso:** Se um concorrente tem 5 dominios diferentes, todos usando o mesmo Pixel, o BuiltWith revela TODA a rede. Voce descobre dominios de vendas, blogs, landing pages, produtos que voce nem sabia que existiam.
+**PROIBIDO (regra 16a do SKILL.md, decisao do dono do projeto 2026-12-02):** nao anotar, salvar nem buscar pelo NUMERO do pixel da Meta ou do container GTM, e nao fazer busca reversa (BuiltWith/PublicWWW) por esses numeros. Basta registrar QUAIS ferramentas o site usa.
 
 **O que cada pixel revela:**
 - **Meta Pixel:** Anunciam no Facebook/Instagram
@@ -760,7 +749,7 @@ pay.kiwify.com.br/[SLUG_PRODUTO]
 | **SimilarWeb Pro** | Trafego/Analytics | ~US$200/mes | Dados detalhados de trafego, top pages, fontes, demografia |
 | **SEMrush** | SEO/SEM/Trafego | ~US$130/mes | Keywords, backlinks, trafego organico, anuncios pagos, posicionamento |
 | **SpyFu** | Google Ads | ~US$40/mes | Historico completo de Google Ads de concorrentes |
-| **BuiltWith Pro** | Stack tecnologico | ~US$300/mes | Busca reversa por tecnologia, pixel, historico |
+| **BuiltWith Pro** | Stack tecnologico | ~US$300/mes | Stack e historico de tecnologias (pixel: so a presenca; nunca busca pelo numero do pixel/GTM — regra 16a) |
 
 ### Ferramentas Gratuitas Essenciais
 
@@ -796,13 +785,13 @@ O Metodo Freestyle e uma tecnica especifica para encontrar ofertas escaladas usa
 < 50K views     = Testando (pode nao ser lucrativo ainda)
 50K - 200K      = Validando (comecando a escalar)
 200K - 3M       = SWEET SPOT (validado e escalando, mas nao saturado)
-> 3M views      = Saturando (todo mundo ja viu, dificil modelar)
+> 3M views      = Saturando (todo mundo ja viu)
 ```
 
 **O sweet spot e 200K-3M views.** Por que?
 - Abaixo de 200K: pode ser um teste que vai morrer
-- Acima de 3M: provavelmente ja foi modelado por muita gente
-- Entre 200K-3M: provado que funciona, ainda ha espaco para modelar
+- Acima de 3M: o mercado inteiro ja viu (muito material derivado circulando)
+- Entre 200K-3M: provado que roda ha tempo, o melhor material para estudar
 
 **Filtro por tempo:**
 ```
@@ -1355,7 +1344,7 @@ Identificacao sistematica de ofertas que estao vendendo em escala no mercado. O 
 #### POR QUE FAZER
 
 - A oferta e a unidade fundamental de venda
-- Modelar uma oferta validada pelo mercado reduz risco drasticamente
+- Estudar uma oferta validada pelo mercado mostra o que o publico ja compra
 - Voce nao precisa inventar — precisa entender o que ja funciona
 - O mercado ja testou e validou por voce (com dinheiro real)
 - Um swipe file de ofertas escaladas e o ativo mais valioso de um profissional de marketing
@@ -1371,7 +1360,7 @@ Alguem esta PAGANDO trafego para uma oferta
       → As vendas estao gerando LUCRO
         → O lucro paga o trafego + margem
           → Logo, a OFERTA CONVERTE
-            → A ESTRUTURA da oferta pode ser MODELADA
+            → A ESTRUTURA da oferta merece ser ESTUDADA
 
 CONTRA-ARGUMENTO: "E se a pessoa esta no prejuizo?"
 RESPOSTA: Ninguem mantem anuncio no ar por 3+ meses com prejuizo.
@@ -1566,9 +1555,9 @@ Esses dorks encontram paginas de CHECKOUT reais de produtos no nicho. Se o Googl
 **METODO 12: BuiltWith + SimilarWeb — Cruzamento**
 
 ```
-1. Descobrir pixel ID do concorrente (Meta Pixel Helper)
-2. Buscar pixel ID no BuiltWith
-3. Encontrar TODOS os dominios com aquele pixel
+1. (PROIBIDO pela regra 16a do SKILL.md: nao usar o numero do pixel da Meta nem do GTM; achar outros dominios pela marca, subdominios e reverse IP)
+2. WebSearch pela marca e pelo dominio
+3. Encontrar os outros dominios da mesma marca
 4. Para CADA dominio encontrado, verificar trafego no SimilarWeb
 5. SOMAR o trafego de todos os dominios = trafego REAL da operacao
 6. Operacao multi-dominio com trafego somado alto = escala massiva
@@ -1655,7 +1644,7 @@ Reclame Aqui ou equivalente mostra reclamacoes em volume?
 
 TESTE 7: Imitadores
 Existem outras ofertas similares (imitacoes da oferta original)?
-  SIM = A oferta e boa o suficiente para ser copiada
+  SIM = O mercado ja imita esta oferta — sinal de que ela funciona
 ```
 
 **Regra de 3+:**
@@ -1825,11 +1814,10 @@ PASSO 1: ViewDnsInfo — Reverse IP Lookup
   b) Inserir IP no ViewDnsInfo → Reverse IP
   c) Anotar TODOS os dominios no mesmo servidor
 
-PASSO 2: BuiltWith — Busca por Pixel/Analytics
-  a) Pegar Pixel ID do dominio principal (Meta Pixel Helper)
-  b) Buscar Pixel ID no BuiltWith
-  c) Anotar todos os dominios com mesmo pixel
-  d) Repetir com Google Analytics ID
+PASSO 2: BuiltWith — tecnologias do dominio (sem numero de pixel/GTM)
+  a) (PROIBIDO pela regra 16a do SKILL.md: nao usar o numero do pixel da Meta nem do GTM; achar outros dominios pela marca, subdominios e reverse IP)
+  b) BuiltWith por DOMINIO: so as tecnologias usadas
+  c) Anotar so quais ferramentas existem (sim/nao)
 
 PASSO 3: Google Dorking
   a) site:*.dominio.com (subdominios)
@@ -2044,8 +2032,8 @@ Mapeamento exaustivo de TODAS as paginas de um funil especifico, incluindo pagin
 - O funil visivel e so a ponta do iceberg (30% das paginas)
 - O lucro real esta nas paginas ocultas (order bumps, upsells, downsells)
 - A arquitetura do funil revela a estrategia de monetizacao
-- Sem mapear o funil completo, voce esta modelando uma versao incompleta
-- O mapa completo e o blueprint definitivo para modelar
+- Sem mapear o funil completo, o estudo fica com uma versao incompleta
+- O mapa completo e a referencia mais fiel de como o funil vende
 
 #### A LOGICA POR TRAS
 
@@ -2346,12 +2334,12 @@ dev.dominio.com
 
 Cada subdominio encontrado pode conter paginas adicionais do funil. Aplicar Camadas 1-3 em cada subdominio relevante.
 
-##### CAMADA 5: Rede de Dominios via Pixel/IP
+##### CAMADA 5: Rede de Dominios via Marca/IP (pixel: so a presenca, regra 16a)
 
 ```
-METODO 1: Pixel Reverso
-a) Meta Pixel Helper → anotar Pixel ID no dominio principal
-b) BuiltWith → buscar Pixel ID → ver todos os dominios com mesmo pixel
+METODO 1: (Pixel Reverso — PROIBIDO, regra 16a)
+a) (PROIBIDO pela regra 16a do SKILL.md: nao usar o numero do pixel da Meta nem do GTM; achar outros dominios pela marca, subdominios e reverse IP)
+b) Reverse IP / subdominios para achar dominios do mesmo dono
 c) Para cada dominio novo encontrado, verificar se faz parte do funil
 
 METODO 2: IP Reverso
@@ -2488,7 +2476,7 @@ Cada pagina mapeada recebe um status:
 [ ] Pelo menos 20 queries de Google Dorking foram executadas?
 [ ] A plataforma foi identificada e URLs padrao foram testadas?
 [ ] Subdominios foram investigados (pelo menos 2 metodos)?
-[ ] Rede de dominios via pixel/IP foi verificada?
+[ ] Rede de dominios via marca/IP foi verificada (sem numero de pixel/GTM)?
 [ ] Cada pagina esta classificada com codigo (LP, VSL, CK, etc.)?
 [ ] Cada pagina tem status ([CONFIRMADO], [INFERIDO], [PROTEGIDO])?
 [ ] O mapa de fluxo esta montado mostrando a jornada completa?
@@ -2502,7 +2490,7 @@ Cada pagina mapeada recebe um status:
 - Se o robots.txt esta vazio, tente variacoes de URL (sitemap.xml, wp-sitemap.xml)
 - Se o Google Dorking retorna poucos resultados, o site pode ser novo ou bem protegido
 - Cruzar mapa com informacoes do Objetivo 3 — o trafego do SimilarWeb bate com as paginas encontradas?
-- Se encontrou dominios via pixel reverso, verificar se TODOS foram incluidos no mapa
+- Se encontrou dominios via reverse IP ou pela marca, verificar se TODOS foram incluidos no mapa
 
 ---
 
@@ -2543,12 +2531,12 @@ O Offer Hacking e uma extensao do Funnel Hacking focada especificamente na **con
 
 ### Creative Hacking (Fenomeno Brasileiro)
 
-O Creative Hacking e um fenomeno que cresceu especificamente no mercado brasileiro de trafego pago. Refere-se a pratica de **hackear criativos** (anuncios) de concorrentes para modelar os proprios.
+O Creative Hacking e um fenomeno que cresceu especificamente no mercado brasileiro de trafego pago. Refere-se a pratica de **hackear criativos** (anuncios) de concorrentes para entender o que esta rodando. Na skill, a parte que vale e a de benchmarking: acessar, salvar e organizar os criativos para estudo (a skill nunca sugere copiar, modelar ou testar).
 
 **Por que cresceu no Brasil:**
 - O mercado brasileiro de trafego pago cresceu explosivamente
 - Gestores de trafego precisam de volume alto de criativos
-- Testar criativos e caro — modelar reduz custo de teste
+- Produzir criativos e caro — ver o que ja roda ajuda a entender o mercado
 - Ferramentas de espionagem democratizaram o acesso
 
 **O que se hackeia:**
@@ -2558,7 +2546,7 @@ O Creative Hacking e um fenomeno que cresceu especificamente no mercado brasilei
 4. **Copy:** Headline, body text, CTA
 5. **Angulo de venda:** Dor, desejo, curiosidade, medo, urgencia
 
-**Principio fundamental:** Mesmo no Creative Hacking, MODELAR != COPIAR. Voce modela a ESTRUTURA e o ANGULO, nao o conteudo literal.
+**Principio fundamental:** a skill entrega o material e a leitura dele (hook, estrutura, formato, angulo), com fonte. O que fazer com isso e decisao do usuario.
 
 **Processo:**
 ```
@@ -2569,10 +2557,8 @@ O Creative Hacking e um fenomeno que cresceu especificamente no mercado brasilei
    - Qual o formato? (video, imagem, carrossel)
    - Qual o angulo? (dor, desejo, curiosidade)
    - Por que funciona? (qual a psicologia por tras)
-3. Criar SUA versao:
-   - Mesmo formato, SUA historia
-   - Mesmo angulo, SEU produto
-   - Mesma estrutura, SEU conteudo
+3. Registrar a leitura no swipefile, com a fonte de cada criativo
+   (a skill nao propoe versao nem roteiro baseado no criativo do concorrente)
 ```
 
 ---
@@ -2674,11 +2660,11 @@ MONETIZZE:
 
 Este documento consolida a metodologia completa de inteligencia de mercado baseada em Funnel Hacking etico. Os pontos-chave sao:
 
-1. **Funnel Hacking e benchmarking, nao copia.** Modelar estrutura e estrategia, criar conteudo proprio.
+1. **Funnel Hacking e benchmarking, nao copia.** Acessar e organizar o material para entender estrutura e estrategia; nunca sugerir copiar, modelar ou testar.
 
 2. **4 objetivos progressivos:** Descobrir Concorrentes → Encontrar Ofertas → Estudar Escalados → Mapear Funis. Cada um filtra e aprofunda.
 
-3. **A logica da longevidade:** Anuncio rodando ha meses = lucro = oferta converte = pode ser modelada.
+3. **A logica da longevidade:** Anuncio rodando ha meses = lucro = oferta converte = vale estudar.
 
 4. **16 tecnicas de espionagem** em 3 niveis (basico, intermediario, avancado), desde comprar o produto ate analise reversa de DNS.
 

@@ -1,0 +1,23 @@
+{
+  "escadas": [
+    {
+      "faixa": "A",
+      "frase": "A avaliação de R$ 97 abre a porta; o tratamento de R$ 12.000 é o que paga a clínica.",
+      "fonteDaFrase": "CT",
+      "degraus": [
+        [{ "nome": "Avaliação com escaneamento 3D", "etapas": ["CK1"] }],
+        [{ "nome": "Kit de clareamento caseiro", "etapas": ["CK2"] }],
+        [{ "nome": "Tratamento com lentes de contato dental", "etapas": ["CO", "CT"] }]
+      ]
+    },
+    {
+      "faixa": "B",
+      "frase": "Aulas grátis que terminam na mentoria oferecida na última noite.",
+      "fonteDaFrase": "AU",
+      "degraus": [
+        [{ "nome": "Semana do Consultório Cheio", "etapas": ["EV", "AU"] }],
+        [{ "nome": "Mentoria Consultório Cheio", "etapas": ["WM", "CKM"] }]
+      ]
+    }
+  ]
+}

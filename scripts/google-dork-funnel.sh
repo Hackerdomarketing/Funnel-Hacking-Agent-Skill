@@ -7,7 +7,7 @@
 # Validate input
 if [ -z "$1" ]; then
     echo "Uso: $0 <dominio> [keyword]"
-    echo "Exemplo: $0 exemplo.com.br \"seu nicho\""
+    echo "Exemplo: $0 example.com \"seu nicho\""
     exit 1
 fi
 

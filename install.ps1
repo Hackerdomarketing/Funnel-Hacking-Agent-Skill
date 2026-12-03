@@ -8,7 +8,8 @@
 
 $ErrorActionPreference = "Continue"
 
-$REPO_RAW   = "https://raw.githubusercontent.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill/main"
+$REPO_GIT   = "https://github.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill.git"
+$REPO_ZIP   = "https://codeload.github.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill/zip/refs/heads/main"
 $SKILL_DIR  = "$env:USERPROFILE\.claude\skills\funnel-hacking"
 $CLAUDE_MD  = "$env:USERPROFILE\.claude\CLAUDE.md"
 
@@ -113,49 +114,91 @@ Write-Host ""
 Write-Host "-- FASE 2: Instalando a skill --" -ForegroundColor Cyan
 Write-Host ""
 
-# -- 2.1: Criar pastas -----------------------------------------------
-Write-Host ">> Criando pastas da skill..." -ForegroundColor Yellow
+# -- 2.1: Baixar a skill inteira de uma vez ---------------------------
+# Um arquivo .zip do repositorio (tudo junto) em vez de arquivo por arquivo:
+# assim vem todas as pecas do painel (assets\quadro-infinito, scripts\quadro, references).
+Write-Host ">> Baixando a skill completa..." -ForegroundColor Yellow
+
+# nome curto de proposito: o Windows limita o caminho inteiro a 260 letras
+$PASTA_TEMPORARIA = Join-Path $env:TEMP ("fh" + [guid]::NewGuid().ToString("N").Substring(0,6))
+New-Item -ItemType Directory -Force -Path $PASTA_TEMPORARIA | Out-Null
+$PASTA_BAIXADA = $null
+
+try {
+    $ARQUIVO_ZIP = Join-Path $PASTA_TEMPORARIA "skill.zip"
+    Invoke-WebRequest -Uri $REPO_ZIP -OutFile $ARQUIVO_ZIP -UseBasicParsing
+    Expand-Archive -Path $ARQUIVO_ZIP -DestinationPath $PASTA_TEMPORARIA -Force
+    $PASTA_BAIXADA = (Get-ChildItem -Path $PASTA_TEMPORARIA -Directory | Where-Object { $_.Name -like "Funnel-Hacking-Agent-Skill-*" } | Select-Object -First 1).FullName
+} catch {
+    $PASTA_BAIXADA = $null
+}
+if (-not $PASTA_BAIXADA -and (Get-Command git -ErrorAction SilentlyContinue)) {
+    Write-Host "  Arquivo .zip indisponivel. Tentando com git..." -ForegroundColor Yellow
+    $DESTINO_GIT = Join-Path $PASTA_TEMPORARIA "repositorio"
+    git clone --depth 1 $REPO_GIT $DESTINO_GIT 2>$null
+    if (Test-Path (Join-Path $DESTINO_GIT "SKILL.md")) { $PASTA_BAIXADA = $DESTINO_GIT }
+}
+if (-not $PASTA_BAIXADA -or -not (Test-Path (Join-Path $PASTA_BAIXADA "SKILL.md"))) {
+    Write-Host "  ERRO - Nao consegui baixar a skill. Verifique a internet e rode o instalador de novo." -ForegroundColor Red
+    Remove-Item -Recurse -Force $PASTA_TEMPORARIA -ErrorAction SilentlyContinue
+    Write-Host "  A instalacao parou aqui. Nada foi alterado na pasta da skill." -ForegroundColor Red
+    # "return" (e nao "exit"): quem rodou com irm | iex continua com a janela do PowerShell aberta
+    return
+}
+Write-Host "  OK - Skill baixada" -ForegroundColor Green
+# ferramentas de desenvolvimento do painel (scripts\quadro\dev\) nao vao para o computador de quem usa a skill
+$PASTA_DEV = Join-Path $PASTA_BAIXADA "scripts\quadro\dev"
+if (Test-Path $PASTA_DEV) { Remove-Item -Recurse -Force $PASTA_DEV }
+
+# -- 2.2: Copiar para a pasta da skill --------------------------------
+Write-Host ">> Copiando arquivos da skill..." -ForegroundColor Yellow
 New-Item -ItemType Directory -Force -Path "$SKILL_DIR\scripts"    | Out-Null
 New-Item -ItemType Directory -Force -Path "$SKILL_DIR\references" | Out-Null
 New-Item -ItemType Directory -Force -Path "$SKILL_DIR\assets"     | Out-Null
-Write-Host "  OK - Pastas criadas" -ForegroundColor Green
 
-# -- 2.2: Baixar arquivos principais ----------------------------------
-Write-Host ">> Baixando arquivos da skill..." -ForegroundColor Yellow
+foreach ($ARQUIVO in @("SKILL.md", "README.md", "package.json", "package-lock.json")) {
+    $ORIGEM = Join-Path $PASTA_BAIXADA $ARQUIVO
+    if (Test-Path $ORIGEM) { Copy-Item -Path $ORIGEM -Destination (Join-Path $SKILL_DIR $ARQUIVO) -Force }
+}
+# Pastas do painel: trocadas inteiras (nada velho sobra misturado com o novo)
+foreach ($PASTA in @("assets\quadro-infinito", "scripts\quadro")) {
+    $ORIGEM = Join-Path $PASTA_BAIXADA $PASTA
+    $DESTINO = Join-Path $SKILL_DIR $PASTA
+    if (Test-Path $ORIGEM) {
+        if (Test-Path $DESTINO) { Remove-Item -Recurse -Force $DESTINO }
+        New-Item -ItemType Directory -Force -Path $DESTINO | Out-Null
+        Copy-Item -Path (Join-Path $ORIGEM "*") -Destination $DESTINO -Recurse -Force
+    }
+}
+# Demais arquivos (scripts de pesquisa, references e o resto de assets): copiados por cima, sem apagar nada
+foreach ($PASTA in @("scripts", "references", "assets")) {
+    $ORIGEM = Join-Path $PASTA_BAIXADA $PASTA
+    if (Test-Path $ORIGEM) { Copy-Item -Path (Join-Path $ORIGEM "*") -Destination (Join-Path $SKILL_DIR $PASTA) -Recurse -Force }
+}
+Remove-Item -Recurse -Force $PASTA_TEMPORARIA -ErrorAction SilentlyContinue
 
-Invoke-WebRequest -Uri "$REPO_RAW/SKILL.md"     -OutFile "$SKILL_DIR\SKILL.md"     -UseBasicParsing
-Invoke-WebRequest -Uri "$REPO_RAW/README.md"    -OutFile "$SKILL_DIR\README.md"    -UseBasicParsing
-Invoke-WebRequest -Uri "$REPO_RAW/package.json" -OutFile "$SKILL_DIR\package.json" -UseBasicParsing
+Write-Host "  OK - SKILL.md, references\, scripts\ (com scripts\quadro\) e assets\quadro-infinito\ instalados" -ForegroundColor Green
 
-Write-Host "  OK - Arquivos principais baixados" -ForegroundColor Green
-
-# -- 2.3: Baixar scripts -----------------------------------------------
-Write-Host ">> Baixando scripts de automacao..." -ForegroundColor Yellow
-
-Invoke-WebRequest -Uri "$REPO_RAW/scripts/google-dork-funnel.sh" -OutFile "$SKILL_DIR\scripts\google-dork-funnel.sh" -UseBasicParsing
-Invoke-WebRequest -Uri "$REPO_RAW/scripts/download-vsl.sh"       -OutFile "$SKILL_DIR\scripts\download-vsl.sh"       -UseBasicParsing
-Invoke-WebRequest -Uri "$REPO_RAW/scripts/funnel-crawler.js"     -OutFile "$SKILL_DIR\scripts\funnel-crawler.js"     -UseBasicParsing
-Invoke-WebRequest -Uri "$REPO_RAW/scripts/screenshot-page.js"    -OutFile "$SKILL_DIR\scripts\screenshot-page.js"    -UseBasicParsing
-
-Write-Host "  OK - Scripts prontos" -ForegroundColor Green
-
-# -- 2.4: Baixar referencias -------------------------------------------
-Write-Host ">> Baixando documentacao de referencia..." -ForegroundColor Yellow
-
-Invoke-WebRequest -Uri "$REPO_RAW/references/metodologia-completa.md" -OutFile "$SKILL_DIR\references\metodologia-completa.md" -UseBasicParsing
-Invoke-WebRequest -Uri "$REPO_RAW/references/fallbacks-e-falhas.md"   -OutFile "$SKILL_DIR\references\fallbacks-e-falhas.md"   -UseBasicParsing
-
-Write-Host "  OK - Referencias baixadas" -ForegroundColor Green
-
-# -- 2.5: Instalar dependencias npm ------------------------------------
+# -- 2.3: Instalar dependencias npm ------------------------------------
 Write-Host ">> Instalando dependencias da skill..." -ForegroundColor Yellow
 
 $npmAvailable = Get-Command npm -ErrorAction SilentlyContinue
 
 if ($npmAvailable) {
     Set-Location $SKILL_DIR
+    $PLAYWRIGHT_OK = $false
     npm install --silent 2>$null
-    Write-Host "  OK - Dependencias instaladas (Playwright disponivel)" -ForegroundColor Green
+    if ($LASTEXITCODE -eq 0) {
+        # navegador do Playwright: so serve para as miniaturas do painel (sem ele o painel usa as imagens originais)
+        Write-Host "  Baixando o navegador do Playwright (para as miniaturas do painel) - pode demorar alguns minutos..." -ForegroundColor Yellow
+        npx --yes playwright install chromium 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) { $PLAYWRIGHT_OK = $true }
+    }
+    if ($PLAYWRIGHT_OK) {
+        Write-Host "  OK - Dependencias instaladas (Playwright disponivel)" -ForegroundColor Green
+    } else {
+        Write-Host "  AVISO - As miniaturas por imagem ficam sem Playwright - o painel funciona mesmo assim (usa as imagens originais)." -ForegroundColor Yellow
+    }
 } else {
     Write-Host "  npm nao disponivel — pulando. A skill funciona normalmente."
     Write-Host "  (Apenas funcoes avancadas ficarao desativadas)"

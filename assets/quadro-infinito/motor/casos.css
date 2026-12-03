@@ -1,0 +1,69 @@
+/* =====================================================================
+   CASOS HACKEADOS — so o que e desta tela. Cores, botoes 3D, marca e cabecalho vem do tema do quadro
+   (secoes 1 a 4 do quadro.css + alinhamento da tecla 3D), colados antes deste arquivo pelo montar-lista-de-casos.js.
+   Vermelho so na acao principal (Entrar no quadro) e em alerta (promessas quebradas).
+   ===================================================================== */
+html,body{height:auto;min-height:100%;overflow:auto}
+body{background:var(--wa-color-surface-lowered)}
+
+/* cabecalho fixo no alto, igual ao do quadro */
+.barra-topo{position:sticky;top:0;z-index:10;background:var(--wa-color-surface-default);border-bottom:var(--wa-border-width-s) solid var(--wa-color-surface-border)}
+.barra-topo .cabecalho{min-height:3.5rem}
+
+.pagina-casos{max-width:76rem;margin:0 auto;padding:var(--wa-space-2xl) var(--wa-space-xl) var(--wa-space-4xl)}
+.topo-lista{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--wa-space-l);flex-wrap:wrap;margin-bottom:var(--wa-space-xl)}
+.contagem{margin:0;color:var(--wa-color-text-quiet);font-size:var(--wa-font-size-s)}
+.contagem b{color:var(--wa-color-text-normal);font-weight:600}
+wa-input.busca{width:min(26rem,100%)}
+
+.grupo{margin-top:var(--wa-space-2xl)}
+.grupo:first-child{margin-top:0}
+.rotulo-grupo{display:flex;align-items:baseline;gap:var(--wa-space-s);margin:0 0 var(--wa-space-m);font-size:var(--wa-font-size-xs)}
+.rotulo-grupo .quantos{font-weight:500;letter-spacing:.04em;text-transform:none;color:var(--wa-color-text-quiet)}
+
+/* cartao de caso */
+wa-card.cartao-caso{--spacing:var(--wa-space-l);background-color:var(--wa-color-surface-default)}
+wa-card.cartao-caso::part(body){display:flex;flex-direction:column;gap:var(--wa-space-s);height:100%}
+.grade-casos{display:grid;grid-template-columns:repeat(auto-fill,minmax(21rem,1fr));gap:var(--wa-space-m)}
+.grade-casos wa-card.cartao-caso{height:100%}
+.cabeca-caso{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--wa-space-s)}
+.nomes{min-width:0}
+.nome-caso{margin:0;font-family:var(--wa-font-family-heading);font-weight:var(--wa-font-weight-semibold);text-transform:uppercase;letter-spacing:.02em;font-size:var(--wa-font-size-l);line-height:1.1;color:var(--wa-color-text-normal)}
+.empresa-caso{margin-top:var(--wa-space-3xs);font-size:var(--wa-font-size-s);font-weight:600;color:var(--wa-color-text-quiet)}
+.descricao-caso{margin:0;font-size:var(--wa-font-size-s);line-height:1.45;color:var(--wa-color-text-quiet);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.numeros-caso{display:flex;flex-wrap:wrap;gap:var(--wa-space-2xs) var(--wa-space-m);font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet)}
+.numeros-caso b{font-family:var(--wa-font-family-heading);font-size:var(--wa-font-size-m);font-weight:700;color:var(--wa-color-text-normal)}
+.numeros-caso .alerta b{color:var(--wa-color-brand-fill-loud)}
+.pe-caso{margin-top:auto;padding-top:var(--wa-space-s);border-top:var(--wa-border-width-s) solid var(--wa-color-surface-border);display:flex;justify-content:space-between;align-items:center;gap:var(--wa-space-s);flex-wrap:wrap;font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet)}
+.data-caso{display:inline-flex;align-items:center;gap:var(--wa-space-2xs);font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet)}
+.estado-quadro{font-style:italic}
+
+/* destaque: o caso com quadro novo */
+wa-card.cartao-caso.destaque{--spacing:var(--wa-space-2xl);border-left:var(--wa-border-width-l) solid var(--wa-color-text-normal)}
+.linha-destaque{display:flex;align-items:center;justify-content:space-between;gap:var(--wa-space-2xl);flex-wrap:wrap}
+.texto-destaque{display:flex;flex-direction:column;gap:var(--wa-space-s);min-width:0;flex:1 1 30rem}
+.selos{display:flex;gap:var(--wa-space-xs);flex-wrap:wrap}
+.selos wa-badge{font-size:var(--wa-font-size-2xs);letter-spacing:.08em;text-transform:uppercase}
+.nome-caso.grande{font-size:var(--wa-font-size-3xl);display:flex;align-items:baseline;flex-wrap:wrap;gap:0 var(--wa-space-m)}
+.nome-caso.grande .empresa-caso{font-family:var(--wa-font-family-body);text-transform:none;letter-spacing:0;font-size:var(--wa-font-size-l);font-weight:600}
+.destaque .descricao-caso{font-size:var(--wa-font-size-m);-webkit-line-clamp:3}
+.destaque .numeros-caso{font-size:var(--wa-font-size-s);gap:var(--wa-space-xs) var(--wa-space-l)}
+.destaque .numeros-caso b{font-size:var(--wa-font-size-2xl)}
+.destaque .data-caso{font-size:var(--wa-font-size-s)}
+.acao-destaque{display:flex;flex-direction:column;align-items:flex-end;gap:var(--wa-space-xs)}
+.dica-acao{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet)}
+
+/* menu Entrar: itens com icone, letra legivel */
+wa-dropdown.menu-entrar wa-dropdown-item{font-size:var(--wa-font-size-s)}
+wa-dropdown.menu-entrar wa-dropdown-item wa-icon[slot='icon']{color:var(--wa-color-text-quiet)}
+wa-dropdown.menu-entrar wa-button{flex:none}
+
+wa-callout.nada{margin-top:var(--wa-space-l)}
+.rodape{margin:var(--wa-space-3xl) 0 0;font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet)}
+
+@media (max-width: 640px){
+  .pagina-casos{padding:var(--wa-space-l) var(--wa-space-m) var(--wa-space-3xl)}
+  .acao-destaque{align-items:flex-start}
+  .barra-topo .nome-marca,.barra-topo wa-divider,.barra-topo .etiqueta-versao{display:none}
+  .barra-topo .logo-hackers{height:30px}
+}
