@@ -5,29 +5,43 @@
  * Uso:
  *   node funnel-crawler.js --url="https://example.com/lp" --output="./funil-infiltrado"
  *   node funnel-crawler.js --url="https://example.com/lp" --output="./funil-infiltrado" --max-pages=10 --fill-forms
+ *   node funnel-crawler.js --url="https://example.com/lp" --output="[caso]/funil-infiltrado" --prints="[caso]/screenshots"
  *   node funnel-crawler.js --url="https://example.com/lp" --output="./funil-infiltrado" --download --download-output="./ativos"
  *
  * Funcionalidades:
  *   - Navega paginas sequencialmente
- *   - Tira screenshots full-page (PNG)
- *   - Preenche formularios com dados ficticios
+ *   - Tira DOIS prints de pagina inteira de cada pagina (regra da skill):
+ *       screenshots/NN-<slug>-desktop.png  (computador, tela 1440x900)
+ *       screenshots/NN-<slug>-celular.png  (celular, tela 390x844, densidade 2)
+ *     O print do celular reabre a MESMA URL num celular (com os mesmos cookies), sem reenviar formulario.
+ *   - Preenche formularios com dados ficticios (e-mail: --email=seu@teste.com ou env FUNNEL_HACKING_EMAIL)
  *   - Salva dados de cada pagina em JSON
  *   - Gera mapa Mermaid automaticamente
  *   - Pode baixar arquivos (PDFs, etc.) encontrados na pagina
  *
- * Dependencias: npx playwright install chromium (primeira execucao)
+ * Dependencias: na pasta da skill, `npm install` e `npx playwright install chromium` (primeira execucao)
  */
 
-const { chromium } = require('playwright');
+const {
+  APARELHOS,
+  slugDaUrl,
+  carregarPagina,
+  prepararEFotografar,
+  capturarEmUmAparelho,
+  abrirNavegador,
+} = require('./screenshot-page');
 const fs = require('fs');
 const path = require('path');
 
 // Dados ficticios padrao para preenchimento de formularios
+// O e-mail pode ser trocado com --email=seu@teste.com ou a variavel FUNNEL_HACKING_EMAIL
+// (alguns formularios recusam example.com). Sem nada, continua pesquisa@example.com.
+const EMAIL_PADRAO = 'pesquisa@example.com';
 const FAKE_DATA = {
   name: 'Pesquisa Mercado',
   first_name: 'Pesquisa',
   last_name: 'Mercado',
-  email: 'pesquisa@example.com',
+  email: EMAIL_PADRAO,
   phone: '11999999999',
   tel: '11999999999',
   whatsapp: '11999999999',
@@ -208,12 +222,20 @@ function generateMermaidMap(pagesData) {
 // Main
 async function main() {
   const args = parseArgs();
+  const emailEscolhido = (typeof args.email === 'string' && args.email.trim())
+    || (process.env.FUNNEL_HACKING_EMAIL || '').trim();
+  if (emailEscolhido) FAKE_DATA.email = emailEscolhido;
   const url = args.url;
-  const outputDir = args.output || './funil-infiltrado';
+  const outputDir = args.output || path.join('.', 'funil-infiltrado');
   const maxPages = parseInt(args['max-pages'] || '10');
   const fillForms = args['fill-forms'] !== undefined ? args['fill-forms'] !== 'false' : true;
   const downloadMode = args.download !== undefined;
   const downloadOutput = args['download-output'] || path.join(outputDir, 'downloads');
+  const tempoLimite = parseInt(args['tempo-limite'] || '30000', 10);
+  // Pasta dos prints (a skill usa [pasta-do-funnel-hacking]/[nome-do-alvo]/screenshots); default: <output>/screenshots
+  const pastaDosPrints = typeof args.prints === 'string' ? args.prints : path.join(outputDir, 'screenshots');
+  // caminho do print como aparece nos JSONs e no mapa: relativo a <output>, sempre com "/"
+  const caminhoNoRelatorio = (arquivo) => path.relative(outputDir, arquivo).split(path.sep).join('/');
 
   if (!url) {
     console.error('Uso: node funnel-crawler.js --url="https://..." [--output="./dir"] [--max-pages=10] [--fill-forms] [--download]');
@@ -227,13 +249,17 @@ async function main() {
   console.log(`Preencher forms: ${fillForms}`);
 
   ensureOutputDirs(outputDir);
+  fs.mkdirSync(pastaDosPrints, { recursive: true });
   if (downloadMode && !fs.existsSync(downloadOutput)) fs.mkdirSync(downloadOutput, { recursive: true });
 
-  const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({
-    viewport: { width: 1920, height: 1080 },
-    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-  });
+  const { navegador: browser, erro: erroDoNavegador } = await abrirNavegador();
+  if (erroDoNavegador) {
+    console.error(erroDoNavegador);
+    process.exitCode = 2;
+    return;
+  }
+  const { nome: _nomeDoAparelho, ...configDoComputador } = APARELHOS.desktop;
+  const context = await browser.newContext(configDoComputador);
 
   // Interceptar downloads se modo download ativo
   if (downloadMode) {
@@ -249,6 +275,7 @@ async function main() {
   const visitedUrls = new Set();
   const pagesData = [];
   let currentUrl = url;
+  let chegouPorFormulario = false;
 
   for (let step = 1; step <= maxPages; step++) {
     // Detectar loop
@@ -260,29 +287,49 @@ async function main() {
 
     console.log(`\n--- Pagina ${step}: ${currentUrl} ---`);
 
-    try {
-      await page.goto(currentUrl, { waitUntil: 'networkidle', timeout: 30000 });
-    } catch (e) {
-      console.log(`  Timeout ao carregar (tentando domcontentloaded)...`);
-      try {
-        await page.goto(currentUrl, { waitUntil: 'domcontentloaded', timeout: 15000 });
-      } catch (e2) {
-        console.log(`  Falha ao carregar pagina: ${e2.message}`);
+    // A primeira pagina e aberta pela URL; as seguintes ja estao abertas (vieram de formulario ou de link)
+    if (step === 1 || !chegouPorFormulario) {
+      const carga = await carregarPagina(page, currentUrl, tempoLimite);
+      if (carga.status === 'falhou') {
+        console.log(`  Falha ao carregar pagina: ${carga.aviso}`);
         break;
       }
+      if (carga.aviso) console.log(`  Aviso: ${carga.aviso} — fotografando o que carregou`);
     }
+    const urlDaPagina = page.url();
 
-    // Aguardar conteudo carregar
-    await page.waitForTimeout(2000);
+    // Dois prints da pagina inteira: computador e celular
+    const nomeBase = `${String(step).padStart(2, '0')}-${slugDaUrl(urlDaPagina)}`;
+    const arquivoDesktop = `${nomeBase}-desktop.png`;
+    const arquivoCelular = `${nomeBase}-celular.png`;
+    const caminhoDesktop = path.join(pastaDosPrints, arquivoDesktop);
+    const caminhoCelular = path.join(pastaDosPrints, arquivoCelular);
 
-    // Screenshot
-    const screenshotFile = `pagina-${step}.png`;
-    const screenshotPath = path.join(outputDir, 'screenshots', screenshotFile);
-    await page.screenshot({ path: screenshotPath, fullPage: true });
-    console.log(`  Screenshot: ${screenshotPath}`);
+    const fotoDesktop = await prepararEFotografar(page, caminhoDesktop, { espera: 2000 });
+    console.log(fotoDesktop.ok ? `  Print computador: ${caminhoDesktop}${fotoDesktop.aviso ? ` (PARCIAL: ${fotoDesktop.aviso})` : ''}` : `  Print computador FALHOU: ${fotoDesktop.aviso}`);
+
+    // Celular: reabre a MESMA URL num celular, com os mesmos cookies. Nunca reenvia formulario.
+    const storageState = await context.storageState().catch(() => undefined);
+    const fotoCelular = await capturarEmUmAparelho(browser, urlDaPagina, APARELHOS.celular, caminhoCelular, { storageState, tempoLimite });
+    let observacaoCelular = null;
+    if (chegouPorFormulario) {
+      observacaoCelular = 'pagina aberta depois de enviar formulario: o print do celular foi tirado so pela URL (sem reenviar o formulario), pode mostrar outra coisa';
+    }
+    console.log(fotoCelular.status !== 'falhou' ? `  Print celular: ${caminhoCelular}${fotoCelular.status === 'parcial' ? ` (PARCIAL: ${fotoCelular.avisos.join('; ')})` : ''}` : `  Print celular FALHOU: ${fotoCelular.avisos.join('; ')}`);
+    if (observacaoCelular) console.log(`  Obs. celular: ${observacaoCelular}`);
 
     // Extrair dados
-    const pageData = await extractPageData(page, step, `screenshots/${screenshotFile}`);
+    const pageData = await extractPageData(page, step, fotoDesktop.ok ? caminhoNoRelatorio(caminhoDesktop) : null);
+    pageData.screenshots = {
+      desktop: fotoDesktop.ok ? caminhoNoRelatorio(caminhoDesktop) : null,
+      celular: fotoCelular.status !== 'falhou' ? caminhoNoRelatorio(caminhoCelular) : null,
+    };
+    pageData.screenshots_status = {
+      desktop: !fotoDesktop.ok ? 'falhou' : fotoDesktop.paginaInteira ? 'completo' : 'parcial',
+      celular: fotoCelular.status,
+    };
+    if (observacaoCelular) pageData.screenshots_observacao = observacaoCelular;
+    chegouPorFormulario = false;
     pagesData.push(pageData);
     console.log(`  Tipo: ${pageData.type} | Headline: ${(pageData.headline || '').substring(0, 60)}`);
     console.log(`  Forms: ${pageData.form_fields.length} campos | CTAs: ${pageData.ctas.length}`);
@@ -355,6 +402,7 @@ async function main() {
           ]);
           await page.waitForTimeout(3000);
           currentUrl = page.url();
+          chegouPorFormulario = true;
           console.log(`  Redirecionado para: ${currentUrl}`);
           continue;
         }
@@ -400,7 +448,8 @@ ${mermaidContent}
 
 ${pagesData.map((p, i) => `### Pagina ${i + 1}: ${p.type}
 - **URL:** ${p.url}
-- **Screenshot:** ${p.screenshot}
+- **Print computador:** ${p.screenshots && p.screenshots.desktop ? p.screenshots.desktop : 'FALHOU'}
+- **Print celular:** ${p.screenshots && p.screenshots.celular ? p.screenshots.celular : 'FALHOU'}${p.screenshots_observacao ? ` (${p.screenshots_observacao})` : ''}
 - **Headline:** ${p.headline || 'N/A'}
 - **Sub-headline:** ${p.subheadline || 'N/A'}
 - **CTAs:** ${p.ctas.join(', ') || 'N/A'}

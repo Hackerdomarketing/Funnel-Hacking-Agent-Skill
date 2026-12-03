@@ -102,6 +102,56 @@ function textoOuVazio(valor) {
   return typeof valor === 'string' ? valor.trim() : '';
 }
 
+// "site-exemplo.com.br", "www.exemplo.com/": endereco de site, sem espaco, com terminacao de letras.
+const E_DOMINIO = /^(?:https?:\/\/)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}\/?$/i;
+function pareceDominio(texto) {
+  return E_DOMINIO.test(textoOuVazio(texto));
+}
+
+// Empresa que aparece no cartao. Numero de pagina de anunciante (10+ digitos) ou texto quase so de digitos nao e
+// nome de empresa: some. Endereco de site vai em minusculo e marcado, para a tela nao o tratar como titulo.
+function limparEmpresa(valor) {
+  const texto = textoOuVazio(valor);
+  const digitos = (texto.match(/\d/g) || []).length;
+  const letras = (texto.match(/\p{L}/gu) || []).length;
+  if (!texto || /\d{10,}/.test(texto.replace(/[\s.-]/g, '')) && digitos >= 10 || digitos > letras) {
+    return { empresa: '', empresaEDominio: false };
+  }
+  if (pareceDominio(texto)) {
+    return { empresa: texto.replace(/^https?:\/\//i, '').replace(/\/$/, '').toLowerCase(), empresaEDominio: true };
+  }
+  return { empresa: texto, empresaEDominio: false };
+}
+
+
+const ARQUIVOS_DE_CONTROLE = new Set(['_estado.md', '_prompt-retomada.md']);
+// lixo do sistema que aparece sozinho nas pastas (nao e pesquisa)
+const E_LIXO_DO_SISTEMA = /^(thumbs\.db|desktop\.ini)$/i;
+
+// Tem algum material de pesquisa salvo? Nao contam: o controle da pesquisa, o que o painel gera (quadro/, HTML do
+// quadro novo e paineis antigos gerados, fora das pastas de codigo bruto) e o lixo do sistema (.DS_Store, Thumbs.db...).
+function temMaterial(pasta, nivel = 0) {
+  for (const item of listar(pasta)) {
+    if (item.name.startsWith('.') || item.name === 'node_modules' || E_LIXO_DO_SISTEMA.test(item.name)) continue;
+    if (item.isDirectory()) {
+      if (nivel === 0 && item.name === 'quadro') continue;
+      if (temMaterial(path.join(pasta, item.name), nivel + 1)) return true;
+    } else if (item.isFile()) {
+      if (nivel === 0 && ARQUIVOS_DE_CONTROLE.has(item.name)) continue;
+      if (E_QUADRO_NOVO.test(item.name)) continue;
+      if (E_QUADRO_ANTIGO.test(item.name) && !PASTAS_BRUTAS.has(path.basename(pasta))) continue;
+      return true;
+    }
+  }
+  return false;
+}
+
+// Sem ficha (quadro/*.json), sem quadro e sem material de pesquisa: so o controle (_estado.md). Nao vira cartao vazio na lista;
+// e a mesma regra da lista "Sem material salvo" da varredura (casos-sem-quadro.js).
+function semMaterial(pasta) {
+  const temFicha = listar(path.join(pasta, 'quadro')).some((i) => i.isFile() && /\.json$/i.test(i.name));
+  return !temFicha && !temMaterial(pasta) && !acharQuadroNovo(pasta) && !acharQuadrosAntigos(pasta).length;
+}
 
 // ---------------------------------------------------------------- quais pastas sao caso
 function pastasDeCaso(raiz) {
@@ -170,7 +220,8 @@ function lerCaso(raiz, id, listaDePontas) {
   const caso = {
     id,
     nome,
-    empresa: textoOuVazio(identidade.empresa),
+    nomeEDominio: pareceDominio(nome),
+    ...limparEmpresa(identidade.empresa),
     descricao: primeiraMaiuscula(descricao),
     inicio: datas[0] || '',
     atualizado: datas[datas.length - 1] || '',
@@ -190,7 +241,7 @@ function lerCaso(raiz, id, listaDePontas) {
     [prints, 'prints'],
     [vsls, vsls === 1 ? 'VSL' : 'VSLs'],
     [videos, videos === 1 ? 'vídeo de anúncio' : 'vídeos de anúncio'],
-    [pontas, pontas === 1 ? 'ponta dentro do quadro' : 'pontas dentro do quadro'],
+    [pontas, pontas === 1 ? 'ponta' : 'pontas'],
   ]) {
     if (valor) caso.numeros.push([String(valor), rotulo]);
   }
@@ -252,11 +303,29 @@ function lerTemaDoQuadro(css = embutir.lerArquivoDoPacote('motor', 'quadro.css')
   return trechos.join('\n');
 }
 
+// Do mais recente ao mais antigo, tenha ou nao quadro novo (no mesmo dia, o que tem quadro vem antes).
+// O destaque ("Último quadro montado") NAO e o primeiro da lista: e o primeiro que TEM quadro novo (marcado em montarLista).
 function ordenar(casos) {
-  const dataComoNumero = (c) => (c.atualizado ? Number(c.atualizado.replace(/-/g, '')) : 0);
-  casos.sort((x, y) => (Number(y.quadroNovo) - Number(x.quadroNovo))
-    || (dataComoNumero(y) - dataComoNumero(x))
-    || x.nome.localeCompare(y.nome, 'pt-BR'));
+  const dataComoNumero = (caso) => (caso.atualizado ? Number(caso.atualizado.replace(/-/g, '')) : 0);
+  casos.sort((primeiroCaso, segundoCaso) => (dataComoNumero(segundoCaso) - dataComoNumero(primeiroCaso))
+    || (Number(segundoCaso.quadroNovo) - Number(primeiroCaso.quadroNovo))
+    || primeiroCaso.nome.localeCompare(segundoCaso.nome, 'pt-BR'));
+}
+
+// Mesma pessoa em mais de um caso: cada cartao precisa mostrar o que o diferencia. Sem empresa valida,
+// usa o nome da pasta do caso.
+function diferenciarNomesRepetidos(casos) {
+  const quantos = new Map();
+  for (const caso of casos) quantos.set(semAcentoMinusculo(caso.nome), (quantos.get(semAcentoMinusculo(caso.nome)) || 0) + 1);
+  for (const caso of casos) {
+    if (quantos.get(semAcentoMinusculo(caso.nome)) > 1 && !caso.empresa) {
+      caso.empresa = primeiraMaiuscula(caso.id.split('/').pop().replace(/[-_]+/g, ' '));
+      caso.empresaEDominio = false;
+    }
+  }
+}
+function semAcentoMinusculo(texto) {
+  return String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
 // O caso "de" chega em "para" seguindo as citacoes do pontas.json? (usado para achar citacoes em roda)
@@ -311,8 +380,14 @@ function montarListaDeCasos(raiz) {
   const raizAbsoluta = path.resolve(raiz);
   const { fichas, escondidas, visiveis, avisos } = descobrirCasos(raizAbsoluta);
 
-  const casos = visiveis.map((id) => lerCaso(raizAbsoluta, id, fichas.get(id)));
+  const vazios = visiveis.filter((id) => semMaterial(path.join(raizAbsoluta, ...id.split('/'))));
+  const casos = visiveis.filter((id) => !vazios.includes(id)).map((id) => lerCaso(raizAbsoluta, id, fichas.get(id)));
   ordenar(casos);
+  diferenciarNomesRepetidos(casos);
+  // destaque "Último quadro montado" (escolha do dono): o caso mais recente que TEM quadro novo (sem quadro nao ha onde
+  // entrar). Pode nao ser o caso mais recente da lista: um caso mais novo ainda sem quadro fica na grade.
+  const ultimoComQuadro = casos.find((caso) => caso.quadroNovo);
+  for (const caso of casos) caso.destaque = caso === ultimoComQuadro;
 
   const modelo = embutir.lerArquivoDoPacote('motor', 'casos-hackeados.html');
   const html = embutir.preencherModelo(modelo, {
@@ -320,7 +395,7 @@ function montarListaDeCasos(raiz) {
     CSS_WEB_AWESOME: embutir.lerWebAwesomeCss(),
     CSS_TEMA: lerTemaDoQuadro(),
     CSS_CASOS: embutir.lerArquivoDoPacote('motor', 'casos.css'),
-    CASOS: `const CASOS = ${embutir.jsonSeguroParaScript(semIdsDeRastreioEmTudo(casos))};\nconst GERADO_EM = ${embutir.jsonSeguroParaScript(embutir.formatarGeradoEm(new Date()))};`,
+    CASOS: `const CASOS = ${embutir.jsonSeguroParaScript(semIdsDeRastreioEmTudo(casos))};\nconst GERADO_EM = ${embutir.jsonSeguroParaScript(embutir.formatarGeradoEm(new Date()))};\nconst PASTA_RAIZ = ${embutir.jsonSeguroParaScript(path.basename(raizAbsoluta))};`,
     LOGO_HACKERS: embutir.logoComoDataUrl(),
     ICONES: embutir.textoDosIcones(),
     JS_WEB_AWESOME: embutir.lerWebAwesomeJs(),
@@ -329,12 +404,12 @@ function montarListaDeCasos(raiz) {
 
   const arquivo = path.join(raizAbsoluta, NOME_DA_LISTA);
   fs.writeFileSync(arquivo, html, 'utf8');
-  return { arquivo, casos: casos.length, escondidas, avisos };
+  return { arquivo, casos: casos.length, escondidas, avisos, semMaterial: vazios };
 }
 
 module.exports = {
   montarListaDeCasos, descobrirCasos, acharQuadroNovo, listar, NOME_DA_LISTA, PASTA_DOS_CASOS_FEITOS,
-  E_QUADRO_NOVO, E_QUADRO_ANTIGO, PASTAS_BRUTAS, lerTemaDoQuadro,
+  E_QUADRO_NOVO, E_QUADRO_ANTIGO, PASTAS_BRUTAS, lerTemaDoQuadro, limparEmpresa, pareceDominio, temMaterial,
 };
 
 if (require.main === module) {
@@ -344,6 +419,6 @@ if (require.main === module) {
     process.exit(1);
   }
   const resultado = montarListaDeCasos(raiz);
-  console.log(`pronto: ${resultado.arquivo} (${resultado.casos} casos; ${resultado.escondidas.length} escondidas por serem pontas)`);
+  console.log(`pronto: ${resultado.arquivo} (${resultado.casos} casos; ${resultado.escondidas.length} escondidas por serem pontas; ${resultado.semMaterial.length} sem material)`);
   for (const aviso of resultado.avisos) console.warn(`aviso: ${aviso}`);
 }

@@ -147,6 +147,7 @@ Exemplos: "Maria Exemplo" → maria-exemplo | "João da Silva Teste" → joao-da
       ranking.md
       dossies/
     objetivo-4-funis/
+    screenshots/           ← prints de TODA pagina: NN-<slug>-desktop.png + NN-<slug>-celular.png
     swipefile/
 ```
 
@@ -739,6 +740,15 @@ Agente principal gera:
 
 **Meta:** Mapa completo de todas as paginas, fluxo, classificacao de cada etapa.
 
+**Cloaker (regra do dono do projeto, 2026-12-03):** quando o link do anuncio entrega uma pagina para robos/revisores e outra
+para o clique real, salvar AS DUAS paginas (prints de computador e de celular de cada uma, mais o HTML) e registrar no mapa
+qual e a FALSA e qual e a REAL, com a prova (quais acessos devolveram cada uma, o que liberou a real). No painel, as duas
+viram etapas com `cloaker` (ver `references/quadro-infinito.md`, secao 7.2).
+
+**Portas paralelas:** varias pecas de venda da frente (VSL, quiz, pagina, captura, webinar) do MESMO produto sao portas
+paralelas para o checkout. So registrar "a pagina A leva a pagina B" quando o botao ou o redirecionamento foi VISTO
+(com a fonte); senao, cada porta leva ao seu checkout.
+
 ### Etapa 1: Descoberta de Paginas
 
 **Subagente pesado (1 unico, muitas queries):**
@@ -797,6 +807,17 @@ Formato de saida por URL:
 
 ### Etapa 2: Fetch e Classificacao
 
+**Regra de prints: toda pagina descoberta e fotografada em computador E celular, pagina inteira.**
+Vale para toda pagina que a pesquisa encontra (OBJ 4 mapeamento, OBJ 7 infiltracao e qualquer pagina citada num funil),
+em qualquer computador (Mac ou Windows). Os prints vao em `[pasta-do-funnel-hacking]/[nome-do-alvo]/screenshots/`:
+`NN-<slug>-desktop.png` (computador, tela 1440x900) e `NN-<slug>-celular.png` (celular, tela 390x844), os dois da
+pagina inteira, de cima ate embaixo. `NN` = numero da pagina com 2 digitos (01, 02...); `<slug>` = nome curto da pagina.
+O script rola a pagina devagar (carrega o que so aparece ao rolar), aceita o aviso de cookies e NUNCA envia formulario.
+Se a pagina demorar, ele grava o que carregou e avisa `PARCIAL` — registrar o aviso junto da pagina.
+Se aparecer `NAO FOI POSSIVEL TIRAR OS PRINTS`, falta o navegador dos prints neste computador: avisar o usuario UMA vez,
+com o conserto que o script imprime (na pasta da skill: `npm install` e `npx playwright install chromium`), e marcar as
+paginas como "SEM PRINT — navegador ausente". Nunca pular os prints em silencio.
+
 Para cada URL descoberta (subagentes em lotes de 5):
 ```
 TAREFA: Classificar paginas do funil [CONCORRENTE].
@@ -822,6 +843,12 @@ Para CADA URL:
 3. Extrair: titulo/headline, preco (se visivel), links internos, formularios
 4. Se pagina JS-heavy: extrair de meta tags, og: tags, script tags
 5. Se pagina protegida: registrar como "PROTEGIDO - [tipo de plataforma]"
+5b. PRINTS (regra de prints): depois de classificar, se a pagina esta ATIVA (abre, nao e 404), tirar os dois prints:
+   node [base-da-skill]/scripts/screenshot-page.js --url="[URL]" --ambos --output="[pasta-do-funnel-hacking]/[nome-do-alvo]/screenshots/NN-[slug]"
+   → gera NN-[slug]-desktop.png e NN-[slug]-celular.png (pagina inteira). Aspas no --output (a pasta tem espaco).
+   → NN = numero da pagina na lista do alvo (01, 02...); [slug] = nome curto da pagina (ex: pagina-de-vendas, checkout).
+   → Se sair "PARCIAL", anotar na linha da pagina. Se sair "NAO FOI POSSIVEL TIRAR OS PRINTS", devolver o aviso ao
+     agente principal (ele avisa o usuario uma vez) e marcar "SEM PRINT — navegador ausente".
 6. SE tipo == CK (Checkout): executar EXTRACAO DE ORDER BUMPS em CASCATA.
    Detectar a plataforma pela URL e comecar pelo metodo mais provavel.
    Se o metodo primario falhar (404, HTML vazio, campo ausente), testar TODOS os outros.
@@ -978,7 +1005,7 @@ Para CADA URL:
    → NAO EXTRAIVEL: Node.js nao disponivel no ambiente do usuario
 
 Escrever em: objetivo-4-funis/classificacao-[nome]-lote-[N].md
-Formato: | URL | Tipo | Headline | Preco | Order Bumps | Links para |
+Formato: | URL | Tipo | Headline | Preco | Order Bumps | Links para | Prints (computador / celular) |
 ```
 
 ### Etapa 3: Montagem do Mapa
@@ -1241,6 +1268,7 @@ Fallbacks ativados: [N]
 Antes de marcar qualquer objetivo como completo:
 
 **Todos os objetivos que pesquisaram um caso (2, 3, 4, 5, 7):**
+- [ ] Regra de prints: toda pagina descoberta tem os DOIS prints, pagina inteira, em `[nome-do-alvo]/screenshots/` (`NN-<slug>-desktop.png` e `NN-<slug>-celular.png`)? As que falharam estao marcadas com o motivo?
 - [ ] A sua peca da ficha `quadro/*.json` foi preenchida (guia `references/quadro-infinito.md`) e o montador terminou com `✅ Quadro montado`?
 
 **Objetivo 1:**
@@ -1265,6 +1293,7 @@ Antes de marcar qualquer objetivo como completo:
 - [ ] Minimo 20 queries de Google Dorking executadas?
 - [ ] robots.txt e sitemap tentados?
 - [ ] Cada pagina classificada por tipo?
+- [ ] Cada pagina ATIVA tem print de computador E de celular, pagina inteira (`screenshot-page.js --ambos`)?
 - [ ] Mapa do fluxo montado?
 - [ ] Marcacao [CONFIRMADO] vs [INFERIDO] aplicada?
 
@@ -1279,7 +1308,7 @@ Antes de marcar qualquer objetivo como completo:
 - [ ] Reconhecimento executado (WebFetch na URL de entrada)?
 - [ ] Tipo de funil classificado?
 - [ ] Playwright crawler executado?
-- [ ] Screenshots de TODAS as paginas salvas?
+- [ ] TODAS as paginas com print de computador E de celular, pagina inteira, em `[nome-do-alvo]/screenshots/`?
 - [ ] Dados extraidos por pagina (JSON)?
 - [ ] Mapa visual em Mermaid gerado?
 - [ ] Swipefile atualizado com copies/CTAs?
@@ -1676,12 +1705,26 @@ Data: [data]
 
 **Input:** URL de entrada do funil do concorrente
 **Output:**
-- Screenshots de CADA pagina em `./funil-infiltrado/screenshots/`
+- Prints de CADA pagina, computador E celular, pagina inteira, em `[pasta-do-funnel-hacking]/[nome-do-alvo]/screenshots/`
+  (`NN-<slug>-desktop.png` e `NN-<slug>-celular.png`)
 - Dados extraidos de cada etapa em JSON
 - Mapa visual do fluxo em Mermaid
 - Swipefile com copies, CTAs, estruturas
 
-**Dependencias:** Node.js + Playwright (`npx playwright install chromium` na primeira execucao)
+**Dependencias:** Node.js + Playwright (na pasta da skill, `npm install` e `npx playwright install chromium` na primeira execucao)
+
+Todo caminho `funil-infiltrado/` abaixo fica dentro de `[pasta-do-funnel-hacking]/[nome-do-alvo]/`.
+
+**Regra de prints: toda pagina descoberta e fotografada em computador E celular, pagina inteira.**
+Vale para toda pagina que a pesquisa encontra (OBJ 4 mapeamento, OBJ 7 infiltracao e qualquer pagina citada num funil),
+em qualquer computador (Mac ou Windows). Os prints vao em `[pasta-do-funnel-hacking]/[nome-do-alvo]/screenshots/`:
+`NN-<slug>-desktop.png` (computador, tela 1440x900) e `NN-<slug>-celular.png` (celular, tela 390x844), os dois da
+pagina inteira, de cima ate embaixo. `NN` = numero da pagina com 2 digitos (01, 02...); `<slug>` = nome curto da pagina.
+O script rola a pagina devagar (carrega o que so aparece ao rolar), aceita o aviso de cookies e NUNCA envia formulario.
+Se a pagina demorar, ele grava o que carregou e avisa `PARCIAL` — registrar o aviso junto da pagina.
+Se aparecer `NAO FOI POSSIVEL TIRAR OS PRINTS`, falta o navegador dos prints neste computador: avisar o usuario UMA vez,
+com o conserto que o script imprime (na pasta da skill: `npm install` e `npx playwright install chromium`), e marcar as
+paginas como "SEM PRINT — navegador ausente". Nunca pular os prints em silencio.
 
 ### Etapa 1: Reconhecimento (sem browser)
 
@@ -1703,17 +1746,17 @@ Data: [data]
 Executar script `scripts/funnel-crawler.js`:
 
 ```bash
-node scripts/funnel-crawler.js \
-  --url="URL_DE_ENTRADA" \
-  --output="./funil-infiltrado" \
-  --max-pages=10 \
-  --fill-forms
+node [base-da-skill]/scripts/funnel-crawler.js --url="URL_DE_ENTRADA" --output="[pasta-do-funnel-hacking]/[nome-do-alvo]/funil-infiltrado" --prints="[pasta-do-funnel-hacking]/[nome-do-alvo]/screenshots" --max-pages=10 --fill-forms
 ```
+(Uma linha so: funciona igual no terminal do Mac e no PowerShell do Windows.)
 
 O script faz:
 1. Abre browser Chromium headless
 2. Navega para URL de entrada
-3. Tira screenshot full-page (PNG, 1920px largura)
+3. Tira os DOIS prints da pagina inteira (regra de prints): `NN-<slug>-desktop.png` (computador, 1440x900) e
+   `NN-<slug>-celular.png` (reabre a MESMA URL num celular 390x844, com os mesmos cookies — nunca reenvia formulario;
+   se a pagina so existe depois de enviar formulario, o print do celular e tirado so pela URL e o JSON registra isso
+   em `screenshots_observacao`)
 4. Detecta formularios na pagina:
    - Extrai campos (name, type, placeholder, label associado)
    - Preenche com dados ficticios padrao:
@@ -1728,7 +1771,7 @@ O script faz:
      - Outros: resposta generica baseada no label/placeholder
 5. Submete o formulario
 6. Aguarda redirect/nova pagina (max 10s)
-7. Screenshot da nova pagina
+7. Os dois prints da nova pagina (computador + celular)
 8. Extrai dados da pagina: headline, sub-headline, CTAs, precos
 9. Repete para cada pagina subsequente:
    - Se formulario → preenche e submete
@@ -1745,7 +1788,12 @@ O script faz:
   "step": 1,
   "url": "https://...",
   "type": "LP|FORM|CALENDAR|VSL|PV|CK|TY",
-  "screenshot": "screenshots/pagina-1.png",
+  "screenshot": "../screenshots/01-pagina-de-captura-desktop.png",
+  "screenshots": {
+    "desktop": "../screenshots/01-pagina-de-captura-desktop.png",
+    "celular": "../screenshots/01-pagina-de-captura-celular.png"
+  },
+  "screenshots_status": { "desktop": "completo", "celular": "completo" },
   "headline": "...",
   "subheadline": "...",
   "ctas": ["Texto do botao 1", "Texto do botao 2"],
@@ -1761,9 +1809,9 @@ O script faz:
 
 ### Etapa 3: Screenshots Avulsos
 
-Para paginas que o crawler nao conseguiu acessar, usar script simples:
+Para paginas que o crawler nao conseguiu acessar (ou citadas no funil e nao visitadas), mesma regra de prints:
 ```bash
-node scripts/screenshot-page.js --url="URL" --output="./funil-infiltrado/screenshots/extra-N.png"
+node [base-da-skill]/scripts/screenshot-page.js --url="URL" --ambos --output="[pasta-do-funnel-hacking]/[nome-do-alvo]/screenshots/NN-[slug]"
 ```
 
 ### Etapa 4: Montagem do Mapa Visual
@@ -1830,11 +1878,13 @@ O Mermaid gerado pode ser exportado para:
 4. **Lucidchart** — importar Mermaid via ferramenta online mermaid.live → exportar
 5. **FigJam** — arrastar screenshots para board (instruir usuario)
 
+Se o formulario recusar o e-mail ficticio, use `--email=` com um e-mail seu de teste (ou a variavel `FUNNEL_HACKING_EMAIL`); sem isso o crawler usa `pesquisa@example.com`.
+
 ### Checklist OBJ 7:
 - [ ] Reconhecimento executado (WebFetch na URL de entrada)?
 - [ ] Tipo de funil classificado?
 - [ ] Playwright crawler executado?
-- [ ] Screenshots de TODAS as paginas salvas?
+- [ ] TODAS as paginas com print de computador E de celular, pagina inteira, em `[nome-do-alvo]/screenshots/`?
 - [ ] Dados extraidos por pagina (JSON)?
 - [ ] Mapa visual em Mermaid gerado?
 - [ ] Swipefile atualizado com copies/CTAs?
@@ -1875,5 +1925,5 @@ Extras: `fraseLiteral` + `fonte` (frase exata copiada, nunca parafraseada) e `qu
 - `references/fallbacks-e-falhas.md` — Auditoria completa de 31 pontos de falha com solucoes preventivas
 - `scripts/google-dork-funnel.sh` — Script bash que gera TODAS as queries de Google Dorking para um dominio dado
 - `scripts/download-vsl.sh` — Script bash para captura de VSL bloqueadas (Vturb, ConvertAI, HLS/M3U8) — 5 metodos em cascata com ffmpeg e yt-dlp
-- `scripts/funnel-crawler.js` — Script Playwright para navegacao automatizada de funis: preenche formularios, tira screenshots, extrai dados de cada pagina, gera mapa Mermaid
-- `scripts/screenshot-page.js` — Script Playwright para screenshot full-page de qualquer URL
+- `scripts/funnel-crawler.js` — Script Playwright para navegacao automatizada de funis: preenche formularios, tira os dois prints (computador + celular, pagina inteira) de cada pagina, extrai dados de cada pagina, gera mapa Mermaid
+- `scripts/screenshot-page.js` — Script Playwright de prints: `--ambos` tira computador + celular, pagina inteira, de qualquer URL (regra de prints)

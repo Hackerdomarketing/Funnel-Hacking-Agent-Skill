@@ -217,6 +217,15 @@ Fonte: `objetivo-4-funis/funil-<alvo>.md` (mapa com [CONFIRMADO]/[INFERIDO]), `p
   - `dominio` (texto) — endereço curto mostrado no cartão: `"pagafacil.example.com/avaliacao-97"`.
   - `endereco` (texto) — endereço completo/caminho: `"sorriso.example.com/avaliacao → pagafacil.example.com/avaliacao-97"`.
   - `descricao` (texto) — "O que a pesquisa viu", na gaveta lateral.
+  - `cloaker` (objeto, só quando a pesquisa achou um cloaker — o "porteiro" que mostra uma página FALSA, inofensiva, a robôs e
+    revisores e a página REAL só a quem clica no anúncio de verdade). Ponha as DUAS páginas como etapas:
+    na falsa `{ "papel": "falsa", "real": "<id da real>", "quemVe": "Quem chega sem o passe: revisor, robô, link copiado.",
+    "fonte": "cloaker/relatorio-do-cloaker.md, testes 1 a 13" }`; na real `{ "papel": "real", "quemVe": "Quem toca no anúncio
+    de verdade.", "fonte": "..." }`. O motor dá à falsa contorno vermelho, o selo "PÁGINA FALSA · cloaker" e a linha de quem
+    a vê; põe a falsa na mesma coluna da real, ao lado; a ligação até a falsa é tracejada, sem leads ao vivo, com o rótulo
+    "o que robôs e revisores veem" quando não houver outro. A real recebe o fluxo: porta → real com linha cheia.
+    Conferidor: `papel` só "falsa"/"real"; `fonte` obrigatória; `real` aponta para uma etapa que existe com `papel: "real"`;
+    toda ligação até a falsa precisa de `"tracejada": true`. Ex.: `{ "de": "LP", "para": "FA", "rotulo": "sem o passe", "tracejada": true }`.
   - `rotador` (lista de pares, só `rotador`) — `[["Quiz", 60], ["Página com VSL", 40]]` (nome, porcentagem medida).
   - `imagens` (lista de caminhos) — prints da etapa: `["objetivo-4-funis/screenshots/06-ck97-celular.png", ...]`.
     Ponha "celular" ou "desktop" no nome do arquivo quando a pesquisa já fez assim: o motor usa isso na legenda.
@@ -245,11 +254,52 @@ Fonte: `objetivo-4-funis/funil-<alvo>.md` (mapa com [CONFIRMADO]/[INFERIDO]), `p
     escada poder citá-la como degrau. No exemplo: `CK2` "Kit de clareamento caseiro R$ 147 (1 clique)", `status: "inferido"`
     porque a página de 1 clique não foi aberta. No checkout principal, cite o adicional só em `fichas`.
 - `ligacoes` (lista) — setas entre etapas: `de` (id), `para` (id), `rotulo` (opcional, `"60%"`, `"1 clique"`),
-  `tracejada` (`true` = caminho deduzido). Ligação de um funil para outro vira a pílula vermelha "Ascensão para o Funil N".
+  `tracejada` (`true` = caminho deduzido), `fonte` (de onde a pesquisa VIU o lead passar de uma etapa para a outra:
+  `"objetivo-4-funis/funil-x.md, botão \"Assistir agora\" da página"`).
   Ligação sem `rotulo` é normal (a maioria não tem); só ponha rótulo quando a pesquisa mediu ou viu algo (porcentagem, "1 clique").
+  Ligação de um funil para outro vira uma pílula (ver "Ascensão" abaixo).
+
+  **Portas de entrada paralelas (regra do dono do projeto — erro comum das IAs).** Quando o caso tem várias peças de
+  venda da FRENTE (VSL, quiz, página de vendas, captura, webinar/aula, evento ao vivo) que vendem o MESMO produto, elas
+  são PORTAS PARALELAS: cada uma liga ao seu checkout (o mesmo checkout, ou outro checkout do mesmo produto). Nunca ligue
+  uma peça da frente na outra (VSL → VSL, quiz → VSL de outra variante, página → página) só porque as duas existem: só
+  ligue quando a pesquisa VIU o lead ser mandado de uma para a outra (botão, redirecionamento, sequência de episódios na
+  mesma página) e ponha essa prova em `fonte`. Sem prova = portas paralelas, sem ligação entre elas. Variantes A/B de um
+  teste não são cadeia: é um sorteio (`rotador`) ou a mesma etapa de origem abrindo as variantes lado a lado
+  (`QZ → QVA` e `QZ → QVB`), nunca `QVA → QVB`. Remarketing também é porta paralela (o anúncio leva à página de
+  remarketing; a pesquisa não vê o lead "sair" da página principal para ela). Peças DEPOIS de um checkout (upsell,
+  downsell) não entram na regra: são pós-compra.
+  **Checkout e pós-compra do produto ficam no MESMO funil das portas que vendem esse produto.** Porta num funil e
+  checkout em outro faz o quadro desenhar um funil depois do outro (parece que um leva ao outro) — o conferidor recusa.
+  Exceção: página-vitrine que leva a 2+ funis (link da bio, calendário de eventos) pode ficar num funil próprio.
+  - N portas → 1 checkout (tudo no mesmo `funis[].etapas`; o motor põe as portas na mesma coluna, uma embaixo da outra,
+    e as setas convergem no checkout):
+    ```json
+    "funis": [{ "numero": 1, "faixa": "A", "titulo": "Produto X: três portas, um checkout",
+                "etapas": ["A1", "PV", "QZ", "QV", "PVO", "CK1", "UP1", "DS1"] }],
+    "ligacoes": [
+      { "de": "A1", "para": "PV" }, { "de": "PV", "para": "CK1" },
+      { "de": "QZ", "para": "QV", "fonte": "objetivo-4-funis/funil-x.md (o quiz termina na VSL)" }, { "de": "QV", "para": "CK1" },
+      { "de": "PVO", "para": "CK1" },
+      { "de": "CK1", "para": "UP1" }, { "de": "UP1", "para": "DS1", "rotulo": "recusa" }
+    ]
+    ```
+  - N portas → N checkouts do mesmo produto (ex.: página principal R$ 197 e página de remarketing R$ 147): mesmo funil,
+    cada porta com sua seta para o seu checkout (`LP1 → CK1`, `RM1 → CK2`), sem `LP1 → RM1`. Se forem funis separados
+    (ex.: um funil só do remarketing), cada funil leva o seu próprio checkout, e não há ligação entre as portas.
+  **Ascensão** (pílula vermelha "Ascensão para o backend" / "Ascensão para o highend" / "Ascensão no backend" /
+  "Ascensão no highend"): o motor decide pelo PREÇO, nunca pelo simples fato de a ligação cruzar funis. Origem = o preço
+  da etapa de saída ou do checkout/produto antes dela no funil (o que o lead já comprou); destino = o preço da etapa de
+  chegada ou do primeiro checkout/produto depois dela. Níveis (constantes únicas em `motor/adaptador.js`,
+  `FRONTEIRAS_DE_PRECO` e `SOBE_DENTRO_DO_NIVEL`, ajustáveis): frontend = R$ 0 (grátis conta) até menos de R$ 697;
+  backend = R$ 697 até menos de R$ 4.000; highend = R$ 4.000 ou mais. É ascensão: frontend → backend, frontend → highend,
+  backend → highend (segunda ascensão: um caminho pode ter duas pílulas) e produto mais caro dentro do backend ou do
+  highend. Não é: produto mais caro dentro do frontend (é aumento de ticket), mesmo preço, descendo, preço desconhecido
+  (sem "R$", outra moeda) — nesses casos a pílula é neutra, "Segue no Funil N". Por isso dê `preco` aos checkouts e cotas.
 - `funis` (lista) — como o quadro agrupa as etapas: `numero` (1, 2, 3...), `faixa` (`"A"`), `titulo` (`"Avaliação de R$ 97"`),
   `explicacao` (`"Anúncio, sorteio entre quiz e VSL, checkout e WhatsApp."`), `etapas` (ids, na ordem).
   Toda etapa deve estar em algum funil, senão não aparece.
+  O checkout e o pós-compra de um produto ficam no funil das portas que vendem esse produto (ver "Portas de entrada paralelas").
 - `caminhosDoLead` (lista) — `titulo`, `descricao`, `etapas` (ids em ordem): `"Do anúncio em vídeo até o tratamento"`.
 - `portas` (lista de listas de 4 textos) — `[número, porta, caminho, estado]`:
   `["1", "Anúncios em vídeo (9 ativos)", "/teste → sorteio 60% quiz / 40% VSL → PagaFácil R$ 97", "CONFIRMADO"]`.
@@ -314,6 +364,14 @@ O que é opcional e o que acontece sem ele:
   - `anuncios` / `ativos` (números) — `9` / `9`.
   - `inicio` / `fim` (datas) — `"2026-11-10"` / `"2026-11-20"`.
   - `destinos` (lista) — `["sorriso.example.com/teste"]`.
+  - **Criativo sem mídia guardada** (vídeo apagado, nunca baixado): entra igual, SEM `arquivo` e SEM `imagem`, com os dados
+    que a pesquisa guardou. Vira um cartão compacto com o aviso pequeno "vídeo não guardado" (nada de imagem quebrada) e
+    conta nos totais e nas faixas. Campos extras: `tipo` (`"video"` ou `"imagem"`: o que o criativo era), `duracao`
+    (texto da pesquisa, `"1:26"`), `pagina` (página que anunciou, `"Página Exemplo"`). Precisa de ao menos `gancho` ou
+    `duracao` ou `inicio`. Ex.: `{ "numero": "03", "tipo": "video", "duracao": "1:26", "gancho": "Conheça a proposta...",
+    "pagina": "Página Exemplo", "anuncios": 1, "ativos": 1, "inicio": "2026-10-27", "fim": "2026-10-27" }`. Não ponha o
+    número do anúncio na biblioteca como texto visível. Todo criativo que a pesquisa registrou (tabela, JSON da biblioteca)
+    entra na lista, com ou sem mídia.
 
 ### 7.5 `vsls.json` — VSLs baixadas
 
@@ -531,6 +589,9 @@ copiado para fora de `<alvo>/`, as mídias somem. Para mostrar a alguém, mande 
 - [ ] Todo caminho é relativo ao caso, com `/`, com extensão, e o arquivo existe; prints de ponta relativos à ponta.
 - [ ] Todo id citado (funis, caminhos, ligações, escada, produtos, videoDaEtapa, quebrasTecnicas) existe em `funil.json` → `etapas`.
 - [ ] Toda etapa está em um `funis[].etapas`.
+- [ ] Peças de venda da frente do mesmo produto são portas paralelas: nenhuma ligada na outra sem `fonte`; checkout e pós-compra no funil das portas.
+- [ ] Cloaker achado: as duas páginas no funil, a falsa com `cloaker.papel: "falsa"` (ligação tracejada) e a real com `"real"`.
+- [ ] Todo criativo registrado pela pesquisa está em `anuncios.json` (sem mídia: `tipo`, `duracao`, `gancho`, datas).
 - [ ] Toda afirmação tem `fonte`; o não visto é `null` ou `[INFERIDO]` / `status: "inferido"`.
 - [ ] Nenhuma medida (duração, largura, altura) escrita à mão.
 - [ ] Sem "copie/modele/teste/use/ponha/faça/imite", sem "promessa quebrada", sem número de pixel/GTM.
@@ -565,6 +626,10 @@ O conferidor imprime `❌` por problema e termina com `N problema(s) na ficha. O
 | `anotacoes.json: anotação 9 ("Copie este anúncio"): prova "numero" mas o texto não traz número.` | Ponha o número no texto ou troque a `prova`. |
 | `anotacoes.json: anotação 10 ("sem papel"): sem papel. Toda nota é papel "detalhe" ou "conclusao".` | Dê `papel` (e `prova` se for detalhe). |
 | `... repete o título do bloco ("..."). A marca tem que acrescentar, não repetir.` | Tire a palavra que já está no título do bloco. |
+| `funil.json: ligacoes[3] (P1 (página) → RM1 (página)): duas peças de venda da frente ligadas uma na outra. São portas de entrada paralelas? ...` | Se a pesquisa viu o lead passar de uma para a outra (botão, redirecionamento), ponha `fonte` na ligação. Senão, apague a ligação: cada porta liga ao seu checkout. |
+| `funil.json: a porta QV (VSL) do Funil 2 leva ao checkout CK1 do Funil 4. Checkout e pós-compra do produto ficam no MESMO funil das portas ...` | Junte portas, checkout e pós-compra do produto num funil só (ids iguais; só `funis[].etapas` muda). |
+| `funil.json: ligacoes[1] (LP → FA): FA é a página FALSA do cloaker. A ligação até ela é tracejada ...` | Ponha `"tracejada": true` na ligação; o fluxo vai para a página real. |
+| `anuncios.json: criativos[3] não tem vídeo nem imagem guardados e também nenhum dado salvo ...` | Preencha `gancho`, `duracao` e as datas com o que a pesquisa guardou. |
 
 Aviso (`⚠️`, não impede): `círculo no cartão inteiro "degrau-...". Prefira o nome ("nome-...") ou o preço ("preco-...").`
 

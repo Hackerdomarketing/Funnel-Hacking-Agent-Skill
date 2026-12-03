@@ -9,13 +9,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {
-  descobrirCasos, acharQuadroNovo, listar, montarListaDeCasos, E_QUADRO_NOVO, E_QUADRO_ANTIGO, PASTAS_BRUTAS,
+  descobrirCasos, acharQuadroNovo, listar, montarListaDeCasos, temMaterial,
 } = require('./montar-lista-de-casos');
 const { pastaDoFunnelHacking } = require('./caminhos');
-
-const ARQUIVOS_DE_CONTROLE = new Set(['_estado.md', '_prompt-retomada.md']);
-// lixo do sistema que aparece sozinho nas pastas (nao e pesquisa)
-const E_LIXO_DO_SISTEMA = /^(thumbs\.db|desktop\.ini)$/i;
 
 function modificadoEm(arquivo) {
   try { return fs.statSync(arquivo).mtimeMs; } catch { return 0; }
@@ -26,24 +22,6 @@ function ficha(pastaDoCaso) {
   const jsons = listar(path.join(pastaDoCaso, 'quadro')).filter((i) => i.isFile() && /\.json$/i.test(i.name));
   if (!jsons.length) return null;
   return Math.max(...jsons.map((i) => modificadoEm(path.join(pastaDoCaso, 'quadro', i.name))));
-}
-
-// Tem algum material de pesquisa salvo? Nao contam: o controle da pesquisa, o que o painel gera (quadro/, HTML do
-// quadro novo e paineis antigos gerados, fora das pastas de codigo bruto) e o lixo do sistema (.DS_Store, Thumbs.db...).
-function temMaterial(pasta, nivel = 0) {
-  for (const item of listar(pasta)) {
-    if (item.name.startsWith('.') || item.name === 'node_modules' || E_LIXO_DO_SISTEMA.test(item.name)) continue;
-    if (item.isDirectory()) {
-      if (nivel === 0 && item.name === 'quadro') continue;
-      if (temMaterial(path.join(pasta, item.name), nivel + 1)) return true;
-    } else if (item.isFile()) {
-      if (nivel === 0 && ARQUIVOS_DE_CONTROLE.has(item.name)) continue;
-      if (E_QUADRO_NOVO.test(item.name)) continue;
-      if (E_QUADRO_ANTIGO.test(item.name) && !PASTAS_BRUTAS.has(path.basename(pasta))) continue;
-      return true;
-    }
-  }
-  return false;
 }
 
 function casosSemQuadro(raiz) {

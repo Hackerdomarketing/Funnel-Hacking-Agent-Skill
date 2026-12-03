@@ -297,6 +297,112 @@ function conferirRespostasDosProdutos(ficha, erros) {
   });
 }
 
+// ---------- 3c. Portas de entrada paralelas (regra do dono do projeto, 2026-12-03) ----------
+// Varias pecas de venda da FRENTE (VSL, quiz, pagina de vendas, captura, webinar) que vendem o MESMO produto sao portas
+// de entrada PARALELAS: cada uma liga ao seu checkout (o mesmo ou outro checkout do mesmo produto). Ligar uma na outra
+// (VSL -> VSL, quiz -> VSL de outra variante) so vale quando a pesquisa VIU o lead ser mandado de uma para a outra
+// (botao, redirecionamento): a ligacao precisa de "fonte". E o checkout e o pos-compra do produto ficam NO MESMO funil das
+// portas que o vendem: porta num funil e checkout em outro faz o quadro desenhar os funis em fila, como se fossem cadeia.
+const FORMAS_DA_FRENTE = ['video', 'quiz', 'pagina', 'formulario', 'aula', 'zoom'];
+// So estas sao PECAS DE VENDA (apresentam a oferta e mandam ao checkout). Captura/formulario, aula e evento ao vivo sao
+// passos normais do caminho (captura -> VSL, pagina do evento -> aula): ligar neles nao e porta paralela.
+const FORMAS_DE_VENDA = ['video', 'quiz', 'pagina'];
+const NOMES_DAS_FORMAS = { video: 'VSL', quiz: 'quiz', pagina: 'página', formulario: 'captura', aula: 'aula', zoom: 'evento ao vivo' };
+function conferirPortasParalelas(ficha, erros) {
+  const funil = ehObjeto(ficha.funil) ? ficha.funil : {};
+  const etapas = comoLista(funil.etapas).filter(e => ehObjeto(e) && typeof e.id === 'string');
+  const ligacoes = comoLista(funil.ligacoes).filter(ehObjeto);
+  if (!etapas.length || !ligacoes.length) return;
+  const etapa = Object.fromEntries(etapas.map(e => [e.id, e]));
+  const funilDe = {};
+  comoLista(funil.funis).forEach(f => ehObjeto(f) && comoLista(f.etapas).forEach(id => { funilDe[id] = f.numero; }));
+  // ha um checkout ANTES desta etapa em algum caminho? (entao ela e do pos-compra, nao da frente)
+  const depoisDeCheckout = id => {
+    const vistos = new Set(), fila = ligacoes.filter(l => l.para === id).map(l => l.de);
+    while (fila.length) {
+      const etapaAnterior = fila.shift();
+      if (vistos.has(etapaAnterior)) continue;
+      vistos.add(etapaAnterior);
+      if (etapa[etapaAnterior] && etapa[etapaAnterior].forma === 'checkout') return true;
+      ligacoes.filter(l => l.para === etapaAnterior).forEach(l => fila.push(l.de));
+    }
+    return false;
+  };
+  // produtos (checkouts) que o lead alcanca saindo desta etapa, parando no primeiro checkout de cada caminho
+  const produtoDoCheckout = checkout => (temTexto(checkout.produto) ? checkout.produto.trim() : checkout.id);
+  const checkoutsAlcancados = id => {
+    const produtos = new Set(), vistos = new Set(), fila = ligacoes.filter(l => l.de === id).map(l => l.para);
+    while (fila.length) {
+      const proximaEtapa = fila.shift();
+      if (vistos.has(proximaEtapa) || !etapa[proximaEtapa]) continue;
+      vistos.add(proximaEtapa);
+      if (etapa[proximaEtapa].forma === 'checkout') { produtos.add(produtoDoCheckout(etapa[proximaEtapa])); continue; }
+      ligacoes.filter(l => l.de === proximaEtapa).forEach(l => fila.push(l.para));
+    }
+    return produtos;
+  };
+  const daFrente = id => !!etapa[id] && FORMAS_DA_FRENTE.includes(etapa[id].forma) && !depoisDeCheckout(id);
+  const pecaDeVendaDaFrente = id => daFrente(id) && FORMAS_DE_VENDA.includes(etapa[id].forma);
+  const rotulo = id => `${id} (${NOMES_DAS_FORMAS[etapa[id].forma] || etapa[id].forma})`;
+  ligacoes.forEach((l, i) => {
+    if (!pecaDeVendaDaFrente(l.de) || !pecaDeVendaDaFrente(l.para) || temTexto(l.fonte)) return;
+    // as duas so sao portas da MESMA venda se ambas chegam ao checkout de um mesmo produto
+    const produtosDaOrigem = checkoutsAlcancados(l.de);
+    const mesmaVenda = [...checkoutsAlcancados(l.para)].some(produto => produtosDaOrigem.has(produto));
+    if (!mesmaVenda) return;
+    erros.push(`funil.json: ligacoes[${i}] (${rotulo(l.de)} → ${rotulo(l.para)}): duas peças de venda da frente ligadas uma na outra. São portas de entrada paralelas? Então cada uma liga ao seu checkout, sem ligação entre elas. Se o lead realmente passa de uma para a outra (botão ou redirecionamento visto), ponha a "fonte" na ligação (ex.: "fonte": "objetivo-4-funis/funil-x.md, botão \"Assistir\" da página").`);
+  });
+  // porta da frente que leva ao PRIMEIRO checkout (nada comprado antes) de outro funil. Pagina-vitrine que leva a 2+ funis
+  // (link da bio, calendario de eventos) fica de fora: ela e a entrada de varios produtos.
+  etapas.forEach(e => {
+    if (!daFrente(e.id) || funilDe[e.id] === undefined) return;
+    const saidas = ligacoes.filter(l => l.de === e.id && funilDe[l.para] !== undefined && funilDe[l.para] !== funilDe[e.id]);
+    const outrosFunis = new Set(saidas.map(l => funilDe[l.para]));
+    if (outrosFunis.size !== 1) return;
+    saidas.forEach(l => {
+      const alvo = etapa[l.para];
+      if (!alvo || alvo.forma !== 'checkout' || depoisDeCheckout(l.para)) return;
+      erros.push(`funil.json: a porta ${rotulo(e.id)} do Funil ${funilDe[e.id]} leva ao checkout ${l.para} do Funil ${funilDe[l.para]}. Checkout e pós-compra do produto ficam no MESMO funil das portas que vendem esse produto: ponha ${e.id} (e as outras portas desse checkout) no funil ${funilDe[l.para]}, como portas paralelas. Em funis separados o quadro desenha um funil depois do outro, como se um levasse ao outro.`);
+    });
+  });
+}
+
+// ---------- 3e. Cloaker: pagina falsa e pagina real ----------
+// etapas[].cloaker = { papel: "falsa" | "real", real: "<id da real>" (so na falsa), quemVe: "...", fonte: "..." }.
+// A falsa aponta para uma etapa real que existe, tem fonte (como a pesquisa provou) e nunca recebe ligacao cheia:
+// a ligacao ate ela e tracejada (ramo lateral, sem leads ao vivo); o fluxo de verdade vai para a real.
+function conferirCloaker(ficha, erros) {
+  const funil = ehObjeto(ficha.funil) ? ficha.funil : {};
+  const etapas = comoLista(funil.etapas).filter(e => ehObjeto(e) && typeof e.id === 'string');
+  const porId = Object.fromEntries(etapas.map(e => [e.id, e]));
+  etapas.forEach(etapaDoFunil => {
+    if (etapaDoFunil.cloaker === undefined) return;
+    const cloaker = etapaDoFunil.cloaker, onde = `funil.json: etapa ${etapaDoFunil.id}.cloaker`;
+    if (!ehObjeto(cloaker) || !['falsa', 'real'].includes(cloaker.papel)) { erros.push(`${onde}: "papel" tem que ser "falsa" (a página que robôs e revisores veem) ou "real" (a que o tráfego de verdade recebe).`); return; }
+    if (!temTexto(cloaker.fonte)) erros.push(`${onde}: sem "fonte". Diga onde a pesquisa provou que esta página é ${cloaker.papel === 'falsa' ? 'a falsa' : 'a real'} (ex.: "cloaker/relatorio-do-cloaker.md, testes 1 a 13").`);
+    if (cloaker.papel !== 'falsa') return;
+    const real = porId[cloaker.real];
+    if (!real) erros.push(`${onde}: "real" ("${cloaker.real || ''}") não é uma etapa de funil.json. A página falsa aponta para o id da página real.`);
+    else if (!ehObjeto(real.cloaker) || real.cloaker.papel !== 'real') erros.push(`${onde}: "real" aponta para ${cloaker.real}, mas ${cloaker.real} não tem "cloaker": { "papel": "real", ... }.`);
+    comoLista(funil.ligacoes).forEach((ligacao, i) => {
+      if (ehObjeto(ligacao) && ligacao.para === etapaDoFunil.id && ligacao.tracejada !== true) erros.push(`funil.json: ligacoes[${i}] (${ligacao.de} → ${etapaDoFunil.id}): ${etapaDoFunil.id} é a página FALSA do cloaker. A ligação até ela é tracejada ("tracejada": true): o tráfego real vai para a página real (${cloaker.real || '?'}).`);
+    });
+  });
+}
+
+// ---------- 3d. Criativos sem midia guardada (video apagado, nunca baixado) ----------
+// Valem: o cartao compacto mostra os dados salvos. So nao pode ficar vazio, e "tipo" (o que era) tem valor fechado.
+function conferirCriativosSemMidia(ficha, erros) {
+  comoLista((ficha.anuncios || {}).criativos).forEach((criativo, i) => {
+    if (!ehObjeto(criativo)) return;
+    if (criativo.tipo !== undefined && !['video', 'imagem'].includes(criativo.tipo)) erros.push(`anuncios.json: criativos[${i}].tipo "${criativo.tipo}": use "video" ou "imagem" (o que o criativo era).`);
+    if (temTexto(criativo.arquivo) || temTexto(criativo.imagem)) return;
+    if (!temTexto(criativo.gancho) && !temTexto(criativo.duracao) && !temTexto(criativo.inicio)) {
+      erros.push(`anuncios.json: criativos[${i}] não tem vídeo nem imagem guardados e também nenhum dado salvo (gancho, duracao, inicio). Criativo sem mídia mostra os dados que a pesquisa guardou: preencha ao menos o gancho (o texto) ou a duração e a data.`);
+    }
+  });
+}
+
 // ---------- 4. Trocas de nome ----------
 function conferirTrocasDeNome(ficha, erros) {
   comoLista((ficha.funil || {}).trocasDeNome).forEach((troca, i) => {
@@ -370,6 +476,9 @@ function conferirFicha(ficha, pastaDoCaso) {
   conferirNumerosProibidos(f, erros);
   conferirFormatos(f, erros);
   conferirRespostasDosProdutos(f, erros);
+  conferirPortasParalelas(f, erros);
+  conferirCriativosSemMidia(f, erros);
+  conferirCloaker(f, erros);
   conferirTrocasDeNome(f, erros);
   conferirAnotacoes(f, erros, avisos);
   return { erros, avisos };
