@@ -183,6 +183,10 @@ function htmlCartao(e) {
     if (e.status === 'inferido') return '<wa-badge class="selo" variant="neutral" appearance="outlined" pill>Deduzida</wa-badge>';
     return '';
   };
+  const seloCloaker = paginaFalsa(e) ? `<wa-badge class="selo selo-falsa" variant="danger" appearance="accent" pill>${icone('triangle-exclamation', '', 'start')}PÁGINA FALSA · cloaker</wa-badge>`
+    : paginaReal(e) ? '<wa-badge class="selo selo-real" variant="success" appearance="outlined" pill>Página real · cloaker</wa-badge>' : '';
+  const quemVe = (paginaFalsa(e) || paginaReal(e)) && e.cloaker.quemVe ? `<div class="aviso-cloaker${paginaFalsa(e) ? ' falsa' : ''}">${icone(paginaFalsa(e) ? 'user-secret' : 'users')}<span>${esc(e.cloaker.quemVe)}</span></div>` : '';
+  const blocoCloaker = seloCloaker ? `<div class="linha-cloaker">${seloCloaker}</div>${quemVe}` : '';
   const contagem = midias.length > 1 ? `${midias.length} mídias` : midias.length && midias[0].tipo === 'video' ? 'vídeo' : '';
   const miniatura = midias.length
     ? `<div class="miniatura"><wa-lightbox label="${esc('Mídia da etapa: ' + e.nome)}">${midias.map((it, i) => htmlItem(it, i === 0)).join('')}</wa-lightbox>${
@@ -201,13 +205,13 @@ function htmlCartao(e) {
   /* cada camada e um wa-card nativo: miniatura no slot "media", tipo no "header", numeros no "footer" */
   const meio = `<div class="camada camada-meio"><wa-card appearance="outlined">${miniatura.replace(/^<div class="miniatura/, '<div slot="media" class="miniatura')}
       <div slot="header">${cabecalho('meio')}</div>
-      <h3 class="nome-cartao">${esc(e.nome)}</h3>${fichaDoProduto(e.id) && ['checkout','cota','consultor','aula','zoom'].includes(e.forma) ? `<div class="linha-selo-ficha">${seloFichaHackeada(fichaDoProduto(e.id))}</div>` : ''}
+      ${blocoCloaker}<h3 class="nome-cartao">${esc(e.nome)}</h3>${fichaDoProduto(e.id) && ['checkout','cota','consultor','aula','zoom'].includes(e.forma) ? `<div class="linha-selo-ficha">${seloFichaHackeada(fichaDoProduto(e.id))}</div>` : ''}
       ${e.endereco || e.dominio ? `<div class="endereco-cartao">${icone('link')}<span>${esc(e.dominio || e.endereco)}</span></div>` : ''}
       ${barra}
       ${numeros.length ? `<div slot="footer" class="grade-numeros um">${numeros.join('')}</div>` : ''}</wa-card></div>`;
   /* de perto: o resumo, as fichas e a promessa em 3 linhas (texto menor so aparece quando da para ler) */
   const perto = `<div class="camada camada-perto"><wa-card appearance="outlined"><div slot="header">${cabecalho('perto')}</div>
-      <div class="perto-titulo">${esc(e.nome)}</div>
+      ${blocoCloaker}<div class="perto-titulo">${esc(e.nome)}</div>
       ${e.resumo ? `<div class="resumo-cartao">${esc(e.resumo)}</div>` : ''}${fichas}
       <div class="tabela-promessa"><div class="chave">Promete</div><div>${esc(p.promete || '—')}</div><div class="chave">Pede em troca</div><div>${esc(p.emTroca || '—')}</div><div class="chave">Entrega</div><div>${esc(p.entrega || '—')}</div></div>
       ${p.fraseLiteral ? `<blockquote class="frase-literal"><p>“${esc(p.fraseLiteral)}”</p>${p.fonte ? `<cite>Fonte: ${esc(p.fonte)}</cite>` : ''}</blockquote>` : ''}</wa-card></div>`;
@@ -244,6 +248,7 @@ const mundo = document.getElementById('mundo');
 const vista = document.getElementById('vista');
 const nosDoQuadro = {};      // id -> { el, regiao, x, y, w, h } em coordenadas do mundo (preenchido depois)
 const ligacoesDesenhadas = []; // para "Leva para"
+const nivelDaPilula = {};      // funil de chegada -> 'backend' | 'highend' (ascensao) ou null (pilula neutra "Segue no Funil N")
 const quadros = [];          // enquadramentos: { nome, caixa:{x,y,w,h} } (preenchido depois)
 
 /* ---------- FASES: cada etapa cai numa faixa vertical, calculada pela classificacao da etapa ----------
@@ -253,7 +258,8 @@ const quadros = [];          // enquadramentos: { nome, caixa:{x,y,w,h} } (preen
      NUTRICAO           conversa, obrigado, aula ou evento que vem ANTES de qualquer checkout do funil
      OFERTA PRINCIPAL   primeiro checkout do caminho, pagina ou VSL que leva direto a um checkout,
                         consultor e conversa que leva direto a um checkout ou a cota (venda conversada)
-     AUMENTO DE TICKET  checkout que vem DEPOIS de outro checkout no mesmo caminho (upsell, downsell)
+     AUMENTO DE TICKET  checkout que vem DEPOIS de outro checkout no mesmo caminho (upsell, downsell), e a pagina
+                        ou VSL depois de um checkout que leva a outra oferta (pagina do upsell/downsell)
      ASCENSAO           produto final de alto valor (cota)
      ENTREGA            conversa, obrigado, aula ou evento que vem DEPOIS de um checkout (o que o comprador recebe)
    So aparecem as faixas que tem etapa naquele funil. */
@@ -277,14 +283,23 @@ function classificarFases(idsDoFunil) {
     if (['anuncio', 'link', 'perfil', 'instagram', 'rotador'].includes(f)) fase[id] = 'aquisicao';
     else if (['quiz', 'formulario'].includes(f)) fase[id] = 'captura';
     else if (f === 'checkout') fase[id] = temCheckoutAntes(id) ? 'aumento' : 'oferta';
+    /* pagina ou VSL DEPOIS de um checkout: oferta seguinte (upsell/downsell) se leva a outra oferta; senao, entrega */
+    else if ((f === 'pagina' || f === 'video') && temCheckoutAntes(id)) fase[id] = levaA(id, ['checkout', 'pagina', 'video']) ? 'aumento' : 'entrega';
     else if (f === 'pagina' || f === 'video') fase[id] = levaA(id, ['checkout']) ? 'oferta' : 'captura';
     else if (f === 'consultor') fase[id] = 'oferta';
     else if (f === 'cota') fase[id] = 'ascensao';
     else if (f === 'whatsapp' && levaA(id, ['checkout', 'cota'])) fase[id] = 'oferta';
     else fase[id] = temCheckoutAntes(id) ? 'entrega' : 'nutricao';
   });
+  /* CLOAKER: a pagina falsa fica na MESMA fase (coluna) da pagina real, ao lado dela, como ramo lateral */
+  idsDoFunil.forEach(id => { const cloaker = ETAPA[id].cloaker; if (paginaFalsa(ETAPA[id]) && dentro.has(cloaker.real) && fase[cloaker.real]) fase[id] = fase[cloaker.real]; });
   return fase;
 }
+/* CLOAKER (regra do dono do projeto, 2026-12-03): etapas[].cloaker = { papel: 'falsa' | 'real', real: '<id da real>' (so na falsa),
+   quemVe: 'quem recebe esta pagina', fonte }. A falsa ganha alerta vermelho; a ligacao ate ela e tracejada e sem leads ao vivo. */
+const paginaFalsa = e => !!(e && e.cloaker && e.cloaker.papel === 'falsa');
+const paginaReal = e => !!(e && e.cloaker && e.cloaker.papel === 'real');
+const ROTULO_DA_FALSA = 'o que robôs e revisores veem';
 
 /* espera os componentes da biblioteca desenharem (senao a medida sai menor do que e) */
 async function esperarComponentes(raiz) {
@@ -329,17 +344,44 @@ async function montarRegiaoDosFunis() {
       if (e.forma === 'rotador') {
         elementos[id] = el(`<div class="cartao-pagina cartao-pilha${e.status === 'parado' ? ' parada' : ''}" data-etapa="${esc(id)}" data-fase="${esc(faseDoId[id])}" tabindex="0" role="button" aria-label="${esc(`Sorteio de página ${e.nome}${e.status === 'parado' ? ', parado' : ''}: ${(e.rotador || []).map(v => v[0] + ' ' + v[1] + '%').join(', ')}. Fase: ${fase}. Enter ou espaço abre a ficha.`)}">${htmlPilhaSorteio(e)}</div>`);
       } else {
-        elementos[id] = el(`<div class="cartao-pagina${quebraDa(e) ? ' quebrada' : ''}${e.status === 'parado' ? ' parada' : ''}" data-etapa="${esc(id)}" data-fase="${esc(faseDoId[id])}" tabindex="0" role="button" aria-label="${esc(tipoDa(e).rotulo + ': ' + e.nome + (precoDa(e) ? ', ' + precoDa(e).valor : '') + (quebraDa(e) ? '. Quebrado.' : '') + ' Fase: ' + fase + '. Enter ou espaço abre a ficha.')}">${htmlCartao(e)}</div>`);
+        elementos[id] = el(`<div class="cartao-pagina${quebraDa(e) ? ' quebrada' : ''}${paginaFalsa(e) ? ' falsa' : ''}${e.status === 'parado' ? ' parada' : ''}" data-etapa="${esc(id)}" data-fase="${esc(faseDoId[id])}" tabindex="0" role="button" aria-label="${esc(tipoDa(e).rotulo + ': ' + e.nome + (precoDa(e) ? ', ' + precoDa(e).valor : '') + (quebraDa(e) ? '. Quebrado.' : '') + ' Fase: ' + fase + '. Enter ou espaço abre a ficha.')}">${htmlCartao(e)}</div>`);
       }
       palco.appendChild(elementos[id]);
     });
   });
+  /* LIGACAO ENTRE FUNIS: "Ascensão" so quando sobe de nivel na escada pelo PRECO (adaptador.js: ehAscensao / nivelDaAscensao):
+     frente -> backend, frente -> highend, backend -> highend. Mesmo nivel, descendo ou preco desconhecido: pilula neutra
+     "Segue no Funil N" (nunca se adivinha preco). Origem = o preco da propria etapa ou do checkout/produto que vem antes
+     dela no funil (o que o lead ja comprou); destino = o preco da etapa de chegada ou do primeiro checkout/produto depois dela. */
+  const precoDoProduto = (id, sentido) => {
+    const vistos = new Set(), fila = [id];
+    while (fila.length) {
+      const etapaDaVez = fila.shift();
+      if (vistos.has(etapaDaVez) || !ETAPA[etapaDaVez]) continue;
+      vistos.add(etapaDaVez);
+      if (etapaDaVez === id || ['checkout', 'cota'].includes(ETAPA[etapaDaVez].forma)) { const precoDaEtapa = precoDa(ETAPA[etapaDaVez]); if (precoDaEtapa) return precoDaEtapa.valor; }
+      D.ligacoes.forEach(ligacao => {
+        const [daqui, dali] = sentido === 'depois' ? [ligacao.de, ligacao.para] : [ligacao.para, ligacao.de];
+        if (daqui === etapaDaVez && funilDoId[dali] === funilDoId[id]) fila.push(dali);
+      });
+    }
+    return null;
+  };
   const pilulasDeAscensao = {};
   D.ligacoes.forEach(l => {
-    const fa = funilDoId[l.de], fb = funilDoId[l.para];
-    if (!fa || !fb || fa === fb || pilulasDeAscensao[fb]) return;
-    pilulasDeAscensao[fb] = el(`<div class="no-pilula"><wa-badge class="pilula pilula-ascensao" variant="danger" appearance="accent" pill>${icone('arrow-trend-up', '', 'start')}Ascensão para o Funil ${fb}</wa-badge><wa-badge class="pilula pilula-ascensao curta" variant="danger" appearance="accent" pill aria-hidden="true">${icone('arrow-trend-up', '', 'start')}Funil ${fb}</wa-badge></div>`);
-    palco.appendChild(pilulasDeAscensao[fb]);
+    const funilDeOrigem = funilDoId[l.de], funilDeDestino = funilDoId[l.para];
+    if (!funilDeOrigem || !funilDeDestino || funilDeOrigem === funilDeDestino) return;
+    const nivel = nivelDaAscensao(precoDoProduto(l.de, 'antes'), precoDoProduto(l.para, 'depois'));
+    /* varias ligacoes para o mesmo funil: so e ascensao se TODAS sobem (e para o mesmo nivel) */
+    nivelDaPilula[funilDeDestino] = funilDeDestino in nivelDaPilula ? (nivelDaPilula[funilDeDestino] === nivel ? nivel : null) : nivel;
+  });
+  Object.keys(nivelDaPilula).forEach(funilDeDestino => {
+    const nivel = nivelDaPilula[funilDeDestino], destino = R.funis.find(f => String(f.numero) === String(funilDeDestino));
+    const dica = attr(`Funil ${funilDeDestino}${destino ? ' · ' + destino.titulo : ''}`);
+    pilulasDeAscensao[funilDeDestino] = nivel
+      ? el(`<div class="no-pilula" title="${dica}"><wa-badge class="pilula pilula-ascensao" variant="danger" appearance="accent" pill>${icone('arrow-trend-up', '', 'start')}${esc(textoDaAscensao(nivel))}</wa-badge><wa-badge class="pilula pilula-ascensao curta" variant="danger" appearance="accent" pill aria-hidden="true">${icone('arrow-trend-up', '', 'start')}${/highend/.test(nivel) ? 'Highend' : 'Backend'} · Funil ${funilDeDestino}</wa-badge></div>`)
+      : el(`<div class="no-pilula" title="${dica}"><wa-badge class="pilula pilula-ascensao pilula-segue" variant="neutral" appearance="filled-outlined" pill>${icone('arrow-right', '', 'start')}Segue no Funil ${funilDeDestino}</wa-badge><wa-badge class="pilula pilula-ascensao pilula-segue curta" variant="neutral" appearance="filled-outlined" pill aria-hidden="true">${icone('arrow-right', '', 'start')}Funil ${funilDeDestino}</wa-badge></div>`);
+    palco.appendChild(pilulasDeAscensao[funilDeDestino]);
   });
   await esperarComponentes(palco);
 
@@ -365,18 +407,23 @@ async function montarRegiaoDosFunis() {
     const arestas = [], ascensoes = {};
     D.ligacoes.forEach(l => {
       if (!nos[l.de] || !nos[l.para]) return;
-      const fa = funilDoId[l.de], fb = funilDoId[l.para];
-      if (fa === fb) { arestas.push({ de: l.de, para: l.para, rotulo: l.rotulo, inferida: !!l.tracejada }); return; }
-      const destino = R.funis.find(f => f.numero === fb);
-      const idPilula = 'ascensao-' + fb;
-      if (!nos[idPilula]) {
-        const pil = pilulasDeAscensao[fb];
-        novoNo(idPilula, { tipo: 'ascensao', el: pil, funil: fa, w: pil.firstChild.offsetWidth, h: pil.firstChild.offsetHeight, destino });
-        nos[idPilula].ancora = nos[idPilula].h;
-        ascensoes[fb] = idPilula;
+      const funilDeOrigem = funilDoId[l.de], funilDeDestino = funilDoId[l.para];
+      if (funilDeOrigem === funilDeDestino) {
+        const falsa = paginaFalsa(ETAPA[l.para]);
+        arestas.push({ de: l.de, para: l.para, rotulo: l.rotulo || (falsa ? ROTULO_DA_FALSA : ''), inferida: falsa || !!l.tracejada, falsa });
+        return;
       }
-      arestas.push({ de: l.de, para: idPilula, vermelha: true });
-      arestas.push({ de: idPilula, para: l.para, vermelha: true, rotulo: l.rotulo });
+      const destino = R.funis.find(f => f.numero === funilDeDestino);
+      const idPilula = 'ascensao-' + funilDeDestino;
+      if (!nos[idPilula]) {
+        const pilula = pilulasDeAscensao[funilDeDestino];
+        novoNo(idPilula, { tipo: 'ascensao', el: pilula, funil: funilDeOrigem, w: pilula.firstChild.offsetWidth, h: pilula.firstChild.offsetHeight, destino });
+        nos[idPilula].ancora = nos[idPilula].h;
+        ascensoes[funilDeDestino] = idPilula;
+      }
+      const sobe = !!nivelDaPilula[funilDeDestino];   /* linha vermelha so na ascensao de verdade */
+      arestas.push({ de: l.de, para: idPilula, vermelha: sobe, inferida: !sobe && !!l.tracejada });
+      arestas.push({ de: idPilula, para: l.para, vermelha: sobe, inferida: !sobe && !!l.tracejada, rotulo: l.rotulo });
     });
     arestas.forEach(a => { nos[a.de].succs.push(a.para); nos[a.para].preds.push(a.de); });
 
@@ -508,12 +555,20 @@ async function montarRegiaoDosFunis() {
       });
     });
     /* --- titulos dos funis e separador de ascensao --- */
+    /* largura do titulo: nunca passa do comeco do funil seguinte na mesma linha (funil estreito quebra o titulo em
+       varias linhas em vez de escrever por cima do vizinho); o ultimo da linha pode usar ate 640px */
+    const inicioDoFunil = f => esquerdaDaColuna[Math.min(...colunasDaFase.filter(c => c.funil === f.numero).map(c => c.de))] - metade;
+    const inicios = funis.map(inicioDoFunil).sort((a, b) => a - b);
     funis.forEach(f => {
       const doFunil = colunasDaFase.filter(c => c.funil === f.numero);
       const esquerda = esquerdaDaColuna[Math.min(...doFunil.map(c => c.de))] - metade;
       const direita = direitaDaColuna[Math.max(...doFunil.map(c => c.ate))] + metade;
+      const proximo = inicios.find(x => x > esquerda + 1);
+      const larguraDoTitulo = proximo === undefined ? Math.max(640, direita - esquerda - metade) : Math.max(220, proximo - esquerda - 48);
       const tit = el(`<div class="titulo-funil"><span class="numero-funil"><wa-badge class="numero-do-funil" variant="neutral" appearance="filled-outlined">Funil ${f.numero}</wa-badge><span class="faixa">${esc(D.faixas[linha].titulo)}</span>${MAIS_ESCALADOS.funil[f.numero] ? SELO_ESCALADO(`Mais escalado · ${MAIS_ESCALADOS.funil[f.numero]} anúncios até ${dataCompleta(MAIS_ESCALADOS.dataDaLeitura)}`) : ''}</span><h3>${esc(f.titulo)}</h3><p>${esc(f.explicacao)}</p></div>`);
-      tit.style.left = esquerda + 'px'; tit.style.maxWidth = Math.max(640, direita - esquerda - metade) + 'px'; tit.style.top = (topoDaLinha + TOPO_DO_TITULO_DO_FUNIL) + 'px';
+      tit.style.left = esquerda + 'px'; tit.style.maxWidth = larguraDoTitulo + 'px'; tit.style.top = (topoDaLinha + TOPO_DO_TITULO_DO_FUNIL) + 'px';
+      /* o titulo se apoia no fundo (logo acima do trilho das fases): se quebrar em mais linhas, cresce PARA CIMA e nunca cobre as fases */
+      tit.dataset.linha = topoDaLinha; tit.dataset.fundo = topoDaLinha + TOPO_DAS_FAIXAS - 16;
       palco.appendChild(tit);
       subquadros.push({ nome: `Funil ${f.numero} · ${f.titulo}`, x: esquerda, y: topoDaLinha, w: direita - esquerda, h: fundo + FUNDO_DAS_FAIXAS - topoDaLinha });
     });
@@ -536,7 +591,7 @@ async function montarRegiaoDosFunis() {
         if (i === s.cadeia.length - 2 && s.rotulo && s.vermelha) rotulos.push({ x: x1 + (x2 - x1) * 0.55, y: y1 + (y2 - y1) * 0.55, texto: s.rotulo });
       }
       const a = nos[s.de], b = nos[s.para];
-      const classe = s.vermelha ? 'vermelha' : s.inferida ? 'inferida' : '';
+      const classe = (s.vermelha ? 'vermelha' : s.inferida ? 'inferida' : '') + (s.falsa ? ' falsa' : '');
       caminhos += `<path class="${classe}" d="${d}"/><circle class="${s.vermelha ? 'vermelha' : ''}" cx="${lado(a, true)}" cy="${centro(a)}" r="3.6"/><circle class="${s.vermelha ? 'vermelha' : ''}" cx="${lado(b, false)}" cy="${centro(b)}" r="3.6"/>`;
       ligacoesDesenhadas.push({ de: s.de, para: s.para, rotulo: s.rotulo });
     });
@@ -566,12 +621,15 @@ async function montarRegiaoDosFunis() {
     const escala = palco.getBoundingClientRect().height / (palco.offsetHeight || 1) || 1;
     const regiao = palco.closest('.regiao'), cab = regiao && regiao.querySelector('.titulo-regiao');
     const topoLivreDaPrimeira = cab ? (cab.getBoundingClientRect().bottom - palco.getBoundingClientRect().top) / escala + 24 : -200;
-    const linhas = [...new Set(titulos.map(t => parseFloat(t.style.top)))].sort((a, b) => a - b);
+    /* apoia cada titulo no fundo: titulo de 3 linhas sobe em vez de descer sobre o trilho das fases */
+    titulos.forEach(t => { if (t.dataset.fundo) t.style.top = Math.min(parseFloat(t.dataset.linha) + TOPO_DO_TITULO_DO_FUNIL, parseFloat(t.dataset.fundo) - t.offsetHeight) + 'px'; });
+    const linhaDe = t => parseFloat(t.dataset.linha || t.style.top);
+    const linhas = [...new Set(titulos.map(linhaDe))].sort((a, b) => a - b);
     titulos.forEach(t => {
       const top = parseFloat(t.style.top), left = parseFloat(t.style.left), h = t.offsetHeight, w = t.offsetWidth;
-      const iLinha = linhas.indexOf(top);
-      const teto = iLinha === 0 ? topoLivreDaPrimeira : top - ESPACO_ENTRE_LINHAS_DE_FUNIS + 24 - TOPO_DO_TITULO_DO_FUNIL;
-      const vizinho = titulos.filter(o => o !== t && parseFloat(o.style.top) === top && parseFloat(o.style.left) > left).map(o => parseFloat(o.style.left)).sort((a, b) => a - b)[0];
+      const iLinha = linhas.indexOf(linhaDe(t));
+      const teto = iLinha === 0 ? topoLivreDaPrimeira : linhaDe(t) - ESPACO_ENTRE_LINHAS_DE_FUNIS + 24;
+      const vizinho = titulos.filter(o => o !== t && linhaDe(o) === linhaDe(t) && parseFloat(o.style.left) > left).map(o => parseFloat(o.style.left)).sort((a, b) => a - b)[0];
       const porCima = Math.max(1, (top + h - teto) / h), peloLado = vizinho ? Math.max(1, (vizinho - 60 - left) / w) : 9;
       t.style.setProperty('--maximo-titulo', Math.min(porCima, peloLado, 9).toFixed(2));
     });
@@ -625,7 +683,7 @@ function abrirFicha(id) {
   gaveta.open = true;
 }
 const secaoDeTexto = (rotulo, nomeDoIcone, texto) => ({ rotulo, icone: nomeDoIcone, html: `<div class="texto">${esc(texto)}</div>` });
-const botaoVerNoFunil = (id, prefixo) => ETAPA[id] ? `<wa-button size="s" variant="neutral" appearance="outlined" data-ir-para="${esc(id)}">${icone('arrow-right', '', 'start')}<span><small>${esc(prefixo)}</small><br>${esc(ETAPA[id].nome)}</span></wa-button>` : '';
+const botaoVerNoFunil = (id, prefixo) => ETAPA[id] ? `<wa-button size="s" variant="neutral" appearance="outlined" data-ir-para="${esc(id)}">${icone('arrow-right', '', 'start')}<span class="duas-linhas"><small>${esc(prefixo)}</small><span>${esc(ETAPA[id].nome)}</span></span></wa-button>` : '';
 const seloNeutro = texto => `<wa-badge class="selo" variant="neutral" appearance="outlined" pill>${esc(texto)}</wa-badge>`;
 /* aviso de excecao no quadro: vermelho so quando algo esta quebrado; o resto e neutro */
 const seloDeExcecao = (texto, quebrado) => `<wa-badge class="selo-excecao-regiao${quebrado ? ' quebrado' : ''}" variant="${quebrado ? 'danger' : 'neutral'}" appearance="outlined" pill>${quebrado ? icone('triangle-exclamation', '', 'start') : ''}${esc(texto)}</wa-badge>`;
@@ -817,7 +875,20 @@ function selosDoCriativo(c) {
   return (MAIS_ESCALADOS.maxTotal && c.anuncios === MAIS_ESCALADOS.maxTotal ? SELO_ESCALADO(`Mais escalado · ${c.anuncios} anúncios${c.inicio && c.fim ? ` · ${data(c.inicio)} a ${dataCompleta(c.fim)}` : ''}`) : '')
     + (MAIS_ESCALADOS.maxAtivos && c.ativos === MAIS_ESCALADOS.maxAtivos ? SELO_ESCALADO(`Mais escalado${MAIS_ESCALADOS.dataDaLeitura ? ' em ' + dataCompleta(MAIS_ESCALADOS.dataDaLeitura) : ''} · ${c.ativos} no ar`) : '');
 }
+/* criativo sem midia guardada (video apagado ou nunca baixado): cartao COMPACTO, so com os dados salvos pela pesquisa
+   (duracao, pagina, periodo, versoes, texto) e o aviso pequeno "vídeo não guardado". Nunca imagem quebrada. */
+function tileCriativoSemMidia(c, copia) {
+  const aviso = c.tipoSemMidia === 'imagem' ? 'imagem não guardada' : c.tipoSemMidia === 'video' ? 'vídeo não guardado' : 'mídia não guardada';
+  const periodo = c.inicio ? (c.fim && c.fim !== c.inicio ? `${data(c.inicio)} a ${data(c.fim)}` : `desde ${data(c.inicio)}`) : '';
+  const contagem = c.contagemVista ? `<b>${c.ativos || c.anuncios}</b> ${c.ativos ? 'no ar' : 'parados'}` : '';
+  return `<wa-card class="tile tile-criativo sem-midia${copia ? ' copia' : ''}" appearance="outlined"${copia ? ' aria-hidden="true"' : ''}><div class="info"><div class="linha-topo"><span class="titulo-tile">Criativo ${esc(c.numero)}</span>${c.duracaoTexto ? `<span class="duracao">${esc(c.duracaoTexto)}</span>` : ''}</div>
+    <span class="aviso-sem-midia">${icone(c.tipoSemMidia === 'imagem' ? 'image' : 'film', '', 'start')}${aviso}</span>
+    ${selosDoCriativo(c) ? `<div class="selos-escalado">${selosDoCriativo(c)}</div>` : ''}
+    ${c.gancho ? `<p class="gancho">“${esc(c.gancho)}”</p>` : ''}
+    <div class="meta">${[contagem, periodo, c.pagina ? esc(c.pagina) : ''].filter(Boolean).join(' · ')}</div></div></wa-card>`;
+}
 function tileCriativo(c, indice, copia) {
+  if (!c.midia) return tileCriativoSemMidia(c, copia);
   const it = itemCriativo(c);
   const midia = !it ? desenharMiniatura('anuncios', 'sem mídia salva')
     : copia
@@ -835,7 +906,7 @@ function regiaoCriativos() {
   const semContagem = X.criativos.length > 0 && X.criativos.every(c => !c.contagemVista);
   const anunciosParados = parados.reduce((s, c) => s + c.anuncios, 0);
   /* "vídeos" so quando todos os criativos sao video; com imagens no meio, "criativos" */
-  const soVideos = X.criativos.every(c => c.midia && c.midia.tipo === 'video');
+  const soVideos = X.criativos.every(c => (c.midia && c.midia.tipo === 'video') || c.tipoSemMidia === 'video');
   const r = criarRegiao('criativos', 'Objetivo 2 · Anúncios', 'Criativos', `${A.total ? `${A.total} anúncios lidos na Biblioteca do Meta.` : 'Contagem de anúncios não vista na pesquisa.'} As faixas andam devagar e param quando o mouse passa; clique num vídeo para ver em tela cheia.`,
     false, { chave: [[X.criativos.length, soVideos ? 'vídeos' : 'criativos'], semContagem && !A.ativos ? ['contagem', 'não vista'] : [A.ativos, 'anúncios no ar']] });
   r.classList.add('legivel');
@@ -895,7 +966,7 @@ function regiaoVsls() {
   const html = grupos.map(g => {
     if (g.length === 1) return `<div class="pilha-vsl">${tileVsl(g[0], true)}</div>`;
     return `<div class="pilha-vsl empilhada" data-pilha>${g.map((v, i) => tileVsl(v, i === 0)).join('')}
-      <div class="abas-pilha" role="group" aria-label="${esc(g.tipo)}"><span class="tipo-pilha">${esc(g.tipo)}</span>${g.map((v, i) => `<wa-button class="aba-pilha" size="s" variant="${i === 0 ? 'brand' : 'neutral'}" appearance="${i === 0 ? 'accent' : 'filled-outlined'}" data-mostrar-vsl="${attr(v.arquivo)}" aria-pressed="${i === 0}">${esc(v.rotulo)}<span class="duracao-aba">${esc(v.duracao)}</span></wa-button>`).join('')}</div></div>`;
+      <div class="abas-pilha" role="group" aria-label="${esc(g.tipo)}"><span class="tipo-pilha">${esc(g.tipo)}</span>${g.map((v, i) => `<wa-button class="aba-pilha" size="s" variant="${i === 0 ? 'brand' : 'neutral'}" appearance="${i === 0 ? 'accent' : 'filled-outlined'}" data-mostrar-vsl="${attr(v.arquivo)}" aria-pressed="${i === 0}" title="${attr(v.rotulo)}"><span class="nome-aba">${esc(v.rotulo)}</span><span class="duracao-aba">${esc(v.duracao)}</span></wa-button>`).join('')}</div></div>`;
   }).join('');
   const notas = [];
   const v1 = ETAPA[Object.values(R.marcaDaVsl)[0]];
@@ -1676,8 +1747,8 @@ function abrirGaveta(id) {
   if (e.descricao) secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('circle-info')}O que a pesquisa viu</div><div class="texto">${esc(e.descricao)}</div></div>`);
   const midias = midiasDa(e);
   if (midias.length) secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('image')}Prints e vídeos (${midias.length})</div><wa-lightbox class="galeria-gaveta" label="${esc('Mídia: ' + e.nome)}">${midias.map(it => htmlItem(it, true)).join('')}</wa-lightbox></div>`);
-  const destinos = ligacoesDesenhadas.filter(l => l.de === id).flatMap(l => /^ascensao-/.test(l.para) ? ligacoesDesenhadas.filter(l2 => l2.de === l.para).map(l2 => ({ id: l2.para, prefixo: 'Ascensão' + (l2.rotulo ? ' · ' + l2.rotulo : '') })) : [{ id: l.para, prefixo: l.rotulo || 'Próxima etapa' }]);
-  secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('arrow-right')}Leva para</div><div class="lista-leva-para">${destinos.length ? destinos.map(d => `<wa-button size="s" variant="neutral" appearance="outlined" data-ir-para="${esc(d.id)}">${icone('arrow-right', '', 'start')}<span><small>${esc(d.prefixo)}</small><br>${esc(ETAPA[d.id] ? ETAPA[d.id].nome : d.id)}</span></wa-button>`).join('') : '<div class="texto quieto">Última etapa mapeada</div>'}</div></div>`);
+  const destinos = ligacoesDesenhadas.filter(l => l.de === id).flatMap(l => /^ascensao-/.test(l.para) ? ligacoesDesenhadas.filter(l2 => l2.de === l.para).map(l2 => ({ id: l2.para, prefixo: (nivelDaPilula[l.para.replace(/^ascensao-/, '')] ? textoDaAscensao(nivelDaPilula[l.para.replace(/^ascensao-/, '')]) : 'Segue no Funil ' + l.para.replace(/^ascensao-/, '')) + (l2.rotulo ? ' · ' + l2.rotulo : '') })) : [{ id: l.para, prefixo: l.rotulo || 'Próxima etapa' }]);
+  secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('arrow-right')}Leva para</div><div class="lista-leva-para">${destinos.length ? destinos.map(d => `<wa-button size="s" variant="neutral" appearance="outlined" data-ir-para="${esc(d.id)}">${icone('arrow-right', '', 'start')}<span class="duas-linhas"><small>${esc(d.prefixo)}</small><span>${esc(ETAPA[d.id] ? ETAPA[d.id].nome : d.id)}</span></span></wa-button>`).join('') : '<div class="texto quieto">Última etapa mapeada</div>'}</div></div>`);
   document.getElementById('gaveta-conteudo').innerHTML = `<h2 id="gaveta-titulo">${esc(e.nome)}</h2>
     ${e.endereco ? `<div class="endereco-cartao">${icone('link')}<span>${esc(e.endereco)}</span></div>` : ''}
     <div class="linha-selo">${conf.classe === 'confirmado' ? '' : `<wa-badge class="selo" variant="${conf.classe === 'alerta' ? 'danger' : 'neutral'}" appearance="${conf.classe === 'alerta' ? 'accent' : 'outlined'}" pill>${esc(conf.texto)}</wa-badge>`}${fase ? `<wa-badge class="selo" variant="neutral" appearance="filled" pill>Fase: ${esc(FASES[ORDEM_DA_FASE[fase]].nome)}</wa-badge>` : ''}${(e.fichas || []).map(f => `<wa-tag class="ficha" size="s">${esc(textoFicha(f))}</wa-tag>`).join('')}</div>${secoes.map(s => '<wa-divider></wa-divider>' + s).join('')}`;
@@ -1921,9 +1992,11 @@ function aplicarTema(claro) {
   const b = document.getElementById('botao-tema'); if (!b) return;
   b.querySelector('.icone-tema').innerHTML = claro ? ICONE_LUA : ICONE_SOL;
   b.querySelector('.texto-tema').textContent = claro ? 'Modo noturno' : 'Modo claro';
-  try { localStorage.setItem('quadro-modo-claro', claro ? '1' : ''); } catch (e) { /* sem memoria */ }
 }
-aplicarTema((() => { try { return !!localStorage.getItem('quadro-modo-claro'); } catch (e) { return false; } })());
+/* regra do dono do projeto: todo painel SEMPRE abre no modo noturno. O claro vale so durante a visita (nada e lembrado:
+   no file:// a memoria e a mesma para todos os quadros). A memoria antiga, de versoes anteriores, e apagada. */
+try { localStorage.removeItem('quadro-modo-claro'); } catch (e) { /* sem memoria */ }
+aplicarTema(false);
 document.getElementById('botao-tema')?.addEventListener('click', () => aplicarTema(!document.documentElement.classList.contains('modo-claro')));
 
 /* ---------- LEADS AO VIVO: bolinhas correndo pelas ligacoes dos funis (desliga com "reduzir movimento") ---------- */
@@ -1935,7 +2008,8 @@ function animarLigacoes() {
   let semente = 7; const sorteio = () => (semente = (semente * 9301 + 49297) % 233280) / 233280;
   const linhas = [];
   document.querySelectorAll('svg.camada-linhas').forEach(svg => {
-    [...svg.querySelectorAll('path')].filter(p => !p.classList.contains('trilho-brilho')).forEach(p => {
+    /* a linha ate a pagina falsa do cloaker nao leva leads: trafego real nao chega nela */
+    [...svg.querySelectorAll('path')].filter(p => !p.classList.contains('trilho-brilho') && !p.classList.contains('falsa')).forEach(p => {
       /* trilho: brilho largo e fraco por baixo da linha (estatico, nao pesa) */
       const trilho = p.cloneNode(false); trilho.removeAttribute('id'); trilho.setAttribute('class', 'trilho-brilho' + (p.classList.contains('vermelha') ? ' vermelha' : ''));
       p.parentNode.insertBefore(trilho, p);
