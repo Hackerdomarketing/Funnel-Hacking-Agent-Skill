@@ -1,0 +1,296 @@
+// Testa a lista de casos (CASOS-HACKEADOS.html) montada a partir das pastas do funnel-hacking.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { montarListaDeCasos } = require('../../scripts/quadro/montar-lista-de-casos');
+const embutir = require('../../scripts/quadro/embutir');
+
+function criarRaiz() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'lista-de-casos-'));
+}
+function escrever(raiz, relativo, conteudo) {
+  const alvo = path.join(raiz, ...relativo.split('/'));
+  fs.mkdirSync(path.dirname(alvo), { recursive: true });
+  fs.writeFileSync(alvo, conteudo);
+}
+function lerCasosDoHtml(arquivo) {
+  const html = fs.readFileSync(arquivo, 'utf8');
+  const inicio = html.indexOf('const CASOS = ') + 'const CASOS = '.length;
+  const fim = html.indexOf(';\nconst GERADO_EM', inicio);
+  return { html, casos: JSON.parse(html.slice(inicio, fim)) };
+}
+
+// Raiz do teste do brief: caso A (quadro + pontas.json citando ../b), pasta b (_estado.md), caso C (so painel antigo)
+function montarRaizDoBrief() {
+  const raiz = criarRaiz();
+  escrever(raiz, 'a/_estado.md', 'Alvo: Alfa Alvo (site)\nNicho: consorcio\n[2026-11-20 10:00] comecou\n[2026-12-01 09:00] terminou\n');
+  escrever(raiz, 'a/quadro/caso.json', JSON.stringify({ identidade: { pessoa: 'Pessoa Alfa', empresa: 'Empresa Alfa', nicho: 'Relacionamento' } }));
+  escrever(raiz, 'a/quadro/pontas.json', JSON.stringify({ lista: [{ nome: 'Beta', pasta: '../b' }] }));
+  escrever(raiz, 'a/QUADRO-INFINITO-A.html', '<html></html>');
+  escrever(raiz, 'a/objetivo-4-funis/screenshots/p1.png', 'x');
+  escrever(raiz, 'a/objetivo-4-funis/screenshots/p2.jpg', 'x');
+  escrever(raiz, 'a/vsls-capturados/v1.mp4', 'x');
+  escrever(raiz, 'a/criativos-anuncios/c1.mp4', 'x');
+  escrever(raiz, 'a/criativos-anuncios/c2.mp4', 'x');
+  escrever(raiz, 'b/_estado.md', 'Alvo: Beta\n[2026-10-01 10:00] x\n');
+  escrever(raiz, 'c/_estado.md', 'Alvo: Caso Antigo\nNicho: emagrecimento\n[2026-09-05 10:00] x\n');
+  escrever(raiz, 'c/painel-x.html', '<html></html>');
+  return raiz;
+}
+
+test('lista tem A e C, esconde b (citada no pontas.json de A) e mostra "1 ponta dentro do quadro"', () => {
+  const raiz = montarRaizDoBrief();
+  try {
+    const resultado = montarListaDeCasos(raiz);
+    assert.strictEqual(resultado.arquivo, path.join(raiz, 'CASOS-HACKEADOS.html'));
+    assert.strictEqual(resultado.casos, 2);
+    assert.deepStrictEqual(resultado.escondidas, ['b']);
+    const { casos } = lerCasosDoHtml(resultado.arquivo);
+    assert.deepStrictEqual(casos.map((c) => c.id), ['a', 'c']);
+    const a = casos[0];
+    assert.ok(a.numeros.some(([v, r]) => v === '1' && r === 'ponta dentro do quadro'), JSON.stringify(a.numeros));
+    assert.ok(a.numeros.some(([v, r]) => v === '2' && /prints/.test(r)));
+    assert.ok(a.numeros.some(([v, r]) => v === '1' && /VSL/.test(r)));
+    assert.ok(a.numeros.some(([v, r]) => v === '2' && /vídeos de anúncio/.test(r)));
+    const c = casos[1];
+    assert.ok(c.entradas.some((e) => e.rotulo === 'Abrir painel antigo' && e.href === 'c/painel-x.html'), JSON.stringify(c.entradas));
+    assert.ok(!c.quadroNovo);
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('caso com quadro novo mostra "Abrir quadro", vem primeiro e usa nome/empresa/descricao do caso.json', () => {
+  const raiz = montarRaizDoBrief();
+  try {
+    const { arquivo } = montarListaDeCasos(raiz);
+    const { casos } = lerCasosDoHtml(arquivo);
+    const a = casos[0];
+    assert.strictEqual(a.quadroNovo, true);
+    assert.strictEqual(a.nome, 'Pessoa Alfa');
+    assert.strictEqual(a.empresa, 'Empresa Alfa');
+    assert.strictEqual(a.descricao, 'Relacionamento');
+    assert.strictEqual(a.inicio, '2026-11-20');
+    assert.strictEqual(a.atualizado, '2026-12-01');
+    assert.ok(a.entradas.some((e) => e.rotulo === 'Abrir quadro' && e.href === 'a/QUADRO-INFINITO-A.html'));
+    assert.ok(!a.entradas.some((e) => / antigo$/.test(e.rotulo || '')), 'QUADRO-INFINITO nao e quadro antigo');
+    // sem caso.json: nome e descricao vem do _estado.md (Alvo: sem os parenteses, Nicho:)
+    const c = casos[1];
+    assert.strictEqual(c.nome, 'Caso Antigo');
+    assert.strictEqual(c.descricao, 'Emagrecimento');
+    assert.strictEqual(c.mes, 'setembro de 2026');
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('o HTML e autonomo: sem fetch proprio, sem internet, sem marcador solto, sem caminho do computador', () => {
+  const raiz = montarRaizDoBrief();
+  try {
+    const { arquivo } = montarListaDeCasos(raiz);
+    const html = fs.readFileSync(arquivo, 'utf8');
+    // a propria Web Awesome tem um fetch( para ler icones; o do motor (casos.js) nao pode existir
+    const semBiblioteca = html.split(embutir.lerWebAwesomeJs()).join('');
+    assert.ok(!semBiblioteca.includes('fetch('), 'fetch( fora da biblioteca');
+    assert.ok(!html.includes('fonts.googleapis'));
+    assert.ok(!/https?:\/\/[^\s"')]*cdn/i.test(html));
+    assert.ok(!/<script[^>]*\ssrc=/i.test(html), 'script externo');
+    assert.ok(!/\/\*__[A-Z_]+__\*\//.test(html), 'marcador sem preencher');
+    assert.ok(!html.includes('/Users/') && !html.includes(raiz));
+    assert.ok(html.includes('data:font/woff2;base64,') && html.includes('data:image/png;base64,'));
+    assert.ok(html.includes('const ICONES = '));
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('pastas que nao sao caso ficam de fora e Casos com Hacking Etico Feito/* e varrida', () => {
+  const raiz = criarRaiz();
+  try {
+    for (const nome of ['_modelo', '.oculta', 'boards-auto', 'case-data', 'scripts', 'strategy-plans', 'prints-instagram-concorrentes-mobile']) {
+      escrever(raiz, `${nome}/_estado.md`, 'Alvo: Nao sou caso\n');
+    }
+    escrever(raiz, 'sem-marca/leia-me.txt', 'nada');
+    escrever(raiz, 'so-quadro/quadro/caso.json', JSON.stringify({ identidade: { pessoa: 'So Quadro' } }));
+    escrever(raiz, 'Casos com Hacking Etico Feito/Fulana de Tal - Msl/_estado.md', 'Alvo: Fulana\n[2026-05-02 10:00] x\n');
+    escrever(raiz, 'Casos com Hacking Etico Feito/Fulana de Tal - Msl/painel-1.html', '<html></html>');
+    const resultado = montarListaDeCasos(raiz);
+    const { casos } = lerCasosDoHtml(resultado.arquivo);
+    assert.deepStrictEqual(casos.map((c) => c.id).sort(), ['Casos com Hacking Etico Feito/Fulana de Tal - Msl', 'so-quadro']);
+    const fulana = casos.find((c) => c.nome === 'Fulana');
+    // link relativo, com "/" e cada pedaco codificado (espaco e acento nao quebram em file://)
+    const painel = fulana.entradas.find((e) => e.rotulo === 'Abrir painel antigo');
+    assert.strictEqual(painel.href, 'Casos%20com%20Hacking%20Etico%20Feito/Fulana%20de%20Tal%20-%20Msl/painel-1.html');
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('html cru de pagina salva (pastas brutas) e o quadro novo dentro de quadro/ nao viram painel antigo', () => {
+  const raiz = criarRaiz();
+  try {
+    escrever(raiz, 'x/_estado.md', 'Alvo: X\n');
+    escrever(raiz, 'x/html-bruto/painel-falso.html', '<html></html>');
+    escrever(raiz, 'x/funil-infiltrado/QUADRO-falso.html', '<html></html>');
+    escrever(raiz, 'x/objetivo-4-funis/mapa-visual-funil.html', '<html></html>');
+    escrever(raiz, 'x/objetivo-4-funis/funil-x.md', '# funil');
+    const { arquivo } = montarListaDeCasos(raiz);
+    const { casos } = lerCasosDoHtml(arquivo);
+    const rotulos = casos[0].entradas.map((e) => e.rotulo);
+    assert.deepStrictEqual(rotulos.filter((r) => / antigo$/.test(r || '')), ['Abrir mapa visual antigo']);
+    assert.ok(rotulos.includes('Ler o mapa do funil (texto)'));
+    assert.ok(rotulos.includes('Abrir a pasta do caso'));
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('ordem: quadro novo primeiro; depois o mais recente; datas vazias por ultimo', () => {
+  const raiz = criarRaiz();
+  try {
+    escrever(raiz, 'antigo/_estado.md', 'Alvo: Antigo\n[2026-01-01 10:00] x\n');
+    escrever(raiz, 'recente/_estado.md', 'Alvo: Recente\n[2026-11-01 10:00] x\n');
+    escrever(raiz, 'sem-data/_estado.md', 'Alvo: Sem Data\n');
+    escrever(raiz, 'novo/_estado.md', 'Alvo: Novo\n[2026-02-01 10:00] x\n');
+    escrever(raiz, 'novo/QUADRO-INFINITO-NOVO.html', '<html></html>');
+    const { arquivo } = montarListaDeCasos(raiz);
+    const { casos } = lerCasosDoHtml(arquivo);
+    assert.deepStrictEqual(casos.map((c) => c.id), ['novo', 'recente', 'antigo', 'sem-data']);
+    assert.strictEqual(casos[3].mes, 'sem data registrada');
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('pontas.json com barra invertida (estilo Windows) tambem esconde a pasta irma', () => {
+  const raiz = criarRaiz();
+  try {
+    escrever(raiz, 'mae/_estado.md', 'Alvo: Mae\n');
+    escrever(raiz, 'mae/quadro/pontas.json', JSON.stringify({ lista: [{ nome: 'F', pasta: '..\\filha' }, { nome: 'G', pasta: '../nao-existe' }] }));
+    escrever(raiz, 'filha/_estado.md', 'Alvo: Filha\n');
+    const resultado = montarListaDeCasos(raiz);
+    assert.deepStrictEqual(resultado.escondidas, ['filha']);
+    const { casos } = lerCasosDoHtml(resultado.arquivo);
+    assert.deepStrictEqual(casos.map((c) => c.id), ['mae']);
+    assert.ok(casos[0].numeros.some(([v, r]) => v === '2' && r === 'pontas dentro do quadro'));
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('JSON de ficha quebrado nao derruba a lista: o caso aparece com o que da para ler', () => {
+  const raiz = criarRaiz();
+  try {
+    escrever(raiz, 'q/_estado.md', 'Alvo: Quebrado\n');
+    escrever(raiz, 'q/quadro/caso.json', '{oops');
+    escrever(raiz, 'q/quadro/pontas.json', '{oops');
+    const { arquivo, casos } = montarListaDeCasos(raiz);
+    assert.strictEqual(casos, 1);
+    assert.strictEqual(lerCasosDoHtml(arquivo).casos[0].nome, 'Quebrado');
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('texto com </script> ou <!-- vindo do _estado.md nao quebra a pagina embutida', () => {
+  const raiz = criarRaiz();
+  try {
+    escrever(raiz, 'z/_estado.md', 'Alvo: Z\nNicho: </script><!-- ola\n');
+    const { arquivo } = montarListaDeCasos(raiz);
+    const html = fs.readFileSync(arquivo, 'utf8');
+    const trecho = html.slice(html.indexOf('const CASOS = '), html.indexOf('const GERADO_EM'));
+    assert.ok(!/<\/script/i.test(trecho) && !trecho.includes('<!--'));
+    assert.strictEqual(lerCasosDoHtml(arquivo).casos[0].descricao, '</script><!-- ola'.replace(/^./, (c) => c.toUpperCase()));
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('a Web Awesome embutida define todo componente wa-* que a lista de casos usa', () => {
+  const motor = path.join(embutir.PASTA_DO_PACOTE, 'motor');
+  const usado = fs.readFileSync(path.join(motor, 'casos-hackeados.html'), 'utf8') + fs.readFileSync(path.join(motor, 'casos.js'), 'utf8');
+  const nomes = [...new Set([...usado.matchAll(/<(wa-[a-z-]+)/g)].map((m) => m[1]))];
+  assert.ok(nomes.includes('wa-dropdown') && nomes.includes('wa-input'));
+  const biblioteca = embutir.lerWebAwesomeJs();
+  for (const nome of nomes) assert.ok(biblioteca.includes(`"${nome}"`), `Web Awesome sem ${nome}`);
+});
+
+test('pasta citada com maiusculas diferentes das do disco tambem e escondida (Mac/Windows nao diferenciam)', (contexto) => {
+  const raiz = criarRaiz();
+  try {
+    escrever(raiz, 'fulano-exemplo/_estado.md', 'Alvo: Fulano\n');
+    if (!fs.existsSync(path.join(raiz, 'FULANO-EXEMPLO'))) {
+      contexto.skip('sistema de arquivos que diferencia maiusculas de minusculas');
+      return;
+    }
+    escrever(raiz, 'mae/_estado.md', 'Alvo: Mae\n');
+    escrever(raiz, 'mae/quadro/pontas.json', JSON.stringify({ lista: [{ nome: 'I', pasta: '../Fulano-Exemplo' }] }));
+    const resultado = montarListaDeCasos(raiz);
+    assert.deepStrictEqual(resultado.escondidas, ['fulano-exemplo']);
+    assert.deepStrictEqual(lerCasosDoHtml(resultado.arquivo).casos.map((c) => c.id), ['mae']);
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('citacao mutua (A cita B e B cita A): nenhum dos dois some, e a lista avisa', () => {
+  const raiz = criarRaiz();
+  try {
+    escrever(raiz, 'a/_estado.md', 'Alvo: A\n');
+    escrever(raiz, 'a/quadro/pontas.json', JSON.stringify({ lista: [{ nome: 'B', pasta: '../b' }] }));
+    escrever(raiz, 'b/_estado.md', 'Alvo: B\n');
+    escrever(raiz, 'b/quadro/pontas.json', JSON.stringify({ lista: [{ nome: 'A', pasta: '../a' }] }));
+    escrever(raiz, 'c/_estado.md', 'Alvo: C\n');
+    const resultado = montarListaDeCasos(raiz);
+    assert.deepStrictEqual(resultado.escondidas, []);
+    assert.strictEqual(resultado.casos, 3);
+    assert.strictEqual(resultado.avisos.length, 1);
+    assert.ok(/a/.test(resultado.avisos[0]) && /b/.test(resultado.avisos[0]) && /citam/.test(resultado.avisos[0]), resultado.avisos[0]);
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('citacao em ciclo maior (A cita B, B cita C, C cita A) tambem nao esconde ninguem', () => {
+  const raiz = criarRaiz();
+  try {
+    for (const [de, para] of [['a', 'b'], ['b', 'c'], ['c', 'a']]) {
+      escrever(raiz, `${de}/_estado.md`, `Alvo: ${de}\n`);
+      escrever(raiz, `${de}/quadro/pontas.json`, JSON.stringify({ lista: [{ nome: para, pasta: '../' + para }] }));
+    }
+    const resultado = montarListaDeCasos(raiz);
+    assert.deepStrictEqual(resultado.escondidas, []);
+    assert.strictEqual(resultado.casos, 3);
+    assert.strictEqual(resultado.avisos.length, 1);
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('sem citacao mutua, avisos vem vazio', () => {
+  const raiz = montarRaizDoBrief();
+  try {
+    assert.deepStrictEqual(montarListaDeCasos(raiz).avisos, []);
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('"ponta" no singular e "pontas" no plural; casos.js fica em modo estrito de verdade', () => {
+  const raiz = criarRaiz();
+  try {
+    escrever(raiz, 'm/_estado.md', 'Alvo: M\n');
+    escrever(raiz, 'm/quadro/pontas.json', JSON.stringify({ lista: [{ nome: 'x', pasta: '../x' }] }));
+    const { arquivo } = montarListaDeCasos(raiz);
+    const { casos, html } = lerCasosDoHtml(arquivo);
+    assert.deepStrictEqual(casos[0].numeros, [['1', 'ponta dentro do quadro']]);
+    // 'use strict' so vale como PRIMEIRA instrucao do script: o script que traz ICONES/CASOS/casos.js comeca com ela
+    const inicio = html.indexOf('const ICONES = ');
+    const abertura = html.lastIndexOf('<script>', inicio);
+    assert.ok(/^<script>\s*'use strict';/.test(html.slice(abertura, inicio)), 'use strict nao e a primeira instrucao');
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});

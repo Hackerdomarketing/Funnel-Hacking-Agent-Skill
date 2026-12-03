@@ -1,0 +1,54 @@
+{
+  "resumo": {
+    "total": 20,
+    "ativos": 12,
+    "parados": 8,
+    "textos": [
+      [9, "Seu sorriso combina com lentes? Faça o teste de 1 minuto."],
+      [6, "Avaliação com escaneamento 3D por R$ 97. Só esta semana..."],
+      [5, "Antes e depois em 2 consultas. Agende sua avaliação."]
+    ],
+    "destinos": [
+      ["https://sorriso.example.com/teste", 9],
+      ["https://sorriso.example.com/avaliacao", 11]
+    ],
+    "maisAntigo": "2026-10-28",
+    "maisAntigoAtivo": "2026-11-03",
+    "criativosDoMaisAntigoAtivo": ["02"],
+    "destinoDoMaisAntigoAtivo": ["sorriso.example.com/avaliacao"]
+  },
+  "criativos": [
+    {
+      "numero": "01",
+      "arquivo": "criativos-anuncios/criativo-01.mp4",
+      "transcricao": "criativos-anuncios/criativo-01.txt",
+      "imagem": "criativos-anuncios/criativo-01-capa.png",
+      "gancho": "Eu escondia o sorriso em todas as fotos.",
+      "anuncios": 9,
+      "ativos": 9,
+      "inicio": "2026-11-10",
+      "fim": "2026-11-20",
+      "destinos": ["sorriso.example.com/teste"]
+    },
+    {
+      "numero": "02",
+      "imagem": "criativos-anuncios/criativo-02.png",
+      "gancho": "Antes e depois em 2 consultas.",
+      "anuncios": 5,
+      "ativos": 3,
+      "inicio": "2026-11-03",
+      "fim": "2026-11-20",
+      "destinos": ["sorriso.example.com/avaliacao"]
+    },
+    {
+      "numero": "03",
+      "imagem": "criativos-anuncios/criativo-03.png",
+      "gancho": "Avaliação com escaneamento 3D por R$ 97. Só esta semana.",
+      "anuncios": 6,
+      "ativos": 0,
+      "inicio": "2026-10-28",
+      "fim": "2026-11-09",
+      "destinos": ["sorriso.example.com/avaliacao"]
+    }
+  ]
+}
