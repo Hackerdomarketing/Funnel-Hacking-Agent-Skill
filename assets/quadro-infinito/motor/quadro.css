@@ -276,7 +276,7 @@ wa-badge.marcador-fase::part(badge){display:flex;min-width:calc(2 * var(--wa-fon
 .nome-fase small{display:inline-block;margin-left:var(--wa-space-s);font-family:var(--wa-font-family-body);text-transform:none;letter-spacing:0;font-weight:600;font-size:var(--wa-font-size-xl);color:var(--wa-color-text-quiet)}
 
 .titulo-funil{position:absolute;width:max-content;transform-origin:0 0}
-.titulo-funil .numero-funil{display:inline-flex;align-items:center;gap:var(--wa-space-s);font-size:var(--wa-font-size-l);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.titulo-funil .numero-funil{display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--wa-space-s);font-size:var(--wa-font-size-l);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 wa-badge.numero-do-funil{font-size:var(--wa-font-size-l);text-transform:uppercase;letter-spacing:.08em}
 .titulo-funil .faixa{color:var(--wa-color-text-quiet);font-weight:700}
 .titulo-funil h3{font-family:var(--wa-font-family-heading);text-transform:uppercase;font-weight:var(--wa-font-weight-semibold);font-size:var(--wa-font-size-3xl);line-height:1.05;margin:var(--wa-space-xs) 0 0;letter-spacing:.01em}
@@ -292,6 +292,13 @@ wa-badge.numero-do-funil{font-size:var(--wa-font-size-l);text-transform:uppercas
 .cartao-pagina:focus-visible{outline:var(--wa-focus-ring);outline-offset:var(--wa-space-2xs)}
 .cartao-pagina.selecionado > .camada > wa-card{border-color:var(--wa-color-brand-border-loud)}
 .cartao-pagina.quebrada > .camada > wa-card{border-color:var(--wa-color-danger-border-loud)}
+/* CLOAKER: pagina falsa com contorno vermelho, selo e a linha de quem a ve; a real com selo discreto */
+.cartao-pagina.falsa > .camada > wa-card{border:2px solid #E0312B;box-shadow:0 0 0 3px rgba(224,49,43,.18)}
+.linha-cloaker{display:flex;flex-wrap:wrap;margin-bottom:var(--wa-space-2xs)}
+.linha-cloaker wa-badge{max-width:100%;white-space:normal;font-size:var(--wa-font-size-m)}
+.aviso-cloaker{margin-bottom:var(--wa-space-xs);display:flex;gap:var(--wa-space-2xs);align-items:flex-start;margin-top:var(--wa-space-2xs);font-size:var(--wa-font-size-s);line-height:1.35;color:var(--wa-color-text-quiet)}
+.aviso-cloaker.falsa{color:#E0312B;font-weight:600}
+.camada-linhas path.falsa{stroke-dasharray:3 6;opacity:.75}
 .cartao-pagina.parada > .camada > wa-card{border-style:dashed}
 .camada{position:absolute;inset:0;display:flex;flex-direction:column}
 /* as 3 camadas do cartao tem a mesma altura e ficam uma em cima da outra: na troca de nivel elas se cruzam (fade),
@@ -648,9 +655,17 @@ wa-drawer.gaveta::part(title){font-size:inherit}
 .galeria-gaveta wa-lightbox-item img{display:block;width:96px;height:130px;object-fit:cover;object-position:top;border-radius:var(--wa-border-radius-m);border:var(--wa-border-width-s) solid var(--wa-color-surface-border)}
 .lista-leva-para{display:flex;flex-direction:column;gap:var(--wa-space-xs)}
 .lista-leva-para wa-button{width:100%}
-.lista-leva-para wa-button::part(button){justify-content:flex-start;height:auto;padding-block:var(--wa-space-xs);text-align:left;white-space:normal;line-height:1.3}
-.lista-leva-para wa-button::part(label){display:block}
-.lista-leva-para small{color:var(--wa-color-text-quiet);font-weight:700;font-size:var(--wa-font-size-3xs);letter-spacing:.09em;text-transform:uppercase}
+/* BOTAO DE DUAS LINHAS (rotulo pequeno + nome da etapa): o botao cresce com o conteudo, a seta fica centrada na altura,
+   rotulo e nome empilhados a esquerda, nome comprido quebra linha dentro. A mesma folga em cima e embaixo:
+   a regra geral da tecla (padding-block-end = --altura-tecla) e mais nova e venceria um padding-block comum. */
+wa-button:is([data-ir-para], .lista-leva-para wa-button):not([appearance='plain'])::part(button),
+wa-button:is([data-ir-para], .lista-leva-para wa-button):not([appearance='plain']):active::part(button){
+  justify-content:flex-start;align-items:center;height:auto;min-height:var(--wa-form-control-height);
+  padding-block:var(--wa-space-xs);text-align:left;white-space:normal;line-height:1.3}
+wa-button:is([data-ir-para], .lista-leva-para wa-button)::part(label){display:block;flex:1 1 auto;min-width:0;line-height:1.3;white-space:normal;overflow-wrap:break-word}
+wa-button:is([data-ir-para], .lista-leva-para wa-button)::part(start){align-self:center}
+.duas-linhas{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.lista-leva-para small, wa-button[data-ir-para] small{color:var(--wa-color-text-quiet);font-weight:700;font-size:var(--wa-font-size-3xs);letter-spacing:.09em;text-transform:uppercase;line-height:1.2}
 .tabela-pesos{display:flex;flex-direction:column;gap:var(--wa-space-xs)}
 .tabela-pesos div{display:grid;grid-template-columns:1fr 3rem;gap:var(--wa-space-xs);align-items:center;font-size:var(--wa-font-size-s)}
 .tabela-pesos i{display:block;height:6px;border-radius:var(--wa-border-radius-s);background:var(--wa-color-neutral-border-loud);margin-top:var(--wa-space-3xs);width:var(--largura)}
@@ -732,6 +747,10 @@ wa-card.tile{--spacing:var(--wa-space-m);overflow:hidden}
 .tile-criativo{width:var(--largura-tile-criativo);flex:none}
 .tile-criativo .midia img{height:calc(var(--largura-tile-criativo) * 1.45)}
 .copia-midia{cursor:pointer}
+/* criativo sem midia guardada: cartao compacto (so os dados salvos) e o aviso pequeno; nunca imagem quebrada */
+.tile-criativo.sem-midia{align-self:flex-start}
+.tile-criativo.sem-midia .aviso-sem-midia{display:inline-flex;align-items:center;gap:var(--wa-space-2xs);margin-top:var(--wa-space-2xs);font-size:var(--wa-font-size-s);color:var(--wa-color-text-quiet);border:var(--wa-border-width-s) dashed var(--wa-color-neutral-border-normal);border-radius:var(--wa-border-radius-pill);padding:.1em .7em}
+.tile-criativo.sem-midia .selos-escalado{position:static;margin-top:var(--wa-space-xs)}
 .copia-midia img{display:block;width:100%;object-fit:cover;object-position:top center;height:calc(var(--largura-tile-criativo) * 1.45)}
 @media (prefers-reduced-motion: no-preference){
   .trilho-faixa{animation:faixa-andando calc(var(--itens) * 9s) linear infinite}
@@ -750,9 +769,11 @@ wa-card.tile{--spacing:var(--wa-space-m);overflow:hidden}
 .abas-pilha{display:flex;flex-direction:column;gap:var(--wa-space-2xs);margin:calc(-1 * var(--wa-border-width-s)) var(--wa-space-s) 0;padding:var(--wa-space-s);background:var(--wa-color-surface-default);border:var(--wa-border-width-s) solid var(--wa-color-neutral-border-normal);border-top:0;border-radius:0 0 var(--wa-border-radius-l) var(--wa-border-radius-l)}
 .tipo-pilha{font-size:var(--wa-font-size-xl);font-weight:700;color:var(--wa-color-text-quiet)}
 wa-button.aba-pilha{width:100%;font-size:var(--wa-font-size-xl)}
-wa-button.aba-pilha::part(button){justify-content:space-between}
-wa-button.aba-pilha::part(label){display:flex;justify-content:space-between;gap:var(--wa-space-s);width:100%}
-.duracao-aba{font-family:var(--wa-font-family-heading);font-weight:700}
+wa-button.aba-pilha::part(button){justify-content:space-between;width:100%;min-width:0;overflow:hidden;height:auto;min-height:var(--wa-form-control-height);white-space:normal;padding-block:var(--wa-space-2xs)}
+wa-button.aba-pilha::part(label){display:flex;justify-content:space-between;align-items:center;gap:var(--wa-space-s);width:100%;min-width:0;flex:1 1 auto;overflow:hidden}
+/* nome comprido QUEBRA LINHA dentro do botao (o botao cresce para baixo; "variante A/B" nunca some); a duracao fica a direita */
+wa-button.aba-pilha .nome-aba{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:break-word;text-align:left;line-height:1.2}
+.duracao-aba{flex:none;font-family:var(--wa-font-family-heading);font-weight:700}
 
 /* cartoes e textos das regioes antigas, no mosaico */
 .grupos-legiveis{gap:var(--wa-space-3xl)}
@@ -829,8 +850,10 @@ wa-badge.pilula-ascensao{font-weight:800;letter-spacing:.02em}
 
 /* ---------- MODO CLARO (botao no cartao do mapa): a MESMA escala de cinzas, invertida.
    Tudo o que a Web Awesome pinta (fundo, cartoes, texto, bordas) segue sozinho; o vermelho da marca nao muda. ---------- */
+/* == TEMA (lista de casos) == */
 html.modo-claro{--cor-dos-pontos:#CFCBC5; --caneta:#1C1C1C; color-scheme:light}   /* html.: vence o :root do marcas-a-mao.css, montado depois */
 .modo-claro .logo-hackers{filter:invert(1)}
+/* == FIM TEMA == */
 .botao-tema{margin-top:var(--wa-space-xs);width:100%}
 .botao-tema .icone-tema{display:inline-flex}
 /* LEADS AO VIVO: bolinha com brilho correndo pela ligacao */
@@ -935,6 +958,7 @@ wa-card.cartao-ponta::part(body){display:flex;gap:var(--wa-space-l);padding:var(
    e "tecla" feita por sombra INTERNA suave (nada de borda preta grossa). */
 .modo-claro main.area-do-quadro{background:radial-gradient(ellipse 120% 90% at 50% 35%, #FFFFFF 0%, #F5F4F1 45%, #E9E7E3 100%)}
 .modo-claro .vista{background-color:transparent}
+/* == TEMA (lista de casos) == */
 .modo-claro{--altura-tecla:0px;--wa-button-transform-hover:translateY(-1px);--wa-button-transform-active:translateY(1px)}
 /* cartoes e blocos: brancos, sombra curta como a do ClickFunnels */
 .modo-claro .mundo wa-card{box-shadow:0 .5px 4px 1px rgba(0,0,0,.09);border-radius:var(--wa-panel-border-radius)}
@@ -994,6 +1018,7 @@ html.modo-claro{--wa-color-surface-lowered:#F3F2EF;--wa-color-surface-default:#F
 .modo-claro wa-button[variant='neutral']:not([appearance='plain'])::part(button){background-color:var(--bt-fundo)}
 .modo-claro wa-button[variant='neutral']:not([appearance='plain']):hover::part(button){background-color:var(--bt-fundo-hover)}
 .modo-claro wa-button[variant='neutral']:not([appearance='plain']):active::part(button){background-color:var(--bt-fundo-clique)}
+/* == FIM TEMA == */
 
 /* ---------- MODO DOCK (teste) ---------- */
 html.modo-dock wa-page::part(navigation), html.modo-dock wa-page::part(navigation-footer), html.modo-dock wa-page::part(menu-button){display:none}
@@ -1061,6 +1086,7 @@ html.modo-dock .dock{display:flex}
    (a Covered By Your Grace pende um pouco para a esquerda; o skew corrige sem girar a linha) */
 .titulo-dock{text-transform:none;font-size:26px;letter-spacing:.01em;transform:skewX(-12deg);display:block}
 
+/* == TEMA (lista de casos) == */
 /* ---------- MODO NOTURNO com a MESMA receita do ClickFunnels (pedido do dono do projeto: o noturno ainda tinha a "tecla" antiga) ----------
    3 sombras (interna de baixo, anel interno de 2px, externa quase invisivel); hover = 1 tom; clique = sombra vai para cima; nada sobe. */
 .wa-dark:not(.modo-claro){--wa-button-transform-hover:none;--wa-button-transform-active:none;--altura-tecla:0px;
@@ -1079,6 +1105,7 @@ html.modo-dock .dock{display:flex}
 .wa-dark:not(.modo-claro) wa-button.item-menu.ativo::part(button){background-color:#C9271F;border-color:#A11F1B;box-shadow:inset 0 4px 5px 0 #7A1512, inset 0 0 0 2px #B8241F}
 .wa-dark:not(.modo-claro) wa-button.item-menu:not(.ativo)::part(button){border-radius:8px;transition:background .2s ease-in-out}
 .wa-dark:not(.modo-claro) wa-button.item-menu:not(.ativo):hover::part(button){background:#262626;filter:none}
+/* == FIM TEMA == */
 /* dock no noturno: a mesma receita */
 .wa-dark:not(.modo-claro) .item-dock{background:var(--bt-fundo);border:1px solid var(--bt-borda);color:#F2F2F2;filter:none;
   box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px var(--bt-brilho)}

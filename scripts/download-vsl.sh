@@ -36,6 +36,7 @@ NC='\033[0m'
 URL="${1}"
 NOME="${2:-vsl-$(date +%Y%m%d-%H%M%S)}"
 OUTPUT_DIR="./vsls-capturados"
+UA_NAVEGADOR="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36"
 
 if [ -z "$URL" ]; then
     echo -e "${RED}ERRO: URL nao fornecida.${NC}"
@@ -47,6 +48,10 @@ if [ -z "$URL" ]; then
     echo "  $0 https://cdn.vturb.com.br/videos/abc123/index.m3u8 concorrente-x"
     exit 1
 fi
+
+# ─── Pasta temporaria privada (Mac, Linux e Git Bash) ────────
+TMPDIR_DL="$(mktemp -d 2>/dev/null || mktemp -d -t dlvsl)"
+trap 'rm -rf "$TMPDIR_DL"' EXIT
 
 # ─── Helpers ─────────────────────────────────────────────────
 log_info()    { echo -e "${BLUE}[INFO]${NC} $1"; }
@@ -69,6 +74,10 @@ check_deps() {
         missing=1
     fi
 
+    if ! command -v ffprobe &>/dev/null; then
+        log_warn "ffprobe nao encontrado (vem junto com o ffmpeg) — a validacao de duracao pos-download sera pulada."
+    fi
+
     [ $missing -eq 1 ] && exit 1
     log_ok "Dependencias OK (yt-dlp $(yt-dlp --version), ffmpeg disponivel)"
 }
@@ -82,6 +91,31 @@ setup_output() {
 # ─── Detectar se URL e M3U8 direto ───────────────────────────
 is_m3u8_url() {
     echo "$1" | grep -qiE "\.(m3u8|m3u)(\?|$)"
+}
+
+# ─── Auxiliares do Metodo 0 (testados em tests/quadro/download-vsl.test.js) ──
+# Pega o primeiro m3u8 do ConvertAI dentro de um player.js. A faixa de
+# caracteres e fechada (letras, numeros, / _ . -) para nao engolir codigo
+# minificado que venha colado depois da URL.
+extrair_m3u8_de_js() {
+    grep -oE 'cdn\.converteai\.net/[A-Za-z0-9/_.-]+main\.m3u8' "$1" | head -1 || true
+}
+
+# Pega a duracao (campo finish:N) do player.js. Vazio vira 0 (desconhecida).
+extrair_duracao_de_js() {
+    local DUR
+    DUR=$(grep -oE 'finish:[0-9]+' "$1" | head -1 | grep -oE '[0-9]+' || true)
+    echo "${DUR:-0}"
+}
+
+# Escolhe a melhor variante. BEST_DUR comeca em -1: se nenhuma variante
+# informar duracao, a primeira com m3u8 ganha (em vez de descartar tudo).
+considerar_variante() {
+    local DUR="${1:-0}" M3U8="$2"
+    if [ -n "$M3U8" ] && [ "$DUR" -gt "${BEST_DUR:--1}" ]; then
+        BEST_DUR=$DUR
+        BEST_M3U8="https://$M3U8"
+    fi
 }
 
 # ─── Metodo 0: Detectar A/B test do Vturb moderno ────────────
@@ -98,12 +132,12 @@ metodo_zero_detectar_abtest() {
         return 1
     fi
 
-    local TMP_HTML="/tmp/dlvsl-pagina-$$.html"
-    local TMP_LAZY="/tmp/dlvsl-lazy-$$.js"
-    local TMP_AB="/tmp/dlvsl-abtest-$$.js"
+    local TMP_HTML="$TMPDIR_DL/pagina.html"
+    local TMP_LAZY="$TMPDIR_DL/lazy.js"
+    local TMP_AB="$TMPDIR_DL/abtest.js"
 
     log_info "Salvando HTML da pagina para analise..."
-    curl -s "$URL" -o "$TMP_HTML" || {
+    curl -sL -A "$UA_NAVEGADOR" "$URL" -o "$TMP_HTML" || {
         log_warn "Falha ao baixar HTML — Metodo 0 abortado"
         return 1
     }
@@ -124,7 +158,7 @@ metodo_zero_detectar_abtest() {
 
     # Sinal 2: URL do JS lazy do LiteSpeed (comum em WordPress + Elementor + Vturb)
     local LAZY_JS
-    LAZY_JS=$(grep -oE 'https://[^"]+/litespeed/js/[a-f0-9]+\.js\?ver=[^"]*' "$TMP_HTML" | head -1)
+    LAZY_JS=$(grep -oE 'https://[A-Za-z0-9/_.:-]+/litespeed/js/[a-f0-9]+\.js\?ver=[A-Za-z0-9._-]*' "$TMP_HTML" | head -1)
 
     if [ -z "$LAZY_JS" ]; then
         log_warn "JS lazy do LiteSpeed nao encontrado — A/B test pode existir mas nao e acessivel por este caminho"
@@ -133,7 +167,7 @@ metodo_zero_detectar_abtest() {
     fi
 
     log_info "Baixando JS lazy: $LAZY_JS"
-    curl -s "$LAZY_JS" -o "$TMP_LAZY" || {
+    curl -sL -A "$UA_NAVEGADOR" "$LAZY_JS" -o "$TMP_LAZY" || {
         log_warn "Falha ao baixar JS lazy"
         rm -f "$TMP_HTML"
         return 1
@@ -152,7 +186,7 @@ metodo_zero_detectar_abtest() {
     DISPATCHER_URL="https://${DISPATCHER_URL}"
     log_ok "Dispatcher A/B encontrado: $DISPATCHER_URL"
 
-    curl -s "$DISPATCHER_URL" -o "$TMP_AB" || {
+    curl -sL -A "$UA_NAVEGADOR" "$DISPATCHER_URL" -o "$TMP_AB" || {
         log_warn "Falha ao baixar dispatcher A/B"
         rm -f "$TMP_HTML" "$TMP_LAZY"
         return 1
@@ -163,7 +197,7 @@ metodo_zero_detectar_abtest() {
 
     # Listar variantes (cada variante tem proprio player.js)
     local VARIANTES
-    VARIANTES=$(grep -oE 'players/[a-f0-9]{24}' "$TMP_AB" | sort -u | grep -oE '[a-f0-9]{24}')
+    VARIANTES=$(grep -oE 'players/[a-f0-9]{24}' "$TMP_AB" | sort -u | grep -oE '[a-f0-9]{24}' || true)
 
     if [ -z "$VARIANTES" ]; then
         log_warn "Dispatcher nao revelou IDs de variantes — abortando Metodo 0"
@@ -172,27 +206,22 @@ metodo_zero_detectar_abtest() {
     fi
 
     log_info "Variantes A/B encontradas:"
-    local BEST_M3U8=""
-    local BEST_DUR=0
+    BEST_M3U8=""
+    BEST_DUR=-1
 
     for VAR_ID in $VARIANTES; do
         local VAR_PLAYER_URL="https://scripts.converteai.net/${ORG_ID}/players/${VAR_ID}/v4/player.js"
-        local VAR_JS="/tmp/dlvsl-var-${VAR_ID}.js"
-        curl -s "$VAR_PLAYER_URL" -o "$VAR_JS"
+        local VAR_JS="$TMPDIR_DL/var-${VAR_ID}.js"
+        curl -sL -A "$UA_NAVEGADOR" "$VAR_PLAYER_URL" -o "$VAR_JS"
 
         local VAR_M3U8
-        VAR_M3U8=$(grep -oE 'cdn\.converteai\.net/[^"]+main\.m3u8' "$VAR_JS" | head -1)
+        VAR_M3U8=$(extrair_m3u8_de_js "$VAR_JS")
         local VAR_DUR
-        VAR_DUR=$(grep -oE 'finish:[0-9]+' "$VAR_JS" | head -1 | grep -oE '[0-9]+')
-        VAR_DUR=${VAR_DUR:-0}
+        VAR_DUR=$(extrair_duracao_de_js "$VAR_JS")
 
         echo -e "  ${CYAN}Variante $VAR_ID${NC} — duracao=${VAR_DUR}s m3u8=$VAR_M3U8"
 
-        # Escolher variante de maior duracao como provavel VSL principal
-        if [ "$VAR_DUR" -gt "$BEST_DUR" ] && [ -n "$VAR_M3U8" ]; then
-            BEST_DUR=$VAR_DUR
-            BEST_M3U8="https://$VAR_M3U8"
-        fi
+        considerar_variante "$VAR_DUR" "$VAR_M3U8"
 
         rm -f "$VAR_JS"
     done
@@ -201,7 +230,11 @@ metodo_zero_detectar_abtest() {
 
     if [ -n "$BEST_M3U8" ]; then
         AB_M3U8_URL="$BEST_M3U8"
-        log_ok "Variante de maior duracao escolhida (${BEST_DUR}s): $AB_M3U8_URL"
+        if [ "$BEST_DUR" -gt 0 ]; then
+            log_ok "Variante de maior duracao escolhida (${BEST_DUR}s): $AB_M3U8_URL"
+        else
+            log_warn "Nenhuma variante informou a duracao — escolhida a primeira com m3u8: $AB_M3U8_URL"
+        fi
         return 0
     fi
 
@@ -217,11 +250,21 @@ validar_duracao_pos_download() {
     [ -f "$ARQUIVO" ] || return 0
 
     local DUR
-    DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$ARQUIVO" 2>/dev/null)
-    DUR=${DUR%.*}
-    DUR=${DUR:-0}
+    DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$ARQUIVO" 2>/dev/null) || DUR=""
+    DUR=${DUR%%$'\n'*}
+    DUR=${DUR//[[:space:]]/}
+    # Arredonda decimais (ex.: 1523.48 -> 1523)
+    if [[ "$DUR" =~ ^[0-9]+\.[0-9]+$ ]]; then
+        DUR=$(awk -v d="$DUR" 'BEGIN { printf "%d", d + 0.5 }')
+    fi
 
     log_section "Validacao pos-download"
+
+    if [[ ! "$DUR" =~ ^[0-9]+$ ]]; then
+        log_warn "⚪ duração desconhecida — conferir à mão (ffprobe ausente ou sem leitura de duracao em: $ARQUIVO)"
+        return 0
+    fi
+
     log_info "Duracao do video: ${DUR}s"
 
     if [ "$DUR" -lt 180 ]; then
@@ -240,6 +283,15 @@ validar_duracao_pos_download() {
     else
         log_ok "🟢 RISCO BAIXO: duracao (${DUR}s) consistente com VSL de captura padrao BR."
     fi
+}
+
+# ─── Achar o arquivo que o yt-dlp/ffmpeg realmente salvou ────
+# O yt-dlp pode salvar em .mkv/.webm em vez de .mp4. Recebe o caminho SEM
+# extensao e devolve o arquivo mais novo que comeca assim (ignora .part/.ytdl).
+achar_arquivo_baixado() {
+    local BASE="$1" ACHADO
+    ACHADO=$(ls -t "$BASE".* 2>/dev/null | grep -v -E '\.(part|ytdl)$' | head -1 || true)
+    echo "${ACHADO:-$BASE.mp4}"
 }
 
 # ─── Metodo 1: yt-dlp automatico ─────────────────────────────
@@ -427,6 +479,7 @@ fi
 
 # Sequencia de metodos para URL de pagina
 SUCCESS=0
+ARQUIVO_BASE=""
 ARQUIVO_FINAL=""
 
 # Metodo 0 — detectar A/B test do Vturb (essencial para Vturb moderno com prefixo 'ab-')
@@ -435,19 +488,22 @@ if metodo_zero_detectar_abtest && [ -n "$AB_M3U8_URL" ]; then
     log_info "Baixando via ffmpeg a partir da URL m3u8 da variante: $AB_M3U8_URL"
     if metodo_ffmpeg_m3u8 "$AB_M3U8_URL"; then
         SUCCESS=1
-        ARQUIVO_FINAL="$OUTPUT_DIR/${NOME}-m4.mp4"
+        ARQUIVO_BASE="$OUTPUT_DIR/${NOME}-m4"
+    else
+        log_warn "O download da variante escolhida falhou. Existe uma variante melhor, tente na mao:"
+        log_warn "  $0 \"$AB_M3U8_URL\" $NOME"
     fi
 fi
 
 # Cascata de metodos tradicionais (so executa se Metodo 0 nao resolveu)
 if [ $SUCCESS -eq 0 ]; then
-    metodo_ytdlp_auto    && { SUCCESS=1; ARQUIVO_FINAL="$OUTPUT_DIR/${NOME}.mp4"; }
+    metodo_ytdlp_auto    && { SUCCESS=1; ARQUIVO_BASE="$OUTPUT_DIR/${NOME}"; }
 fi
 if [ $SUCCESS -eq 0 ]; then
-    metodo_ytdlp_browser && { SUCCESS=1; ARQUIVO_FINAL="$OUTPUT_DIR/${NOME}-m2.mp4"; }
+    metodo_ytdlp_browser && { SUCCESS=1; ARQUIVO_BASE="$OUTPUT_DIR/${NOME}-m2"; }
 fi
 if [ $SUCCESS -eq 0 ]; then
-    metodo_ytdlp_cookies && { SUCCESS=1; ARQUIVO_FINAL="$OUTPUT_DIR/${NOME}-m3.mp4"; }
+    metodo_ytdlp_cookies && { SUCCESS=1; ARQUIVO_BASE="$OUTPUT_DIR/${NOME}-m3"; }
 fi
 
 # Tentar extrair URL do stream como bonus
@@ -457,8 +513,9 @@ if [ $SUCCESS -eq 0 ]; then
     exit 1
 fi
 
-# Validacao pos-download (sempre rodar)
-[ -n "$ARQUIVO_FINAL" ] && validar_duracao_pos_download "$ARQUIVO_FINAL"
+# Validacao pos-download (sempre rodar) — usa o arquivo real, seja qual for a extensao
+ARQUIVO_FINAL="$(achar_arquivo_baixado "$ARQUIVO_BASE")"
+validar_duracao_pos_download "$ARQUIVO_FINAL"
 
 echo ""
 log_ok "VSL capturada com sucesso em: $OUTPUT_DIR/"
