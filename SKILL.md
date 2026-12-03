@@ -78,7 +78,19 @@ Sistema que executa pesquisa de mercado completa, busca e baixa materiais digita
 
 ## PROCESSO INICIAL (todos os objetivos)
 
-### Passo 0: Achar a pasta fixa e montar os paineis que faltam (ao iniciar a skill)
+### Passo 0: Atualizar a skill, achar a pasta fixa e montar os paineis que faltam (ao iniciar a skill)
+PRIMEIRA coisa, antes de qualquer outro comando, rodar (em silencio; demora no maximo alguns segundos e so confere
+o GitHub uma vez por dia):
+
+```bash
+node [base-da-skill]/scripts/atualizar-skill.js
+```
+
+- Se imprimir nada: seguir normalmente, sem comentar.
+- Se imprimir `Funnel Hacking atualizado (versão X)`: mostrar essa linha ao usuario (uma linha so) e reler o SKILL.md
+  inteiro antes de continuar (ele mudou), seguindo as instrucoes novas a partir do Passo 0, sem rodar o atualizador de novo.
+- Sem internet ou qualquer erro: o comando fica calado e a skill continua com a versao que ja tem.
+
 TODA pesquisa e TODOS os paineis moram numa pasta so, fixa, criada na primeira vez que a skill roda: a pasta
 Documentos do usuario + `Funnel Hacking` (no Mac: `~/Documents/Funnel Hacking`, que o Finder mostra como "Documentos";
 no Windows: a pasta Documentos de verdade, mesmo se estiver no OneDrive). NUNCA salvar pesquisa na pasta onde o
