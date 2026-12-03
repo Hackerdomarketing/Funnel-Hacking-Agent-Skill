@@ -128,8 +128,13 @@ test('nunca altera arquivos de pesquisa e nao escreve nada', () => {
   assert.deepStrictEqual(foto(), antes);
 });
 
-function rodar(args, cwd) {
-  return spawnSync(process.execPath, [SCRIPT, ...args], { cwd, encoding: 'utf8', timeout: 120000 });
+// A varredura sem --raiz usa a pasta fixa (Documentos/Funnel Hacking); nos testes ela e trocada por
+// FUNNEL_HACKING_PASTA para nunca tocar a pasta de verdade.
+function ambiente(pastaFixa) {
+  return { ...process.env, FUNNEL_HACKING_PASTA: pastaFixa };
+}
+function rodar(args, cwd, pastaFixa = path.join(cwd, 'funnel-hacking')) {
+  return spawnSync(process.execPath, [SCRIPT, ...args], { cwd, encoding: 'utf8', timeout: 120000, env: ambiente(pastaFixa) });
 }
 
 test('CLI sem --montar: imprime as listas em portugues e nao monta nada', () => {
@@ -148,12 +153,12 @@ test('CLI --raiz com pasta inexistente: sai com 2; argumento desconhecido: sai c
   assert.strictEqual(rodar(['--raiz', path.join(projeto, 'nao-existe')], projeto).status, 2);
   assert.strictEqual(rodar(['--raiz'], projeto).status, 2);
   assert.strictEqual(rodar(['--tchau'], projeto).status, 2);
-  // sem funnel-hacking/ na pasta atual
-  const vazia = fs.mkdtempSync(path.join(os.tmpdir(), 'sem-fh-'));
-  limpar.push(vazia);
-  const r = rodar([], vazia);
+  // --raiz que e arquivo (nao pasta): sai com 2 e diz qual caminho
+  const arquivo = path.join(projeto, 'um-arquivo.txt');
+  fs.writeFileSync(arquivo, 'x');
+  const r = rodar(['--raiz', arquivo], projeto);
   assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /funnel-hacking/);
+  assert.match(r.stderr, /um-arquivo\.txt/);
 });
 
 test('CLI --montar monta o caso com ficha, nao aborta com um caso quebrado e sai com 0', () => {
@@ -236,7 +241,7 @@ test('CLI --montar com 2 casos refaz a lista de casos uma unica vez (no fim)', (
     };
     process.on('exit', () => console.log('GRAVACOES_DA_LISTA=' + n));
   `);
-  const r = spawnSync(process.execPath, ['--require', contador, SCRIPT, '--montar'], { cwd: projeto, encoding: 'utf8', timeout: 120000 });
+  const r = spawnSync(process.execPath, ['--require', contador, SCRIPT, '--montar'], { cwd: projeto, encoding: 'utf8', timeout: 120000, env: ambiente(raiz) });
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   assert.ok(fs.existsSync(path.join(raiz, 'um', 'QUADRO-INFINITO-UM.html')));
   assert.ok(fs.existsSync(path.join(raiz, 'dois', 'QUADRO-INFINITO-DOIS.html')));

@@ -78,9 +78,23 @@ Sistema que executa pesquisa de mercado completa, busca e baixa materiais digita
 
 ## PROCESSO INICIAL (todos os objetivos)
 
-### Passo 0: Montar os paineis que faltam (ao iniciar a skill)
-Se a pasta do projeto ainda NAO tem `funnel-hacking/` (primeira pesquisa), pular este passo em silencio.
-Senao, antes de tudo, na pasta do projeto (a que contem `funnel-hacking/`), rodar (de outro lugar: acrescentar `--raiz [caminho]/funnel-hacking`):
+### Passo 0: Achar a pasta fixa e montar os paineis que faltam (ao iniciar a skill)
+TODA pesquisa e TODOS os paineis moram numa pasta so, fixa, criada na primeira vez que a skill roda: a pasta
+Documentos do usuario + `Funnel Hacking` (no Mac: `~/Documents/Funnel Hacking`, que o Finder mostra como "Documentos";
+no Windows: a pasta Documentos de verdade, mesmo se estiver no OneDrive). NUNCA salvar pesquisa na pasta onde o
+Claude Code foi aberto.
+
+Antes de tudo, rodar:
+
+```bash
+node [base-da-skill]/scripts/quadro/pasta-do-funnel-hacking.js
+```
+
+Usar o caminho impresso como `[pasta-do-funnel-hacking]` (caminho completo). Toda pesquisa vai para
+`[pasta-do-funnel-hacking]/[nome-do-alvo]/`.
+
+Se a `[pasta-do-funnel-hacking]` estiver vazia (primeira pesquisa), pular o resto deste passo em silencio.
+Senao, rodar (de qualquer pasta; nao precisa de `--raiz`):
 
 ```bash
 node [base-da-skill]/scripts/quadro/casos-sem-quadro.js --montar
@@ -104,12 +118,12 @@ Perguntar ao usuario:
 
 ### Passo 2: Criar Estrutura de Pastas
 
-Cada alvo/concorrente pesquisado recebe sua PROPRIA subpasta dentro de funnel-hacking/.
+Cada alvo/concorrente pesquisado recebe sua PROPRIA subpasta dentro de `[pasta-do-funnel-hacking]` (a pasta fixa do Passo 0).
 Normalizar o nome: letras minusculas, sem acentos, espacos viram hifens.
 Exemplos: "Maria Exemplo" → maria-exemplo | "João da Silva Teste" → joao-da-silva-teste
 
 ```
-funnel-hacking/
+[pasta-do-funnel-hacking]/   ← Documentos/Funnel Hacking (pasta fixa)
   [nome-do-alvo]/          ← SEMPRE criar esta subpasta primeiro
     _estado.md
     _prompt-retomada.md
@@ -125,10 +139,12 @@ funnel-hacking/
 ```
 
 Criar APENAS as subpastas do objetivo solicitado dentro de [nome-do-alvo]/.
-NUNCA criar arquivos direto em funnel-hacking/ — sempre dentro da subpasta do alvo.
+NUNCA criar arquivos direto em `[pasta-do-funnel-hacking]` — sempre dentro da subpasta do alvo.
+Todo caminho relativo desta skill (`objetivo-4-funis/`, `swipefile/`, `vsls-capturados/`...) e dentro de
+`[pasta-do-funnel-hacking]/[nome-do-alvo]/`. Aos subagentes, passar SEMPRE esse caminho completo.
 
 ### Passo 3: Inicializar Estado
-Escrever em `funnel-hacking/[nome-do-alvo]/_estado.md`:
+Escrever em `[pasta-do-funnel-hacking]/[nome-do-alvo]/_estado.md`:
 ```
 # Estado do Funnel Hacking
 Alvo: [nome do alvo]
@@ -150,16 +166,17 @@ Antes de iniciar pesquisa, gerar lista expandida:
 - Variacoes: "melhor [X]", "top [X]", "como [X]", "[X] funciona"
 
 ### Passo 5: Painel do caso (quadro infinito)
-Cada caso pesquisado vira um painel visual: `funnel-hacking/[nome-do-alvo]/QUADRO-INFINITO-[ALVO].html` (abre com dois
-cliques, sem internet) + a lista `funnel-hacking/CASOS-HACKEADOS.html`. A IA NAO escreve HTML: preenche a FICHA
-(`funnel-hacking/[nome-do-alvo]/quadro/*.json`, 11 pecas) seguindo `references/quadro-infinito.md` e roda o montador:
+Cada caso pesquisado vira um painel visual: `[pasta-do-funnel-hacking]/[nome-do-alvo]/QUADRO-INFINITO-[ALVO].html` (abre com dois
+cliques, sem internet) + a lista `[pasta-do-funnel-hacking]/CASOS-HACKEADOS.html`. A IA NAO escreve HTML: preenche a FICHA
+(`[pasta-do-funnel-hacking]/[nome-do-alvo]/quadro/*.json`, 11 pecas) seguindo `references/quadro-infinito.md` e roda o montador:
 
 ```bash
-node [base-da-skill]/scripts/quadro/montar-quadro.js --caso [caminho-completo]/funnel-hacking/[nome-do-alvo] --raiz [caminho-completo]/funnel-hacking
+node [base-da-skill]/scripts/quadro/montar-quadro.js --caso "[pasta-do-funnel-hacking]/[nome-do-alvo]"
 ```
 
-`--raiz` = a pasta `funnel-hacking/` (onde fica a lista `CASOS-HACKEADOS.html`). Sem ele, o montador usa a pasta acima
-do caso; se o caso estiver dentro de `funnel-hacking/Casos com Hacking Etico Feito/`, usa a `funnel-hacking/` sozinho.
+Caminho entre aspas (a pasta tem espaco). Caso dentro da `[pasta-do-funnel-hacking]` (mesmo em subpastas, como
+"Casos com Hacking Etico Feito/"): a lista `CASOS-HACKEADOS.html` fica sozinha na `[pasta-do-funnel-hacking]`, sem `--raiz`.
+`--raiz <pasta>` so para caso guardado fora dela.
 
 Regras:
 - No fim de CADA objetivo que pesquisou o caso (2, 3, 4, 5, 7 e o registro de pontas): preencher a SUA peca da ficha
@@ -1829,7 +1846,7 @@ Extras: `fraseLiteral` + `fonte` (frase exata copiada, nunca parafraseada) e `qu
 
 **NAO anotar "promessa quebrada"** (anuncio que promete X e a etapa seguinte entrega Y). Decisao do dono do projeto (2026-12-02): a Funnel Hacking existe para o usuario ACESSAR TUDO e fazer benchmarking, nao para analisar copy. A skill registra o que existe (paginas, ofertas, precos, criativos, VSLs, caminho, o que esta no ar) e o que esta tecnicamente quebrado; julgamento de copy fica de fora.
 
-**Como entregar:** preencher a ficha do caso em `funnel-hacking/[nome-do-alvo]/quadro/*.json` (promessas em `funil.json` → `etapas[].promessa`; fichas de produto em `produtos.json`) seguindo `references/quadro-infinito.md` e rodar `node [base-da-skill]/scripts/quadro/montar-quadro.js --caso [pasta-do-caso]`. O conferidor recusa: "promessa quebrada" e numero de pixel/GTM em QUALQUER campo, chave de produto fora das 20, e as palavras de comando (copie, modele, teste, use, ponha, faca, imite) SO nas notas de `anotacoes.json`. Nos outros campos essas palavras NAO sao conferidas pelo programa: a regra "nunca sugerir copiar, modelar ou testar" fica por conta da IA. Caso de referencia: `assets/quadro-infinito/exemplo/funnel-hacking/clinica-sorriso-exemplo/`. Nao editar o motor por caso; melhoria no motor vale uma vez para todos.
+**Como entregar:** preencher a ficha do caso em `[pasta-do-funnel-hacking]/[nome-do-alvo]/quadro/*.json` (promessas em `funil.json` → `etapas[].promessa`; fichas de produto em `produtos.json`) seguindo `references/quadro-infinito.md` e rodar `node [base-da-skill]/scripts/quadro/montar-quadro.js --caso [pasta-do-caso]`. O conferidor recusa: "promessa quebrada" e numero de pixel/GTM em QUALQUER campo, chave de produto fora das 20, e as palavras de comando (copie, modele, teste, use, ponha, faca, imite) SO nas notas de `anotacoes.json`. Nos outros campos essas palavras NAO sao conferidas pelo programa: a regra "nunca sugerir copiar, modelar ou testar" fica por conta da IA. Caso de referencia: `assets/quadro-infinito/exemplo/funnel-hacking/clinica-sorriso-exemplo/`. Nao editar o motor por caso; melhoria no motor vale uma vez para todos.
 
 ---
 

@@ -60,4 +60,70 @@ function dentroDaPastaMae(pastaDoCaso, alvo, path = require('node:path')) {
   return relativo !== '' && !relativo.startsWith('..') && !path.isAbsolute(relativo);
 }
 
-module.exports = { paraUrl, nomeDoArquivoDoQuadro, textoSeguroParaScript, caminhoRelativoPermitido, dentroDaPastaMae };
+// ---------------------------------------------------------------- pasta fixa de toda a pesquisa
+// Toda pesquisa e todos os paineis moram numa pasta so: Documentos + "Funnel Hacking" (no Mac o Finder mostra
+// "Documentos"; no Windows e a pasta Documentos de verdade, que pode estar redirecionada para o OneDrive).
+// A variavel FUNNEL_HACKING_PASTA troca essa pasta (testes e usuarios avancados).
+const NOME_DA_PASTA = 'Funnel Hacking';
+const CHAVE_DO_REGISTRO = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders';
+
+function lerRegistroDeVerdade(programa, argumentos) {
+  // sem shell: o programa e os argumentos vao direto, sem interpretacao
+  const r = require('node:child_process').spawnSync(programa, argumentos, {
+    encoding: 'utf8', windowsHide: true, timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'],
+  });
+  if (r.error || r.status !== 0) throw r.error || new Error(`${programa} saiu com ${r.status}`);
+  return r.stdout;
+}
+
+// "%USERPROFILE%\Docs" -> valor da variavel (sem diferenciar maiusculas, como no Windows). Variavel que nao existe: null.
+function expandirVariaveis(texto, env) {
+  let faltou = false;
+  const chaves = Object.keys(env || {});
+  const expandido = texto.replace(/%([^%]+)%/g, (_, nome) => {
+    const chave = chaves.find((c) => c.toUpperCase() === nome.toUpperCase());
+    if (chave === undefined || !env[chave]) { faltou = true; return ''; }
+    return env[chave];
+  });
+  return faltou ? null : expandido;
+}
+
+// Pasta Documentos do usuario (caminho absoluto). Os parametros existem so para o teste simular outro sistema.
+function pastaDeDocumentos({
+  plataforma = process.platform, env = process.env, pastaPessoal, lerRegistro = lerRegistroDeVerdade,
+  existe = (p) => { try { return require('node:fs').statSync(p).isDirectory(); } catch (_) { return false; } },
+  path = require('node:path'),
+} = {}) {
+  const casa = pastaPessoal || require('node:os').homedir();
+  if (plataforma === 'win32') {
+    const perfil = expandirVariaveis('%USERPROFILE%', env) || casa;
+    try {
+      const saida = String(lerRegistro('reg', ['query', CHAVE_DO_REGISTRO, '/v', 'Personal']) || '');
+      const achado = saida.match(/^\s*Personal\s+REG_(?:EXPAND_)?SZ\s+(.+?)\s*$/mi);
+      if (achado) {
+        const caminho = expandirVariaveis(achado[1], { USERPROFILE: perfil, ...env });
+        if (caminho && path.isAbsolute(caminho)) return path.normalize(caminho);
+      }
+    } catch (_) { /* sem registro: plano B */ }
+    const noOneDrive = path.join(perfil, 'OneDrive', 'Documents');
+    if (existe(noOneDrive)) return noOneDrive;
+    return path.join(perfil, 'Documents');
+  }
+  const documentos = path.join(casa, 'Documents');
+  return existe(documentos) ? documentos : casa;
+}
+
+// Pasta fixa "Funnel Hacking" (caminho absoluto). criar: true (padrao) cria a pasta se faltar.
+function pastaDoFunnelHacking(opcoes = {}) {
+  const { env = process.env, criar = true, path = require('node:path') } = opcoes;
+  const pasta = env.FUNNEL_HACKING_PASTA
+    ? path.resolve(env.FUNNEL_HACKING_PASTA)
+    : path.join(pastaDeDocumentos(opcoes), NOME_DA_PASTA);
+  if (criar) require('node:fs').mkdirSync(pasta, { recursive: true });
+  return pasta;
+}
+
+module.exports = {
+  paraUrl, nomeDoArquivoDoQuadro, textoSeguroParaScript, caminhoRelativoPermitido, dentroDaPastaMae,
+  pastaDeDocumentos, pastaDoFunnelHacking, NOME_DA_PASTA,
+};
