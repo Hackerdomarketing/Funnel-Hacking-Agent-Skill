@@ -44,7 +44,7 @@ function instalarDeVerdade(npxSai, verificar) {
   try {
     const pacote = path.join(tmp, 'pacote', 'Funnel-Hacking-Agent-Skill-main');
     fs.mkdirSync(pacote, { recursive: true });
-    for (const item of ['SKILL.md', 'README.md', 'package.json', 'references', 'scripts', 'assets']) {
+    for (const item of ['SKILL.md', 'README.md', 'package.json', 'VERSAO', 'references', 'scripts', 'assets']) {
       fs.cpSync(path.join(RAIZ, item), path.join(pacote, item), { recursive: true });
     }
     const arquivo = path.join(tmp, 'skill.tar.gz');
@@ -67,7 +67,7 @@ function instalarDeVerdade(npxSai, verificar) {
     assert.strictEqual(r.status, 0, r.stdout + r.stderr);
     const skill = path.join(home, '.claude', 'skills', 'funnel-hacking');
     for (const item of [
-      'SKILL.md', 'package.json', 'references/quadro-infinito.md', 'references/ficha-hackeando-o-produto.md',
+      'SKILL.md', 'package.json', 'VERSAO', 'scripts/atualizar-skill.js', 'references/quadro-infinito.md', 'references/ficha-hackeando-o-produto.md',
       'scripts/quadro/montar-quadro.js', 'scripts/quadro/conferir-ficha.js', 'assets/quadro-infinito/motor/quadro.js',
       'assets/quadro-infinito/LICENCAS.md', 'assets/quadro-infinito/exemplo/funnel-hacking/clinica-sorriso-exemplo/quadro/funil.json',
     ]) assert.ok(fs.existsSync(path.join(skill, ...item.split('/'))), `faltou instalar ${item}`);

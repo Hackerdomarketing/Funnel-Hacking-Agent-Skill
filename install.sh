@@ -161,7 +161,7 @@ rm -rf "$PASTA_BAIXADA/scripts/quadro/dev"
 echo -e "${AMARELO}▶ Copiando arquivos da skill...${RESET}"
 mkdir -p "$SKILL_DIR/scripts" "$SKILL_DIR/references" "$SKILL_DIR/assets"
 
-for ARQUIVO in SKILL.md README.md package.json package-lock.json; do
+for ARQUIVO in SKILL.md README.md package.json package-lock.json VERSAO; do
     [ -f "$PASTA_BAIXADA/$ARQUIVO" ] && cp "$PASTA_BAIXADA/$ARQUIVO" "$SKILL_DIR/$ARQUIVO"
 done
 # Pastas do painel: trocadas inteiras (nada velho sobra misturado com o novo)
@@ -178,6 +178,8 @@ for PASTA in scripts references assets; do
 done
 
 chmod +x "$SKILL_DIR/scripts/"*.sh 2>/dev/null
+# instalacao nova: a atualizacao automatica (scripts/atualizar-skill.js) volta a conferir do zero
+rm -f "$SKILL_DIR/.ultima-checagem-de-atualizacao"
 rm -rf "$PASTA_TEMPORARIA"
 
 echo -e "${VERDE}  ✓ SKILL.md, references/, scripts/ (com scripts/quadro/) e assets/quadro-infinito/ instalados${RESET}"
