@@ -1,0 +1,20 @@
+Font Awesome Free 7.x
+https://fontawesome.com/license/free
+Copyright Fonticons, Inc.
+
+Os desenhos dos icones deste pacote (arquivo font-awesome-free.json) vem do Font Awesome Free,
+incluido dentro da Web Awesome 3.15.0 (conjunto de icones de sistema) e do conjunto Font Awesome Free
+usado no prototipo do quadro. Nenhum icone Pro foi usado.
+
+Licencas do Font Awesome Free:
+  - Icones:  Creative Commons Attribution 4.0 International (CC BY 4.0)
+             https://creativecommons.org/licenses/by/4.0/
+  - Fontes:  SIL Open Font License 1.1
+             https://scripts.sil.org/OFL
+  - Codigo:  MIT License
+             https://opensource.org/licenses/MIT
+
+Atribuicao exigida pela CC BY 4.0: "Font Awesome Free by @fontawesome - https://fontawesome.com.
+Icons licensed under CC BY 4.0. Copyright Fonticons, Inc."
+Os desenhos foram guardados como dados (caminho SVG) sem alteracao do traco; apenas o formato de
+armazenamento mudou, para [largura, altura, caminho].

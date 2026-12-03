@@ -1,0 +1,617 @@
+{
+  "faixas": {
+    "A": {
+      "titulo": "Clínica (funil pago)",
+      "subtitulo": "anúncio → quiz ou VSL → avaliação R$ 97 → WhatsApp → tratamento",
+      "botao": "Clínica"
+    },
+    "B": {
+      "titulo": "Mentoria da Dra. Exemplo",
+      "subtitulo": "Instagram → aulas grátis → mentoria R$ 1.997",
+      "botao": "Mentoria"
+    }
+  },
+  "etapas": [
+    {
+      "id": "A1",
+      "faixa": "A",
+      "forma": "anuncio",
+      "nome": "Anúncios em vídeo → /teste",
+      "nomeCurto": "Anúncios\n9 ativos",
+      "selo": "9 ativos",
+      "resumo": "9 ativos desde 10/11, todos com o criativo 01. Botão \"Fazer o teste\".",
+      "promessa": {
+        "promete": "Descobrir em 1 minuto se o sorriso combina com lentes de contato dental.",
+        "emTroca": "Um clique em \"Fazer o teste\".",
+        "entrega": "Um sorteio: 60% caem no quiz e 40% na página com a VSL.",
+        "fraseLiteral": "Eu escondia o sorriso em todas as fotos.",
+        "fonte": "Criativo 01, primeira frase (transcrição)"
+      },
+      "anuncio": {
+        "texto": "Seu sorriso combina com lentes? Faça o teste de 1 minuto.",
+        "dominio": "SORRISO.EXAMPLE.COM",
+        "criativo": "01",
+        "titulo": "Teste de 1 minuto"
+      },
+      "dominio": "sorriso.example.com/teste",
+      "endereco": "sorriso.example.com/teste",
+      "descricao": "Nove anúncios ativos usam o mesmo vídeo (criativo 01) e o mesmo texto. O destino é o link /teste, que sorteia a página."
+    },
+    {
+      "id": "A2",
+      "faixa": "A",
+      "forma": "anuncio",
+      "nome": "Anúncios em imagem → /avaliacao",
+      "nomeCurto": "Anúncios\n3 ativos",
+      "selo": "3 ativos",
+      "resumo": "3 ativos (criativo 02) e 6 parados (criativo 03), direto para o checkout.",
+      "promessa": {
+        "promete": "Antes e depois em 2 consultas.",
+        "emTroca": "Um clique em \"Agendar avaliação\".",
+        "entrega": "O checkout da avaliação de R$ 97, sem quiz e sem vídeo.",
+        "fraseLiteral": "Antes e depois em 2 consultas",
+        "fonte": "Texto do criativo 02 (Biblioteca de Anúncios)"
+      },
+      "anuncio": {
+        "texto": "Antes e depois em 2 consultas. Agende sua avaliação.",
+        "dominio": "SORRISO.EXAMPLE.COM",
+        "criativo": "02",
+        "titulo": "Antes e depois"
+      },
+      "dominio": "sorriso.example.com/avaliacao",
+      "endereco": "sorriso.example.com/avaliacao → pagafacil.example.com/avaliacao-97",
+      "descricao": "Os anúncios em imagem pulam o quiz e a VSL: o clique cai direto no checkout da avaliação."
+    },
+    {
+      "id": "R1",
+      "faixa": "A",
+      "forma": "rotador",
+      "nome": "/teste",
+      "nomeCurto": "Sorteio\n60% / 40%",
+      "rotador": [
+        [
+          "Quiz",
+          60
+        ],
+        [
+          "Página com VSL",
+          40
+        ]
+      ],
+      "promessa": {
+        "promete": "Nada: o lead não vê o sorteio.",
+        "emTroca": "Nada.",
+        "entrega": "60% vão para o quiz e 40% para a página com a VSL."
+      },
+      "dominio": "sorriso.example.com/teste",
+      "endereco": "sorriso.example.com/teste (redireciona com ?v=a ou ?v=b)",
+      "descricao": "Medido em 30 aberturas do link: 18 foram para o quiz (?v=a) e 12 para a página com a VSL (?v=b)."
+    },
+    {
+      "id": "Q1",
+      "faixa": "A",
+      "forma": "quiz",
+      "nome": "Quiz \"Seu sorriso combina com lentes?\"",
+      "nomeCurto": "Quiz\n4 perguntas",
+      "resumo": "4 perguntas; a última tela mostra o nome do lead e o preço da avaliação.",
+      "promessa": {
+        "promete": "Um resultado personalizado em 1 minuto.",
+        "emTroca": "Nome e WhatsApp na última tela.",
+        "entrega": "O resultado \"o seu caso é indicado\" e o botão para pagar a avaliação de R$ 97.",
+        "fraseLiteral": "Ana, o seu caso é indicado para lentes de contato dental",
+        "fonte": "Tela de resultado do quiz (print 04)"
+      },
+      "imagens": [
+        "objetivo-4-funis/screenshots/01-quiz-capa.png",
+        "objetivo-4-funis/screenshots/02-quiz-p1.png",
+        "objetivo-4-funis/screenshots/03-quiz-p2.png",
+        "objetivo-4-funis/screenshots/04-quiz-fim.png"
+      ],
+      "dominio": "sorriso.example.com/teste?v=a",
+      "endereco": "sorriso.example.com/teste?v=a",
+      "descricao": "Quatro perguntas de múltipla escolha. Todas as respostas levam ao mesmo resultado (testado com 3 combinações)."
+    },
+    {
+      "id": "V1",
+      "faixa": "A",
+      "forma": "video",
+      "nome": "VSL \"Sorriso sem medo\"",
+      "nomeCurto": "VSL\n12:40",
+      "resumo": "O botão \"Agendar avaliação\" só aparece aos 10:52.",
+      "promessa": {
+        "promete": "Mostrar como ter o sorriso desejado sem desgastar os dentes.",
+        "emTroca": "12:40 de vídeo. O botão só libera aos 10:52.",
+        "entrega": "O checkout da avaliação de R$ 97.",
+        "fraseLiteral": "Como ter o sorriso que você quer sem desgastar os seus dentes",
+        "fonte": "Headline da página da VSL (print 05)"
+      },
+      "player": {
+        "duracao": "12:40",
+        "pontoDoBotaoEmPorcento": 85.8,
+        "rotuloDoBotao": "botão libera 10:52"
+      },
+      "imagens": [
+        "objetivo-4-funis/screenshots/05-vsl-celular.png"
+      ],
+      "dominio": "sorriso.example.com/teste?v=b",
+      "endereco": "sorriso.example.com/teste?v=b",
+      "descricao": "Página com o vídeo no topo e o botão apagado até 10:52. Embaixo, depoimentos de pacientes."
+    },
+    {
+      "id": "CK1",
+      "faixa": "A",
+      "forma": "checkout",
+      "nome": "PagaFácil R$ 97 — Avaliação com escaneamento 3D",
+      "nomeCurto": "PagaFácil\nR$ 97",
+      "preco": "R$ 97",
+      "resumo": "Avaliação de 40 min com escaneamento 3D. 3x R$ 34,30.",
+      "promessa": {
+        "promete": "Consulta de 40 minutos, escaneamento 3D e plano por escrito.",
+        "emTroca": "R$ 97 no cartão (3x) ou Pix.",
+        "entrega": "A vaga na agenda e, depois do pagamento, a oferta do kit de clareamento.",
+        "fraseLiteral": "Avaliação com escaneamento 3D",
+        "fonte": "Cabeçalho do checkout (prints 06 e 07)"
+      },
+      "fichas": [
+        [
+          "PagaFácil"
+        ],
+        [
+          "kit R$ 147 como adicional"
+        ],
+        [
+          "cartão / Pix"
+        ]
+      ],
+      "imagens": [
+        "objetivo-4-funis/screenshots/06-ck97-celular.png",
+        "objetivo-4-funis/screenshots/07-ck97-desktop.png"
+      ],
+      "dominio": "pagafacil.example.com/avaliacao-97",
+      "endereco": "pagafacil.example.com/avaliacao-97",
+      "descricao": "Checkout com 3 campos (nome, e-mail, WhatsApp) e um adicional de R$ 147 para o kit de clareamento caseiro."
+    },
+    {
+      "id": "CK2",
+      "faixa": "A",
+      "forma": "checkout",
+      "nome": "Kit de clareamento caseiro R$ 147 (1 clique)",
+      "nomeCurto": "Kit\nR$ 147",
+      "preco": "R$ 147",
+      "status": "inferido",
+      "resumo": "Oferta de 1 clique depois do pagamento.",
+      "promessa": {
+        "promete": "Clarear os dentes em casa enquanto espera a avaliação.",
+        "emTroca": "R$ 147 no mesmo cartão, sem digitar de novo.",
+        "entrega": "O kit pelo correio.",
+        "fonte": "Adicional do checkout (print 06); a página de 1 clique não foi aberta (inferido)"
+      },
+      "dominio": "pagafacil.example.com/kit-147",
+      "endereco": "pagafacil.example.com/kit-147",
+      "descricao": "O kit aparece como adicional no checkout. Pela estrutura da PagaFácil, quem não marca recebe a mesma oferta numa página de 1 clique (não confirmado)."
+    },
+    {
+      "id": "OB1",
+      "faixa": "A",
+      "forma": "obrigado",
+      "nome": "Página de obrigado",
+      "nomeCurto": "Obrigado",
+      "resumo": "\"Em até 10 minutos a nossa equipe chama você no WhatsApp.\"",
+      "promessa": {
+        "promete": "Contato da equipe em até 10 minutos.",
+        "emTroca": "Nada.",
+        "entrega": "Um botão para abrir o WhatsApp da clínica.",
+        "fraseLiteral": "Em até 10 minutos a nossa equipe chama você no WhatsApp para escolher o horário.",
+        "fonte": "Página de obrigado (print 08)"
+      },
+      "imagens": [
+        "objetivo-4-funis/screenshots/08-obrigado.png"
+      ],
+      "dominio": "sorriso.example.com/obrigado",
+      "endereco": "sorriso.example.com/obrigado"
+    },
+    {
+      "id": "W1",
+      "faixa": "A",
+      "forma": "whatsapp",
+      "nome": "WhatsApp da clínica marca o horário",
+      "nomeCurto": "WhatsApp\nagendamento",
+      "status": "inferido",
+      "resumo": "A equipe marca a avaliação presencial.",
+      "promessa": {
+        "promete": "Escolher o melhor horário para a avaliação.",
+        "emTroca": "Responder no WhatsApp.",
+        "entrega": "O horário marcado na unidade Centro.",
+        "fonte": "Página de obrigado; as mensagens não foram vistas (inferido)"
+      },
+      "endereco": "WhatsApp da clínica (número na página de obrigado)"
+    },
+    {
+      "id": "CO",
+      "faixa": "A",
+      "forma": "consultor",
+      "nome": "Avaliação presencial com escaneamento 3D",
+      "nomeCurto": "Avaliação\npresencial",
+      "resumo": "A proposta do tratamento sai na mesma consulta.",
+      "promessa": {
+        "promete": "Ver o sorriso novo no escaneamento 3D antes de decidir.",
+        "emTroca": "A ida à clínica (40 minutos).",
+        "entrega": "A proposta do Protocolo Sorriso 360 com o preço por dente.",
+        "fonte": "VSL \"Sorriso sem medo\" (10:10 a 10:52) e página de obrigado"
+      },
+      "endereco": "Clínica Sorriso Exemplo · unidade Centro",
+      "descricao": "Pela VSL, o dentista mostra o resultado no escaneamento e apresenta o Protocolo Sorriso 360 na mesma consulta."
+    },
+    {
+      "id": "CT",
+      "faixa": "A",
+      "forma": "cota",
+      "nome": "Protocolo Sorriso 360",
+      "nomeCurto": "Tratamento\ncompleto",
+      "preco": "R$ 12.000",
+      "resumo": "A partir de R$ 12.000 (10 lentes), em até 18x.",
+      "promessa": {
+        "promete": "O sorriso do escaneamento 3D em 2 consultas.",
+        "emTroca": "A partir de R$ 12.000 (10 lentes) em até 18x.",
+        "entrega": "As lentes de cerâmica feitas pelo laboratório parceiro.",
+        "fraseLiteral": "Em duas consultas, sem desgastar os seus dentes.",
+        "fonte": "VSL \"Sorriso sem medo\" (11:20)"
+      },
+      "endereco": "Clínica Sorriso Exemplo · unidade Centro",
+      "descricao": "O preço \"a partir de R$ 12.000\" é dito na VSL. O Protocolo Sorriso 360 junta as lentes e um clareamento."
+    },
+    {
+      "id": "B1",
+      "faixa": "B",
+      "forma": "instagram",
+      "nome": "Instagram @sorrisoexemplo (link da bio)",
+      "nomeCurto": "Instagram\n85 mil",
+      "resumo": "85 mil seguidores. O link da bio leva às aulas grátis para dentistas.",
+      "promessa": {
+        "promete": "Conteúdo para dentistas que querem o consultório cheio.",
+        "emTroca": "Seguir o perfil.",
+        "entrega": "O link da bio com as aulas gratuitas e o WhatsApp da mentoria."
+      },
+      "endereco": "instagram: @sorrisoexemplo"
+    },
+    {
+      "id": "EV",
+      "faixa": "B",
+      "forma": "formulario",
+      "nome": "Semana do Consultório Cheio (inscrição)",
+      "nomeCurto": "Inscrição\naulas grátis",
+      "resumo": "Nome, e-mail e WhatsApp para as 3 aulas ao vivo.",
+      "promessa": {
+        "promete": "Três aulas gratuitas para ter o consultório cheio sem depender de convênio.",
+        "emTroca": "Nome, e-mail e WhatsApp.",
+        "entrega": "O link das aulas ao vivo.",
+        "fraseLiteral": "Consultório cheio sem depender de convênio",
+        "fonte": "Página de inscrição (prints 09 e 10)"
+      },
+      "imagens": [
+        "objetivo-4-funis/screenshots/09-aula-celular.png",
+        "objetivo-4-funis/screenshots/10-aula-desktop.png"
+      ],
+      "dominio": "mentoria.example.org/semana",
+      "endereco": "mentoria.example.org/semana"
+    },
+    {
+      "id": "AU",
+      "faixa": "B",
+      "forma": "zoom",
+      "nome": "Aulas ao vivo (3 noites)",
+      "nomeCurto": "Aulas\nao vivo",
+      "resumo": "Terças às 20h. A oferta da mentoria aparece na 3ª aula.",
+      "promessa": {
+        "promete": "O método da Dra. Exemplo para lotar a agenda.",
+        "emTroca": "Estar ao vivo nas 3 noites.",
+        "entrega": "Na 3ª noite, a oferta da mentoria em grupo."
+      },
+      "endereco": "sala ao vivo (link enviado no WhatsApp)"
+    },
+    {
+      "id": "WM",
+      "faixa": "B",
+      "forma": "whatsapp",
+      "nome": "WhatsApp da mentoria",
+      "nomeCurto": "WhatsApp\nmentoria",
+      "resumo": "Atalho da bio direto para a equipe da mentoria.",
+      "promessa": {
+        "promete": "Tirar dúvidas sobre a mentoria.",
+        "emTroca": "Mandar uma mensagem.",
+        "entrega": "O link do checkout da mentoria."
+      },
+      "endereco": "WhatsApp da mentoria (link da bio)"
+    },
+    {
+      "id": "CKM",
+      "faixa": "B",
+      "forma": "checkout",
+      "nome": "PagaFácil R$ 1.997 — Mentoria Consultório Cheio",
+      "nomeCurto": "Mentoria\nR$ 1.997",
+      "preco": "R$ 1.997",
+      "resumo": "Link de pagamento fora do ar desde 20/11.",
+      "promessa": {
+        "promete": "Mentoria em grupo de 3 meses para dentistas.",
+        "emTroca": "R$ 1.997 (12x).",
+        "entrega": "Nada: o link devolve \"Produto indisponível\".",
+        "fonte": "Print 11 (aberto em 20/11/2026)",
+        "quebra": "Checkout fora do ar: o link de pagamento devolve \"Produto indisponível\" (404) desde 20/11."
+      },
+      "imagens": [
+        "objetivo-4-funis/screenshots/11-ck-erro.png"
+      ],
+      "dominio": "pagafacil.example.com/mentoria-1997",
+      "endereco": "pagafacil.example.com/mentoria-1997"
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "A1",
+      "para": "R1"
+    },
+    {
+      "de": "R1",
+      "para": "Q1",
+      "rotulo": "60%"
+    },
+    {
+      "de": "R1",
+      "para": "V1",
+      "rotulo": "40%"
+    },
+    {
+      "de": "A2",
+      "para": "CK1"
+    },
+    {
+      "de": "Q1",
+      "para": "CK1"
+    },
+    {
+      "de": "V1",
+      "para": "CK1"
+    },
+    {
+      "de": "CK1",
+      "para": "CK2",
+      "rotulo": "1 clique"
+    },
+    {
+      "de": "CK2",
+      "para": "OB1",
+      "tracejada": true
+    },
+    {
+      "de": "CK1",
+      "para": "OB1",
+      "rotulo": "sem o kit"
+    },
+    {
+      "de": "OB1",
+      "para": "W1"
+    },
+    {
+      "de": "W1",
+      "para": "CO",
+      "rotulo": "agenda"
+    },
+    {
+      "de": "CO",
+      "para": "CT"
+    },
+    {
+      "de": "B1",
+      "para": "EV"
+    },
+    {
+      "de": "EV",
+      "para": "AU"
+    },
+    {
+      "de": "AU",
+      "para": "CKM",
+      "rotulo": "3ª aula"
+    },
+    {
+      "de": "B1",
+      "para": "WM",
+      "rotulo": "link da bio"
+    },
+    {
+      "de": "WM",
+      "para": "CKM"
+    }
+  ],
+  "funis": [
+    {
+      "numero": 1,
+      "faixa": "A",
+      "titulo": "Avaliação de R$ 97",
+      "explicacao": "Anúncio, sorteio entre quiz e VSL, checkout e WhatsApp.",
+      "etapas": [
+        "A1",
+        "A2",
+        "R1",
+        "Q1",
+        "V1",
+        "CK1",
+        "CK2",
+        "OB1",
+        "W1"
+      ]
+    },
+    {
+      "numero": 2,
+      "faixa": "A",
+      "titulo": "Tratamento de R$ 12.000",
+      "explicacao": "A avaliação presencial vende o tratamento.",
+      "etapas": [
+        "CO",
+        "CT"
+      ]
+    },
+    {
+      "numero": 3,
+      "faixa": "B",
+      "titulo": "Mentoria para dentistas",
+      "explicacao": "Do Instagram às aulas grátis e ao checkout da mentoria.",
+      "etapas": [
+        "B1",
+        "EV",
+        "AU",
+        "WM",
+        "CKM"
+      ]
+    }
+  ],
+  "caminhosDoLead": [
+    {
+      "titulo": "Do anúncio em vídeo até o tratamento",
+      "descricao": "O caminho mais longo: passa pelo sorteio e pelo quiz ou pela VSL.",
+      "etapas": [
+        "A1",
+        "R1",
+        "Q1",
+        "CK1",
+        "CK2",
+        "OB1",
+        "W1",
+        "CO",
+        "CT"
+      ]
+    },
+    {
+      "titulo": "Do anúncio em imagem direto para a avaliação",
+      "descricao": "Sem quiz e sem vídeo.",
+      "etapas": [
+        "A2",
+        "CK1",
+        "OB1",
+        "W1",
+        "CO",
+        "CT"
+      ]
+    },
+    {
+      "titulo": "Do Instagram à mentoria",
+      "descricao": "Aulas grátis e oferta na 3ª noite.",
+      "etapas": [
+        "B1",
+        "EV",
+        "AU",
+        "CKM"
+      ]
+    }
+  ],
+  "portas": [
+    [
+      "1",
+      "Anúncios em vídeo (9 ativos)",
+      "/teste → sorteio 60% quiz / 40% VSL → PagaFácil R$ 97",
+      "CONFIRMADO"
+    ],
+    [
+      "2",
+      "Anúncios em imagem (3 ativos)",
+      "/avaliacao → PagaFácil R$ 97",
+      "CONFIRMADO"
+    ],
+    [
+      "3",
+      "Anúncio \"R$ 97 só esta semana\" (6 parados)",
+      "/avaliacao → PagaFácil R$ 97",
+      "CONFIRMADO parado"
+    ],
+    [
+      "4",
+      "Link da bio do Instagram",
+      "Semana do Consultório Cheio → aulas ao vivo → PagaFácil R$ 1.997",
+      "CONFIRMADO (checkout morto)"
+    ]
+  ],
+  "etapaDaPorta": {
+    "1": "A1",
+    "2": "A2",
+    "3": "A2",
+    "4": "B1"
+  },
+  "cadencia": [
+    [
+      "Dia 0 · instante",
+      "Anúncio → clique em \"Fazer o teste\"",
+      "O link /teste sorteia: 60% vão para o quiz, 40% para a página com a VSL."
+    ],
+    [
+      "Dia 0 · 1 min",
+      "Quiz de 4 perguntas",
+      "Na última tela o quiz pede nome e WhatsApp e mostra o preço da avaliação."
+    ],
+    [
+      "Dia 0 · minutos depois",
+      "Checkout PagaFácil R$ 97",
+      "Depois do pagamento, o kit de clareamento de R$ 147 aparece com 1 clique."
+    ],
+    [
+      "Dia 0 · até 10 min [INFERIDO pela página de obrigado]",
+      "WhatsApp da clínica",
+      "A página de obrigado diz que a equipe chama em até 10 minutos para marcar o horário."
+    ],
+    [
+      "Dia 1 a 7",
+      "Avaliação presencial",
+      "Escaneamento 3D e proposta do Protocolo Sorriso 360 na mesma consulta."
+    ],
+    [
+      "Problema",
+      "Mentoria sem checkout",
+      "O link de pagamento da mentoria devolve \"Produto indisponível\" (404) desde 20/11."
+    ]
+  ],
+  "eventos": [
+    [
+      "Semana do Consultório Cheio",
+      "terças às 20h · 3 aulas ao vivo",
+      "R$ 0",
+      "aulas grátis; a oferta da mentoria aparece na 3ª aula"
+    ],
+    [
+      "Mentoria Consultório Cheio (turma de dezembro)",
+      "início 08/12",
+      "R$ 1.997",
+      "checkout quebrado"
+    ]
+  ],
+  "quem": [
+    [
+      "Dona da audiência",
+      "Dra. Exemplo",
+      "@sorrisoexemplo · 85 mil seguidores · dentista e dona da clínica"
+    ],
+    [
+      "Clínica (funil pago)",
+      "Clínica Sorriso Exemplo",
+      "Vende a avaliação de R$ 97 pela PagaFácil; páginas em sorriso.example.com; tem pixel da Meta: sim"
+    ],
+    [
+      "Mentoria",
+      "Consultório Cheio Exemplo",
+      "Vende a mentoria em grupo de R$ 1.997 para dentistas"
+    ],
+    [
+      "Quem marca a avaliação",
+      "Equipe de agendamento",
+      "3 atendentes no WhatsApp, de segunda a sábado"
+    ]
+  ],
+  "quebrasTecnicas": {
+    "CKM": "checkout da mentoria fora do ar (404)"
+  },
+  "trocasDeNome": [
+    {
+      "de": "Protocolo Sorriso 360",
+      "para": "Tratamento completo (\"Protocolo Sorriso 360\")",
+      "explicacao": "Nome que a clínica dá ao pacote de lentes de contato dental com clareamento. No painel aparece o que ele é."
+    }
+  ]
+}

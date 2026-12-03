@@ -1,0 +1,18 @@
+{
+  "titulo": "Concorrentes que anunciam o mesmo ângulo (\"lentes sem desgaste\")",
+  "fonte": "Biblioteca de Anúncios, busca por palavra (Brasil, todos os status), 20/11/2026",
+  "lista": [
+    ["Clínica Dente Feliz Exemplo", "dentefeliz.example.org/lentes"],
+    ["Odonto Brilho Exemplo", "odontobrilho.example.com/avaliacao-gratis"],
+    ["Instituto Lente Fina Exemplo", "lentefina.example.org/quiz"]
+  ],
+  "nichoTemDados": false,
+  "escalados": {
+    "lista": [
+      { "quem": "Clínica Sorriso Exemplo", "detalhe": "@sorrisoexemplo, 85 mil seguidores", "anuncios": 20, "ativos": 12, "textoAnuncios": "20 anúncios (12 ativos), de 28/10 a 20/11", "destino": "sorriso.example.com/teste e /avaliacao", "estado": "este caso" },
+      { "quem": "Odonto Brilho Exemplo", "detalhe": "rede com 4 unidades", "anuncios": 34, "ativos": 30, "textoAnuncios": "34 anúncios, 30 ativos", "destino": "odontobrilho.example.com/avaliacao-gratis", "estado": "ativo" },
+      { "quem": "Clínica Dente Feliz Exemplo", "detalhe": "1 unidade", "anuncios": 7, "ativos": 2, "textoAnuncios": "7 anúncios, 2 ativos", "destino": "dentefeliz.example.org/lentes", "estado": "ativo" }
+    ],
+    "limite": "O campo \"Pago por\" vem vazio em todos os anúncios lidos. Não dá para saber quem paga cada página."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "resumo": { "total": 1, "ativos": 1 },
+  "criativos": [
+    {
+      "numero": "01",
+      "arquivo": "criativos-anuncios/video-01",
+      "transcricao": "criativos-anuncios/video-01.txt",
+      "imagem": "objetivo-4-funis/screenshots/print-01.png",
+      "gancho": "Primeira frase do anúncio",
+      "ativos": 1
+    }
+  ]
+}

@@ -1,0 +1,1190 @@
+/* =====================================================================
+   QUADRO INFINITO — visual da Versao A (preto, cartoes cinza-chumbo, vermelho da marca, cinzas)
+   montado sobre a Web Awesome Core 3.15.0.
+
+   Regra da casa: cor, espaco, fonte, canto, borda, sombra e tempo vem dos tokens --wa-* da biblioteca.
+   Vermelho so em: item ativo, preco, NOVO/no ar, ascensao, alerta (e a faixa dos post-its, pedido do dono).
+
+   Excecoes declaradas (medidas do DESENHO do quadro, nao do estilo). Moram so aqui, como variaveis:
+   - largura do menu lateral, altura do minimapa e largura da ficha (a biblioteca pede medida real nesses lugares);
+   - o modo "de longe" (nome 50px e preco 46px no mundo, iguais a Versao A);
+   - as posicoes dos cartoes, colunas e faixas, que o programa calcula (quadro.js);
+   - as medidas fixas do desenho no mundo: cartao 320px, miniaturas, ladrilhos de criativo/VSL/print, degraus,
+     marcos da cadencia, barras dos escalados e os riscos da miniatura desenhada (o zoom do quadro escala tudo junto).
+   ===================================================================== */
+
+/* == TEMA (lista de casos) == */
+/* ---------- 1. Tema: a Web Awesome vestida de preto, cinza e UM vermelho ----------
+   UM VERMELHO SO: #E0312B, definido UMA vez (--wa-color-brand-50). Todo token de marca e de perigo que pinta
+   alguma coisa aponta para ele: logo, item ativo do menu, botao principal, aba ativa, selo NOVO e alerta.
+   Os degraus escuros/claros da escala (10, 20, 30, 60, 70) nao pintam nada: so a borda de baixo do botao-tecla
+   usa um vermelho mais fundo (sombra, nao cor). Texto sobre o vermelho = branco (4,52:1). */
+.wa-brand-red{
+  --wa-color-brand-50:#E0312B;                                   /* <- O VERMELHO DA MARCA (unico lugar) */
+  --wa-color-brand-95:#FDECEB; --wa-color-brand-90:#FAD3D1; --wa-color-brand-80:#F4A9A5; --wa-color-brand-70:#F0857F;
+  --wa-color-brand-60:#E85A54; --wa-color-brand-40:#C62828; --wa-color-brand-30:#8E1B17;
+  --wa-color-brand-20:#5A1512; --wa-color-brand-10:#3A1210; --wa-color-brand-05:#2A0E0D; --wa-color-brand:var(--wa-color-brand-50); --wa-color-brand-on:#FFFFFF;
+}
+:where(:root),.wa-dark{
+  --wa-color-neutral-95:#F5F5F5; --wa-color-neutral-90:#E2E2E2; --wa-color-neutral-80:#C4C4C4; --wa-color-neutral-70:#B0B0B0;
+  --wa-color-neutral-60:#A3A3A3; --wa-color-neutral-50:#808080; --wa-color-neutral-40:#6B6B6B; --wa-color-neutral-30:#3A3A3A;
+  --wa-color-neutral-20:#2C2C2C; --wa-color-neutral-10:#1A1A1A; --wa-color-neutral-05:#0F0F0F; --wa-color-neutral:#6B6B6B; --wa-color-neutral-on:#FFFFFF;
+  --wa-font-family-body:'Work Sans',sans-serif;
+  --wa-font-family-heading:'Archivo','Work Sans',sans-serif;   /* era Oswald; Archivo 900 escolhida pelo dono do projeto em 2026-12-02 */
+  --wa-border-radius-scale:.85;
+}
+.wa-dark,.wa-light{
+  /* marca: os tokens semanticos que pintam -> o mesmo vermelho; o fundo "quieto" e neutro (nada de bordo) */
+  --wa-color-brand-fill-loud:var(--wa-color-brand-50); --wa-color-brand-fill-normal:var(--wa-color-brand-50); --wa-color-brand-fill-quiet:var(--wa-color-neutral-fill-quiet);
+  --wa-color-brand-border-loud:var(--wa-color-brand-50); --wa-color-brand-border-normal:var(--wa-color-brand-50); --wa-color-brand-border-quiet:var(--wa-color-brand-50);
+  --wa-color-brand-on-loud:white; --wa-color-brand-on-normal:white; --wa-color-brand-on-quiet:var(--wa-color-text-normal);
+  /* perigo/alerta = o mesmo vermelho da marca (nao existe um segundo vermelho) */
+  --wa-color-danger-fill-loud:var(--wa-color-brand-fill-loud); --wa-color-danger-fill-normal:var(--wa-color-brand-fill-normal); --wa-color-danger-fill-quiet:var(--wa-color-brand-fill-quiet);
+  --wa-color-danger-border-loud:var(--wa-color-brand-border-loud); --wa-color-danger-border-normal:var(--wa-color-brand-border-normal); --wa-color-danger-border-quiet:var(--wa-color-brand-border-quiet);
+  --wa-color-danger-on-loud:var(--wa-color-brand-on-loud); --wa-color-danger-on-normal:var(--wa-color-brand-on-normal); --wa-color-danger-on-quiet:var(--wa-color-brand-on-quiet);
+  --wa-color-focus:var(--wa-color-brand-50); --wa-focus-ring-color:var(--wa-color-brand-50);
+  --wa-form-control-activated-color:var(--wa-color-brand-50);
+  --vermelho-sombra:var(--wa-color-brand-30);   /* so a borda de baixo do botao-tecla vermelho */
+
+  --wa-color-surface-lowered:var(--wa-color-neutral-05);
+  --wa-color-surface-default:var(--wa-color-neutral-10);
+  --wa-color-surface-raised:color-mix(in oklab, var(--wa-color-neutral-10), var(--wa-color-neutral-20));
+  --wa-color-surface-border:var(--wa-color-neutral-20);
+  --wa-color-text-link:var(--wa-color-neutral-80);
+  --wa-tooltip-background-color:var(--wa-color-neutral-fill-normal);
+  --wa-tooltip-content-color:var(--wa-color-text-normal);
+  --wa-tooltip-border-color:var(--wa-color-neutral-border-normal);
+  --wa-tooltip-font-size:var(--wa-font-size-xs);
+  /* pontos do fundo: cinza neutro da escala (neutral-40 #6B6B6B = 3,6:1 sobre o fundo #0F0F0F; antes era a borda #2C2C2C = 1,37:1) */
+  --cor-dos-pontos:var(--wa-color-neutral-40);
+  /* medidas do desenho (excecoes declaradas) */
+  --largura-menu:17rem; --largura-menu-recolhido:4.5rem; --largura-ficha:30rem; --altura-mapa:6.5rem; --largura-mapa:17.5rem;
+  --tamanho-nome-longe:60px; --tamanho-preco-longe:52px;
+  --largura-degrau:500px; --altura-cartao-degrau:330px; --subida-do-degrau:150px;   /* escada de valor */
+  --largura-cartao-legivel:480px; --largura-marco:900px; --largura-caminho:600px; --largura-barras:1180px; --largura-nome-barra:360px;
+  --largura-tile-criativo:240px; --largura-tile-vsl:380px; --largura-cartao-numero:440px; --largura-coluna-diagnostico:560px;
+}
+
+/* ---------- 2. Pagina ---------- */
+*{box-sizing:border-box}
+html,body{min-height:100%;height:100%;margin:0;padding:0;overflow:hidden;background:var(--wa-color-surface-lowered);color:var(--wa-color-text-normal)}
+body{font-family:var(--wa-font-family-body);font-size:var(--wa-font-size-s);line-height:1.45;-webkit-font-smoothing:antialiased}
+::selection{background:var(--wa-color-neutral-fill-normal);color:var(--wa-color-text-normal)}
+wa-icon{flex:none}
+wa-icon.icone{vertical-align:-0.125em}
+:focus-visible{outline:var(--wa-focus-ring);outline-offset:var(--wa-focus-ring-offset)}
+kbd{font-family:var(--wa-font-family-body);font-size:var(--wa-font-size-3xs);font-weight:700;padding:0 var(--wa-space-2xs);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-bottom-width:var(--wa-border-width-m);border-radius:var(--wa-border-radius-s);color:var(--wa-color-text-quiet)}
+
+/* rotulo pequeno em CAIXA ALTA negrito, sempre com icone (DNA ClickFunnels) */
+.rotulo{display:inline-flex;align-items:center;gap:var(--wa-space-2xs);font-size:var(--wa-font-size-2xs);font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--wa-color-text-quiet)}
+.rotulo wa-icon{color:var(--wa-color-neutral-border-loud)}
+
+/* ---------- 3. Botoes estilo ClickFunnels ("tecla" 3D) sobre o wa-button nativo ----------
+   Parte da biblioteca: variant (neutral/brand), appearance (accent, filled-outlined, plain), size (xs a xl), pill.
+   Por cima, so tokens e a parte documentada ::part(button):
+   - repouso: borda de baixo mais escura desenhada por SOMBRA INTERNA (inset) -> o botao parece levantado e nao muda de tamanho;
+   - hover: sobe 1px e clareia um pouco (--wa-button-transform-hover, token da propria biblioteca);
+   - clique (:active): afunda 2px e a borda de baixo some (--wa-button-transform-active + sombra zerada).
+   Tudo e transform/box-shadow: nada empurra os vizinhos. Com "reduzir movimento" a biblioteca ja zera o transform. */
+.wa-dark{
+  --wa-button-transform-hover:translateY(calc(-1 * var(--wa-border-width-s)));
+  --wa-button-transform-active:translateY(calc(2 * var(--wa-border-width-s)));
+  --altura-tecla:calc(4 * var(--wa-border-width-s));
+}
+wa-button{--sombra-tecla:color-mix(in oklab, var(--wa-color-neutral-fill-normal), black 55%)}
+wa-button[variant='brand']{--sombra-tecla:var(--vermelho-sombra)}
+wa-button::part(button){box-shadow:inset 0 calc(-1 * var(--altura-tecla)) 0 var(--sombra-tecla);transition-property:background, border, box-shadow, color, transform, filter}
+/* a biblioteca escurece o fundo no hover/clique; na tecla o fundo fica o mesmo: o hover CLAREIA (brightness) e o clique so afunda */
+wa-button:not([appearance='plain']):not([appearance='outlined']):is(:hover,:active)::part(button){background-color:var(--wa-color-fill-loud, var(--wa-color-neutral-fill-loud))}
+wa-button[appearance='filled-outlined']:is(:hover,:active)::part(button),wa-button[appearance='filled']:is(:hover,:active)::part(button){background-color:var(--wa-color-fill-normal, var(--wa-color-neutral-fill-normal))}
+wa-button:hover::part(button){filter:brightness(1.15)}
+wa-button:active::part(button){box-shadow:inset 0 0 0 var(--sombra-tecla);filter:brightness(.97)}
+/* sem fundo (plain): a tecla so aparece quando o mouse passa (mesmo efeito, sem pintar o menu inteiro) */
+wa-button[appearance='plain']::part(button){box-shadow:none}
+wa-button[appearance='plain']:hover::part(button){box-shadow:inset 0 calc(-1 * var(--altura-tecla)) 0 var(--sombra-tecla)}
+wa-button[appearance='plain']:active::part(button){box-shadow:none}
+/* aba ativa (abas de qualquer wa-tab-group que entrar): o mesmo vermelho */
+wa-tab-group{--indicator-color:var(--wa-color-brand-fill-loud)}
+
+/* ---------- 4. Moldura: wa-page ---------- */
+wa-page.pagina{--menu-width:var(--largura-menu)}
+wa-page.pagina.menu-recolhido{--menu-width:var(--largura-menu-recolhido)}
+wa-page.pagina[view='mobile']{--menu-width:auto}
+wa-page.pagina::part(header){background-color:var(--wa-color-surface-default);border-bottom:var(--wa-border-width-s) solid var(--wa-color-surface-border)}
+wa-page.pagina::part(menu){background-color:var(--wa-color-surface-default);border-right:var(--wa-border-width-s) solid var(--wa-color-surface-border)}
+.cabecalho{flex:1;flex-wrap:nowrap;min-width:0;padding:var(--wa-space-xs) var(--wa-space-m)}
+.cabecalho wa-divider{--spacing:0;height:var(--wa-space-l)}
+.marca{flex-wrap:nowrap}
+.marca .quadrado{width:var(--wa-space-xl);height:var(--wa-space-xl);border-radius:var(--wa-border-radius-m);background:var(--wa-color-brand-fill-loud);display:flex;align-items:center;justify-content:center;color:var(--wa-color-brand-on-loud);font-size:var(--wa-font-size-l)}   /* espiao (user-secret) grande o bastante para ler o chapeu e os oculos */
+.marca .nome-marca{font-family:var(--wa-font-family-heading);font-size:var(--wa-font-size-m);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+/* de quem e o funil: a PESSOA em destaque (Oswald grande, branco), a empresa em segundo plano (cinza) */
+.cabecalho h1.nome-do-caso{display:flex;align-items:baseline;gap:var(--wa-space-s);margin:0;min-width:0;white-space:nowrap;font-weight:400}
+.nome-do-caso .pessoa-do-caso{font-family:var(--wa-font-family-heading);font-size:var(--wa-font-size-2xl);font-weight:var(--wa-font-weight-semibold);text-transform:uppercase;letter-spacing:.03em;line-height:1;color:var(--wa-color-text-normal)}
+.nome-do-caso .empresa-do-caso{font-size:var(--wa-font-size-m);font-weight:600;color:var(--wa-color-text-quiet);overflow:hidden;text-overflow:ellipsis}
+.nome-do-caso .empresa-do-caso:not(:empty)::before{content:'·';margin-right:var(--wa-space-s);color:var(--wa-color-neutral-border-loud)}
+.cabecalho .espaco{flex:1}
+wa-tag.etiqueta-versao{flex:none;color:var(--wa-color-text-quiet)}
+wa-tooltip{--max-width:22rem}
+wa-tooltip::part(body){font-family:var(--wa-font-family-body);line-height:1.4;padding:var(--wa-space-2xs) var(--wa-space-xs)}
+
+/* == FIM TEMA == */
+
+/* ---------- 5. Menu lateral (menu de etapas do ClickFunnels classico) ----------
+   Cada item: wa-button nativo (neutro, sem fundo) com icone no slot start, nome, data e selo de estado (wa-badge).
+   Ativo: o mesmo wa-button com variant="brand" appearance="accent" (o vermelho cheio da marca, texto branco). */
+.menu-lateral{gap:var(--wa-space-3xs)}
+.grupo-menu{margin:var(--wa-space-s) 0 var(--wa-space-2xs) var(--wa-space-xs)}
+.grupo-menu:first-child{margin-top:0}
+.menu-lateral wa-divider.divisoria-menu{--spacing:var(--wa-space-xs);display:none}
+wa-button.item-menu{width:100%;position:relative}
+wa-button.item-menu::part(button){justify-content:flex-start;height:auto;padding-block:var(--wa-space-2xs);text-align:left;white-space:normal;line-height:1.25}
+wa-button.item-menu::part(label){flex:1;min-width:0;display:block}
+wa-button.item-menu::part(start){margin-inline-end:var(--wa-space-xs)}
+.item-menu .nome-item{display:block;font-size:var(--wa-font-size-s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-menu .data-item{display:flex;align-items:center;justify-content:space-between;gap:var(--wa-space-2xs);font-size:var(--wa-font-size-2xs);font-weight:500;color:var(--wa-color-text-quiet);margin-top:var(--wa-space-3xs);white-space:nowrap}
+wa-badge.estado-item{text-transform:uppercase;letter-spacing:.06em;font-size:var(--wa-font-size-3xs);flex:none}
+wa-button.item-menu.nao-pesquisado .nome-item{color:var(--wa-color-text-quiet)}
+.rodape-menu wa-button{width:100%}
+.rodape-menu wa-button::part(button){justify-content:flex-start}
+/* recolhido: so os ladrilhos de icone (o nome continua para o leitor de tela e aparece na dica) */
+wa-page.menu-recolhido .grupo-menu{display:none}
+wa-page.menu-recolhido .menu-lateral wa-divider.divisoria-menu{display:block}
+wa-page.menu-recolhido wa-button.item-menu::part(label),wa-page.menu-recolhido wa-button.item-menu::part(end){display:none}
+wa-page.menu-recolhido wa-button.item-menu::part(start){margin:0;justify-content:center}   /* o icone no centro da caixinha (antes ficava encostado a esquerda: 5,5 px fora do centro) */
+wa-page.menu-recolhido wa-button.item-menu::part(button){justify-content:center;padding-inline:0}
+wa-page.menu-recolhido .rodape-menu wa-button::part(button){justify-content:center}
+wa-page.menu-recolhido .rodape-menu wa-button::part(label){display:none}
+wa-page.menu-recolhido .rodape-menu wa-button::part(start){margin:0;justify-content:center}
+
+wa-page[view='mobile'] .rodape-menu{display:none}
+
+/* ---------- 6. Area do quadro e pecas fixas (dentro do <main>) ---------- */
+main.area-do-quadro{position:relative;padding:0;height:calc(100dvh - var(--header-height, 3.5rem));overflow:hidden}
+.vista{position:absolute;inset:0;overflow:hidden;cursor:grab;outline:none;
+  background-color:var(--wa-color-surface-lowered);background-image:radial-gradient(circle at 0 0,color-mix(in oklab,var(--cor-dos-pontos) var(--pontos-finos,100%),transparent) 1px,transparent 1.4px),radial-gradient(circle at 0 0,var(--cor-dos-pontos) 1.1px,transparent 1.5px)}
+.vista:focus-visible{box-shadow:none;outline:none}   /* sem moldura vermelha em volta do quadro (pedido do dono do projeto) */
+.vista.arrastando{cursor:grabbing}
+.mundo{position:absolute;left:0;top:0;transform-origin:0 0}
+
+/* resposta desta pesquisa: wa-details recolhido numa linha, no alto a esquerda */
+wa-details.painel-resposta{position:absolute;left:var(--wa-space-m);top:var(--wa-space-m);z-index:21;width:20rem;box-shadow:var(--wa-shadow-l);--spacing:var(--wa-space-s)}
+wa-details.painel-resposta::part(details){background-color:var(--wa-color-surface-default)}
+wa-details.painel-resposta::part(content){max-height:calc(100dvh - var(--header-height, 3.5rem) - 9rem);overflow-y:auto;scrollbar-width:thin}
+.painel-resposta .alvo{font-family:var(--wa-font-family-heading);text-transform:uppercase;font-size:var(--wa-font-size-l);line-height:1.1;letter-spacing:.02em}
+.painel-resposta .sub{font-size:var(--wa-font-size-2xs);color:var(--wa-color-text-quiet);margin:var(--wa-space-3xs) 0 var(--wa-space-s)}
+.painel-resposta p{margin:0 0 var(--wa-space-xs);font-size:var(--wa-font-size-xs);line-height:1.5;color:var(--wa-color-neutral-80)}
+.painel-resposta wa-divider{--spacing:var(--wa-space-s);--color:var(--wa-color-surface-border)}
+
+/* grade de numeros com barrinha colorida a esquerda (DNA) */
+.grade-numeros{display:grid;grid-template-columns:1fr 1fr;gap:var(--wa-space-s) var(--wa-space-m)}
+.numero{border-left:var(--wa-border-width-l) solid var(--wa-color-neutral-border-loud);padding:var(--wa-space-3xs) 0 var(--wa-space-3xs) var(--wa-space-xs);min-width:0}
+.numero .valor{font-size:var(--wa-font-size-m);font-weight:700;line-height:1.2;color:var(--wa-color-text-normal);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.numero .valor small{font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet)}
+.numero .nome-numero{font-size:var(--wa-font-size-2xs);font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--wa-color-text-quiet);margin-top:var(--wa-space-3xs)}
+.numero.preco{border-left-color:var(--wa-color-text-normal)}
+.numero.alerta{border-left-color:var(--wa-color-brand-fill-loud)}
+.grade-numeros.um{grid-template-columns:1fr}
+.numero .valor.quieto{color:var(--wa-color-text-quiet)}
+.numero.confirmado{border-left-color:var(--wa-color-text-normal)}
+.numero.inferido{border-left-color:var(--wa-color-text-quiet);border-left-style:dashed}
+.numero.apagado{border-left-color:var(--wa-color-surface-border)}
+.painel-resposta .grade-numeros .valor{font-family:var(--wa-font-family-heading);font-weight:var(--wa-font-weight-normal);font-size:var(--wa-font-size-xl);letter-spacing:.01em}
+
+/* minimapa + zoom: wa-card no canto de baixo a direita */
+wa-card.minimapa{position:absolute;right:var(--wa-space-m);bottom:var(--wa-space-m);z-index:21;width:var(--largura-mapa);box-shadow:var(--wa-shadow-l)}
+wa-card.minimapa::part(body){padding:var(--wa-space-s)}
+.quadro-mapa{position:relative;height:var(--altura-mapa);background:var(--wa-color-surface-lowered);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);overflow:hidden;cursor:pointer;margin-top:var(--wa-space-xs)}
+.quadro-mapa .bloco{position:absolute;background:var(--wa-color-neutral-border-normal);border-radius:var(--wa-border-radius-s)}
+.quadro-mapa .bloco.regiao{background:transparent;border:var(--wa-border-width-s) solid var(--wa-color-surface-border)}
+.quadro-mapa .bloco.fase{background:var(--wa-color-surface-raised);border-radius:0}
+.quadro-mapa .bloco.alerta{background:var(--wa-color-brand-fill-loud)}
+.quadro-mapa .bloco.ascensao{background:var(--wa-color-text-normal)}
+.quadro-mapa .janela-vista{position:absolute;border:var(--wa-border-width-m) solid var(--wa-color-brand-fill-loud);background:transparent;border-radius:var(--wa-border-radius-s);pointer-events:none}
+.minimapa .cabeca-mapa{gap:var(--wa-space-xs)}
+wa-card.minimapa.recolhido :is(.quadro-mapa,.proximo-quadro,.atalhos){display:none}
+.minimapa .zoom{margin-top:var(--wa-space-xs);flex-wrap:nowrap}
+.minimapa .valor-zoom{flex:1;text-align:center;font-size:var(--wa-font-size-xs);font-weight:700;color:var(--wa-color-text-normal);letter-spacing:.04em;line-height:1.2}
+.minimapa .valor-zoom small{display:block;font-size:var(--wa-font-size-3xs);letter-spacing:.1em;color:var(--wa-color-text-quiet);text-transform:uppercase}
+.minimapa .acoes-vista{margin-top:var(--wa-space-xs)}
+/* Inicio (curto) + Enquadrar tudo (principal): duas teclas separadas, cada uma com a base 3D inteira, sem cortar */
+.minimapa .acoes-vista{display:grid;grid-template-columns:auto 1fr;gap:var(--wa-space-xs);padding-bottom:var(--wa-space-3xs)}
+.minimapa .acoes-vista wa-button{min-width:0;width:100%}
+.minimapa .acoes-vista wa-button::part(button){padding-inline:var(--wa-space-s);justify-content:center;font-size:var(--wa-font-size-xs);white-space:nowrap}
+.minimapa .proximo-quadro{margin-top:var(--wa-space-xs);font-size:var(--wa-font-size-2xs);color:var(--wa-color-text-quiet);text-align:center;min-height:var(--wa-space-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.minimapa .proximo-quadro b{color:var(--wa-color-text-normal);font-weight:600}
+.minimapa .atalhos{margin-top:var(--wa-space-2xs);font-size:var(--wa-font-size-3xs);color:var(--wa-color-text-quiet);text-align:center}
+
+/* ---------- 7. Mosaico (bento): cada regiao e um bloco wa-card ----------
+   ESCALA HARMONICA (de longe): titulo do bloco 4xl, titulo do funil 3xl, nome da fase 2xl, nome do cartao 50px.
+   Cada um cresce com --s ate um teto proprio (bloco 2,2x, funil 1,7x, fase 2x): a 12% o titulo do bloco fica
+   ~2x o nome do cartao, nunca 5x. O conteudo do bloco some de longe (fica titulo + numero-chave); nos funis ele fica. */
+.regiao{position:absolute;width:max-content}
+.regiao > wa-card.bloco-mosaico{display:block;width:100%;height:100%;--spacing:var(--wa-space-3xl);background-color:color-mix(in oklab, color-mix(in oklab, var(--wa-color-surface-lowered), var(--wa-color-surface-default)) var(--opacidade-bloco,72%), transparent);border-radius:var(--wa-border-radius-xl)}
+.titulo-regiao{position:relative;max-width:64rem;margin-bottom:var(--wa-space-2xl)}
+.cabeca-titulo{width:max-content;max-width:64rem;transform-origin:0 0;transform:scale(clamp(1, var(--s,1), var(--escala-longe,2.2)))}
+.titulo-regiao .sobretitulo{display:flex;align-items:center;gap:var(--wa-space-s);color:var(--wa-color-text-quiet);font-size:var(--wa-font-size-xl);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.ladrilho-icone{display:inline-flex;align-items:center;justify-content:center;width:calc(2 * var(--wa-font-size-l));height:calc(2 * var(--wa-font-size-l));border-radius:var(--wa-border-radius-l);background:var(--wa-color-surface-default);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);color:var(--wa-color-text-normal);font-size:var(--wa-font-size-l)}
+.titulo-regiao h2{font-family:var(--wa-font-family-heading);text-transform:uppercase;font-weight:var(--wa-font-weight-semibold);font-size:var(--wa-font-size-4xl);line-height:1.02;margin:var(--wa-space-s) 0 0;letter-spacing:.01em}
+.numero-chave{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--wa-space-s);margin-top:var(--wa-space-xs);font-size:var(--wa-font-size-xl);color:var(--wa-color-text-quiet);font-weight:600}
+.numero-chave b{font-family:var(--wa-font-family-heading);font-size:var(--wa-font-size-3xl);font-weight:700;color:var(--wa-color-text-normal);line-height:1}
+.numero-chave .item-chave.alerta b{color:var(--wa-color-brand-fill-loud)}   /* numero grande (39px+ negrito): 3:1 de letra grande */
+.numero-chave .separador-chave{color:var(--wa-color-text-quiet)}
+.titulo-regiao p{margin:var(--wa-space-s) 0 0;color:var(--wa-color-text-quiet);font-size:var(--wa-font-size-xl);line-height:1.45}
+.titulo-regiao.vazio-titulo h2{color:var(--wa-color-text-quiet)}
+/* DOIS RELOGIOS DE ZOOM. Os funis trocam de camada entre 34% e 30% (--t). Os blocos do mosaico tem o proprio:
+   dentro de cada bloco o --t passa a valer --t-blocos (de 18% a 15%), entao todas as regras com --t (post-its,
+   frases da escada, conteudo) seguem o relogio do bloco sem regra repetida.
+   Abaixo de 15%: cabecalho e conteudo do bloco somem e entra a PLACA DE LONGE (titulo grande + numero-chave).
+   De 15% a 18%: a placa sai e o bloco aparece inteiro (titulo normal, cartoes, faixas, miniaturas, listas). */
+.regiao:not(.fica-de-longe){--t:var(--t-blocos,0)}
+.regiao:not(.fica-de-longe) :is(.titulo-regiao,.conteudo-bloco){opacity:clamp(0, (.55 - var(--t,0)) / .55, 1)}
+/* (a placa sai na primeira metade da troca e o bloco entra na segunda: os dois quase nunca aparecem um por cima do outro) */
+.mundo.so-longe-blocos .regiao:not(.fica-de-longe) :is(.titulo-regiao,.conteudo-bloco){visibility:hidden}
+.regiao:not(.fica-de-longe) .anotacao > wa-icon[slot='icon']{transform:none}   /* post-it de bloco: o icone nao cresce por cima do texto */
+/* placa de longe: letra de --letra-placa NA TELA (cresce no mundo conforme afasta), ate o maximo que cabe no bloco
+   (--maximo-placa, medido pelo programa: titulo + numero-chave inteiros, quebrando linha) */
+.placa-de-longe{--letra-placa:34px;display:none;position:absolute;inset:0;padding:var(--wa-space-3xl);overflow:hidden;pointer-events:none;
+  font-size:min(calc(var(--letra-placa) / var(--zoom,1)), var(--maximo-placa,200px));opacity:clamp(0, (var(--t,0) - .45) / .55, 1);color:var(--wa-color-text-normal)}
+.mundo.mostra-longe-blocos .regiao:not(.fica-de-longe) > .placa-de-longe,.placa-de-longe.medindo-placa{display:block}
+.placa-de-longe.medindo-placa{visibility:hidden}
+.miolo-placa{display:flex;flex-direction:column;gap:.14em;max-width:100%}
+.sobretitulo-placa{display:flex;align-items:center;gap:.3em;min-width:0;max-width:100%;font-size:.36em;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--wa-color-text-quiet);line-height:1.2}
+.sobretitulo-placa wa-icon{color:var(--wa-color-text-quiet)}
+.sobretitulo-placa > span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.titulo-placa{font-family:var(--wa-font-family-heading);font-weight:var(--wa-font-weight-semibold);text-transform:uppercase;line-height:1.02;letter-spacing:.01em;text-wrap:balance;overflow-wrap:normal}
+.numeros-placa{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.35em;row-gap:.05em;font-size:.42em;font-weight:600;color:var(--wa-color-text-quiet);line-height:1.15}
+.numeros-placa b{font-family:var(--wa-font-family-heading);font-size:1.5em;font-weight:700;color:var(--wa-color-text-normal)}
+.numeros-placa .item-chave.alerta b{color:var(--wa-color-brand-fill-loud)}
+
+/* ---------- 8. Funis: linha do tempo de fases, cartoes, pilhas de sorteio, linhas ---------- */
+.camada-linhas{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.camada-linhas path{fill:none;stroke:var(--wa-color-neutral-border-loud);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.camada-linhas path.inferida{stroke-dasharray:5 5}
+.camada-linhas path.vermelha{stroke:var(--wa-color-text-quiet);stroke-width:2.4}   /* ascensao: mesma cor das linhas, so mais grossa (o selo diz o que e) */
+.camada-linhas circle{fill:var(--wa-color-neutral-border-loud)}
+.camada-linhas circle.vermelha{fill:var(--wa-color-text-quiet)}
+.camada-linhas circle{r:calc(3.6px * clamp(1, var(--s,1), 2.5))}
+.separador-de-funis{position:absolute;width:0;border-left:calc(var(--wa-border-width-s) / var(--zoom,1)) dashed var(--wa-color-neutral-border-loud);pointer-events:none}
+
+/* trilho de fases: uma linha no alto do funil; cada fase tem um marcador numerado (wa-badge) e um painel embaixo */
+.trilho-fases{position:absolute;height:0;border-top:calc(var(--wa-border-width-m) / min(var(--zoom,1), 1)) solid var(--wa-color-neutral-border-loud);pointer-events:none}
+.faixa-fase{position:absolute;pointer-events:none;background:color-mix(in oklab, var(--wa-color-surface-lowered) var(--opacidade-faixa,50%), transparent);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-xl)}
+.cabeca-fase{position:absolute;left:var(--wa-space-l);top:calc(-1 * var(--wa-font-size-xl));display:flex;flex-direction:column;align-items:flex-start;gap:var(--wa-space-xs);transform-origin:0 0;transform:scale(clamp(1, var(--s,1), var(--escala-fase,2)))}
+wa-badge.marcador-fase{font-size:var(--wa-font-size-xl);font-weight:700}
+wa-badge.marcador-fase::part(badge){display:flex;min-width:calc(2 * var(--wa-font-size-xl));justify-content:center;align-items:center}
+.nome-fase{font-family:var(--wa-font-family-heading);font-weight:var(--wa-font-weight-semibold);text-transform:uppercase;letter-spacing:.05em;line-height:1;white-space:nowrap;font-size:var(--wa-font-size-2xl);color:var(--wa-color-text-normal)}
+.nome-fase small{display:inline-block;margin-left:var(--wa-space-s);font-family:var(--wa-font-family-body);text-transform:none;letter-spacing:0;font-weight:600;font-size:var(--wa-font-size-xl);color:var(--wa-color-text-quiet)}
+
+.titulo-funil{position:absolute;width:max-content;transform-origin:0 0}
+.titulo-funil .numero-funil{display:inline-flex;align-items:center;gap:var(--wa-space-s);font-size:var(--wa-font-size-l);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+wa-badge.numero-do-funil{font-size:var(--wa-font-size-l);text-transform:uppercase;letter-spacing:.08em}
+.titulo-funil .faixa{color:var(--wa-color-text-quiet);font-weight:700}
+.titulo-funil h3{font-family:var(--wa-font-family-heading);text-transform:uppercase;font-weight:var(--wa-font-weight-semibold);font-size:var(--wa-font-size-3xl);line-height:1.05;margin:var(--wa-space-xs) 0 0;letter-spacing:.01em}
+.titulo-funil p{margin:var(--wa-space-xs) 0 0;color:var(--wa-color-text-quiet);font-size:var(--wa-font-size-l)}
+.titulo-funil{transform:scale(clamp(1, var(--s,1), 1.7))}
+
+/* cartao de pagina: miniatura no topo, nome + endereco, grade de numeros (DNA) */
+/* cartao de pagina: um <div> so posiciona (o programa calcula onde); cada camada e um wa-card nativo */
+.cartao-pagina{position:absolute;width:360px;cursor:pointer;border-radius:var(--wa-panel-border-radius)}
+.camada > wa-card{flex:1;min-height:0;overflow:hidden;transition:border-color var(--wa-transition-normal)}
+.camada > wa-card::part(body){flex:1}
+.cartao-pagina:hover > .camada > wa-card{border-color:var(--wa-color-neutral-border-normal)}
+.cartao-pagina:focus-visible{outline:var(--wa-focus-ring);outline-offset:var(--wa-space-2xs)}
+.cartao-pagina.selecionado > .camada > wa-card{border-color:var(--wa-color-brand-border-loud)}
+.cartao-pagina.quebrada > .camada > wa-card{border-color:var(--wa-color-danger-border-loud)}
+.cartao-pagina.parada > .camada > wa-card{border-style:dashed}
+.camada{position:absolute;inset:0;display:flex;flex-direction:column}
+/* as 3 camadas do cartao tem a mesma altura e ficam uma em cima da outra: na troca de nivel elas se cruzam (fade),
+   nunca cortam. --t vai de 0 a 1 entre 34% e 30% de zoom (meio -> longe); --tp vai de 0 a 1 entre 81% e 89% (meio -> perto). */
+.camada-meio{opacity:calc(clamp(0, 1 - var(--t,0) / .6, 1) * clamp(0, 1 - var(--tp,0) / .6, 1))}
+.camada-perto{opacity:clamp(0, (var(--tp,0) - .4) / .6, 1);pointer-events:none}
+.camada-longe{opacity:clamp(0, (var(--t,0) - .4) / .6, 1);pointer-events:none}
+/* (a que sai some na primeira parte da faixa e a que entra aparece na segunda: quase nao ficam as duas por cima) */
+.camada-perto,.camada-longe{display:none}
+.mundo.mostra-perto .cartao-pagina .camada-perto,.mundo.mostra-longe .cartao-pagina .camada-longe{display:flex}
+.mundo.so-perto .cartao-pagina .camada-meio,.mundo.so-longe .cartao-pagina .camada-meio{display:none}
+.medindo .camada{position:static}
+.medindo .camada-perto{display:flex}
+
+.miniatura{position:relative;min-height:150px;background:var(--wa-color-surface-lowered);overflow:hidden}
+/* no cartao do meio a miniatura (slot media) cresce e ocupa a altura que sobra; o corpo fica do tamanho do texto */
+.camada-meio wa-card::part(media){flex:1 0 auto}
+.camada-meio wa-card::part(body){flex:none}
+.miniatura wa-lightbox,.miniatura wa-lightbox-item{display:block;height:100%}
+.miniatura wa-lightbox{position:absolute;inset:0}
+.miniatura wa-lightbox-item::part(trigger){display:block;height:100%}
+.miniatura img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;-webkit-user-drag:none;user-select:none}
+.miniatura wa-badge.contagem-midia{position:absolute;right:var(--wa-space-xs);bottom:var(--wa-space-xs);pointer-events:none;text-transform:uppercase;letter-spacing:.06em}
+.miniatura.desenhada{padding:var(--wa-space-l) var(--wa-space-m) var(--wa-space-xl);display:flex;flex-direction:column;justify-content:center}
+.miniatura.desenhada::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--wa-space-s);background:var(--wa-color-surface-raised);border-bottom:var(--wa-border-width-s) solid var(--wa-color-surface-border)}
+.legenda-captura{position:absolute;right:var(--wa-space-xs);bottom:var(--wa-space-xs);font-size:var(--wa-font-size-2xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--wa-color-neutral-border-loud)}
+/* pecas do desenho da miniatura (sem print) */
+.mb{background:var(--wa-color-surface-raised);border-radius:var(--wa-border-radius-s);height:6px;margin:0 auto var(--wa-space-2xs);width:var(--w,60%)}
+.mb.claro{background:var(--wa-color-surface-border)}.mb.titulo{height:9px;background:var(--wa-color-neutral-border-normal)}
+.mb.forte{background:var(--wa-color-neutral-border-normal);height:12px}
+.mvideo{background:var(--wa-color-surface-lowered);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-s);height:46px;width:74%;margin:0 auto var(--wa-space-2xs);display:flex;align-items:center;justify-content:center;color:var(--wa-color-neutral-border-normal);font-size:var(--wa-font-size-m)}
+.mlinha{display:flex;gap:var(--wa-space-2xs)}.mcol{flex:1}
+.mcaixa{background:var(--wa-color-surface-raised);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-s);padding:var(--wa-space-2xs)}
+.mgrade{display:grid;gap:var(--wa-space-2xs);grid-template-columns:repeat(var(--colunas,4),1fr);width:var(--w,100%);margin:0 auto}
+.mbolha{height:11px;border-radius:var(--wa-border-radius-pill);background:var(--wa-color-surface-raised);margin-bottom:var(--wa-space-2xs);width:var(--w,60%)}
+.mbolha.direita{background:var(--wa-color-surface-border);margin-left:auto}
+.m-icone-grande{display:flex;align-items:center;justify-content:center;gap:var(--wa-space-m);height:86px;color:var(--wa-color-neutral-border-normal);font-size:var(--wa-font-size-2xl)}
+.m-perfil{display:flex;gap:var(--wa-space-xs);align-items:center;width:80%;margin:0 auto var(--wa-space-xs)}
+.m-perfil .bola{width:34px;height:34px;border-radius:50%;background:var(--wa-color-surface-border);flex:none}
+.m-perfil .col{flex:1}
+
+.cabecalho-cartao{display:flex;justify-content:space-between;align-items:center;gap:var(--wa-space-xs)}
+.cabecalho-cartao .rotulo{font-size:var(--wa-font-size-s)}
+.cabecalho-cartao .espaco{flex:1}
+wa-badge.selo{text-transform:uppercase;letter-spacing:.1em}
+.cabecalho-cartao wa-badge.selo{font-size:var(--wa-font-size-s)}   /* a biblioteca dimensiona o selo pela letra do elemento */
+.nome-cartao{font-size:var(--wa-font-size-l);font-weight:700;line-height:1.2;margin:0 0 var(--wa-space-2xs);color:var(--wa-color-text-normal);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.endereco-cartao{display:flex;align-items:center;gap:var(--wa-space-2xs);font-size:var(--wa-font-size-m);color:var(--wa-color-text-quiet);overflow:hidden;white-space:nowrap}
+.endereco-cartao span{overflow:hidden;text-overflow:ellipsis}
+.endereco-cartao wa-icon{font-size:var(--wa-font-size-2xs);color:var(--wa-color-neutral-border-loud)}
+.resumo-cartao{font-size:var(--wa-font-size-s);color:var(--wa-color-neutral-80);margin:0 0 var(--wa-space-s);line-height:1.45}
+.fichas{display:flex;flex-wrap:wrap;gap:var(--wa-space-2xs);margin:0 0 var(--wa-space-s)}
+wa-tag.ficha{color:var(--wa-color-text-quiet)}
+.barra-video{position:relative;height:6px;border-radius:var(--wa-border-radius-s);background:var(--wa-color-surface-border);margin:var(--wa-space-s) 0 var(--wa-space-2xs)}
+.barra-video i{position:absolute;top:-5px;width:4px;height:16px;border-radius:var(--wa-border-radius-s);background:var(--wa-color-text-normal);left:var(--ponto,0)}
+.legenda-video{display:flex;justify-content:space-between;font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet)}
+.legenda-video b{color:var(--wa-color-text-normal)}
+.cartao-pagina .numero .valor{font-family:var(--wa-font-family-heading);font-weight:var(--wa-font-weight-normal);font-size:var(--wa-font-size-l);letter-spacing:.01em}
+
+.perto-titulo{font-size:var(--wa-font-size-m);font-weight:700;line-height:1.3;margin:var(--wa-space-2xs) 0 var(--wa-space-s)}
+.tabela-promessa{display:grid;grid-template-columns:6.5rem 1fr;border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-m);overflow:hidden}
+.tabela-promessa div{padding:var(--wa-space-xs) var(--wa-space-s);font-size:var(--wa-font-size-s);line-height:1.42;border-top:var(--wa-border-width-s) solid var(--wa-color-surface-border)}
+.tabela-promessa div:nth-child(-n+2){border-top:0}
+.tabela-promessa .chave{background:var(--wa-color-surface-raised);font-size:var(--wa-font-size-2xs);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--wa-color-text-quiet);border-left:var(--wa-border-width-l) solid var(--wa-color-neutral-border-loud)}
+.frase-literal{margin:var(--wa-space-s) 0 0;background:var(--wa-color-surface-raised);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-left:var(--wa-border-width-l) solid var(--wa-color-neutral-border-loud);border-radius:var(--wa-border-radius-m);padding:var(--wa-space-xs) var(--wa-space-s)}
+.frase-literal p{margin:0 0 var(--wa-space-2xs);font-size:var(--wa-font-size-m);font-weight:600;line-height:1.38}
+.frase-literal cite{font-style:normal;font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet)}
+
+.camada-longe wa-card::part(body){display:grid;align-content:center}
+.camada-longe .preco-distante{margin-top:var(--wa-space-s)}
+.nome-distante{font-family:var(--wa-font-family-heading);text-transform:uppercase;font-size:var(--tamanho-nome-longe);line-height:1.02;color:var(--wa-color-text-normal);overflow-wrap:anywhere}
+.preco-distante{font-family:var(--wa-font-family-heading);font-size:var(--tamanho-preco-longe);color:var(--wa-color-text-quiet);line-height:1}
+
+/* pilulas: ascensao = wa-badge neutro (o selo diz "Ascensao"), rotulo da ligacao = wa-badge neutro */
+.no-pilula{position:absolute;display:flex;justify-content:center}
+.pilula{white-space:nowrap}
+wa-badge.pilula-ascensao{font-size:var(--wa-font-size-m)}
+wa-badge.pilula-ramo{position:absolute;font-size:var(--wa-font-size-s)}
+wa-badge.pilula-ramo.longo{width:min-content;max-width:calc(var(--wa-font-size-xl) * 6)}
+wa-badge.pilula-ramo.longo::part(badge){white-space:normal;text-align:center}
+/* de longe a pilula troca o texto inteiro por um curto (as duas se cruzam) e a curta cresce aos poucos */
+.no-pilula > .pilula{opacity:clamp(0, 1 - var(--t,0) / .6, 1)}
+.no-pilula > .pilula.curta{position:absolute;left:50%;top:50%;opacity:clamp(0, (var(--t,0) - .4) / .6, 1);pointer-events:none;transform:translate(-50%,-50%) scale(clamp(1, var(--s,1), var(--maximo,3)))}
+.pilula-ramo{transform:translate(-50%,-50%) scale(clamp(1, var(--s,1), var(--escala-longe,2)))}
+.pilula-ramo.some-de-longe{opacity:calc(1 - var(--t,0))}
+
+/* sorteio de pagina = PILHA DE CARTOES: a variante da frente (numero grande + barra) e as de tras como abas empilhadas */
+.cartao-pilha .camada-meio{opacity:clamp(0, 1 - var(--t,0) / .6, 1)}
+.mundo.so-perto .cartao-pilha .camada-meio{display:flex}
+wa-card.pilha-sorteio{--spacing:var(--wa-space-m)}
+wa-card.pilha-sorteio.parada{border-style:dashed}
+.pilha{position:relative;margin-top:var(--wa-space-s)}
+wa-card.variante-frente{position:relative;z-index:2;--spacing:var(--wa-space-s);background-color:var(--wa-color-surface-raised);box-shadow:var(--wa-shadow-m);transition:transform var(--wa-transition-normal)}
+.linha-variante{display:flex;justify-content:space-between;align-items:baseline;gap:var(--wa-space-xs)}
+.nome-variante{font-size:var(--wa-font-size-m);font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pct{font-family:var(--wa-font-family-heading);font-weight:700;line-height:1;color:var(--wa-color-text-normal)}
+wa-card.variante-frente .pct{font-size:var(--wa-font-size-3xl)}
+wa-card.variante-frente wa-progress-bar{--track-height:var(--wa-space-xs);--track-color:var(--wa-color-surface-border);--indicator-color:var(--wa-color-text-normal);margin-top:var(--wa-space-xs)}
+.variante-atras{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:baseline;gap:var(--wa-space-xs);
+  margin:calc(-1 * var(--wa-border-width-s)) calc(var(--atras) * var(--wa-space-2xs)) 0;padding:var(--wa-space-2xs) var(--wa-space-s);
+  background:var(--wa-color-surface-default);border:var(--wa-border-width-s) solid var(--wa-color-neutral-border-normal);border-top:0;border-radius:0 0 var(--wa-border-radius-m) var(--wa-border-radius-m);transition:transform var(--wa-transition-normal)}
+.variante-atras .nome-variante{font-size:var(--wa-font-size-s)}
+.variante-atras .pct{font-size:var(--wa-font-size-xl)}
+/* no mouse o leque abre um pouco (so transform: nada empurra os vizinhos) */
+@media (prefers-reduced-motion: no-preference){
+  .cartao-pilha:hover .variante-atras{transform:translateY(calc(var(--atras) * var(--wa-space-3xs)))}
+}
+.preco-distante.neutro{color:var(--wa-color-text-normal)}
+
+/* ---------- 9. Post-its (anotacoes da IA): wa-callout nativo (neutro; danger para promessa quebrada) ---------- */
+wa-callout.anotacao{width:100%}
+.anotacao > wa-icon[slot='icon']{transform-origin:0 0;transform:scale(clamp(1, var(--s,1), 4))}
+.anotacao .tipo-anotacao{font-size:var(--wa-font-size-xs);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:var(--wa-space-2xs)}
+.anotacao b{font-weight:700}
+.anotacao p{margin:0;font-size:var(--wa-font-size-l);line-height:1.35}
+.anotacao .fonte{margin-top:var(--wa-space-xs);font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet)}
+
+.anotacao p,.anotacao .texto-tipo{opacity:calc(1 - var(--t,0))}
+
+/* ---------- 10. Regioes de material ---------- */
+.linha-regiao{display:flex;gap:var(--wa-space-4xl);align-items:flex-start}
+.linha-regiao.estreita{gap:var(--wa-space-2xl)}
+.coluna-notas{display:flex;flex-direction:column;gap:var(--wa-space-l);width:22rem;flex:none}
+.coluna-diagnostico{width:22rem}
+.coluna-diagnostico .coluna-notas{margin-top:var(--wa-space-s)}
+.subtitulo-regiao{font-family:var(--wa-font-family-heading);text-transform:uppercase;font-size:var(--wa-font-size-xl);font-weight:var(--wa-font-weight-semibold);letter-spacing:.02em;margin:0 0 var(--wa-space-2xs)}
+.descricao-regiao{color:var(--wa-color-text-quiet);font-size:var(--wa-font-size-s);margin:var(--wa-space-m) 0 0;max-width:48rem}
+
+/* galerias com tela cheia (wa-lightbox) */
+wa-lightbox{display:block;--backdrop-color:color-mix(in oklab, var(--wa-color-surface-lowered) 95%, transparent);--controls-background:color-mix(in oklab, var(--wa-color-surface-default) 75%, transparent);--controls-color:var(--wa-color-text-normal)}
+/* tela cheia com a mesma cara da versao Shoelace: barra no topo (contador grande + nome), "Fechar" escrito,
+   "Anterior" / "Proximo" como teclas 3D centradas embaixo; a legenda de baixo da biblioteca sai (o nome ja esta no topo) */
+wa-lightbox::part(caption){display:none}
+wa-lightbox::part(toolbar){background:var(--wa-color-surface-default);border-bottom:var(--wa-border-width-s) solid var(--wa-color-surface-border);padding:var(--wa-space-s) var(--wa-space-l);gap:var(--wa-space-l)}
+wa-lightbox::part(counter){order:-2;padding:0;background:none;border-radius:0;font-family:var(--wa-font-family-heading);font-size:var(--wa-font-size-2xl);line-height:1;color:var(--wa-color-text-normal)}
+wa-lightbox .tc-legenda{order:-1;flex:1;min-width:0;font-size:var(--wa-font-size-m);color:var(--wa-color-text-quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+wa-lightbox::part(close-button),wa-lightbox::part(navigation-button),wa-lightbox::part(zoom-button){width:auto;height:auto;border-radius:var(--wa-border-radius-m);border:var(--wa-border-width-s) solid var(--wa-color-neutral-border-normal);background:var(--wa-color-neutral-fill-normal);color:var(--wa-color-text-normal);padding:var(--wa-space-xs) var(--wa-space-m) calc(var(--wa-space-xs) + var(--altura-tecla));box-shadow:inset 0 calc(-1 * var(--altura-tecla)) 0 color-mix(in oklab, var(--wa-color-neutral-fill-normal), black 55%);font:600 var(--wa-font-size-s)/1 var(--wa-font-family-body);transition:transform var(--wa-transition-fast), filter var(--wa-transition-fast)}
+wa-lightbox::part(close-button):hover,wa-lightbox::part(navigation-button):hover,wa-lightbox::part(zoom-button):hover{filter:brightness(1.15);transform:translateY(calc(-1 * var(--wa-border-width-s)))}
+wa-lightbox::part(close-button):active,wa-lightbox::part(navigation-button):active,wa-lightbox::part(zoom-button):active{box-shadow:none;padding-bottom:var(--wa-space-xs);transform:translateY(calc(2 * var(--wa-border-width-s)))}
+wa-lightbox::part(navigation-button){position:fixed;top:auto;bottom:var(--wa-space-l);margin:0;padding-inline:var(--wa-space-l)}
+wa-lightbox::part(navigation-button-previous){left:auto;right:calc(50% + var(--wa-space-xs))}
+wa-lightbox::part(navigation-button-next){right:auto;left:calc(50% + var(--wa-space-xs))}
+wa-lightbox::part(zoom-button){display:none}
+wa-lightbox .tc-zoom{display:inline-flex;align-items:center;gap:var(--wa-space-xs)}
+wa-lightbox .tc-zoom[hidden]{display:none}
+wa-lightbox .tc-zoom-valor{min-width:4.5ch;text-align:center;font:600 var(--wa-font-size-s)/1 var(--wa-font-family-body);color:var(--wa-color-text-normal);font-variant-numeric:tabular-nums}
+wa-lightbox .tc-tecla{display:inline-flex;align-items:center;gap:var(--wa-space-xs);white-space:nowrap;cursor:pointer;border-radius:var(--wa-border-radius-m);border:var(--wa-border-width-s) solid var(--wa-color-neutral-border-normal);background:var(--wa-color-neutral-fill-normal);color:var(--wa-color-text-normal);padding:var(--wa-space-xs) var(--wa-space-m) calc(var(--wa-space-xs) + var(--altura-tecla));box-shadow:inset 0 calc(-1 * var(--altura-tecla)) 0 color-mix(in oklab, var(--wa-color-neutral-fill-normal), black 55%);font:600 var(--wa-font-size-s)/1 var(--wa-font-family-body);transition:transform var(--wa-transition-fast), filter var(--wa-transition-fast)}
+wa-lightbox .tc-tecla:hover:not(:disabled){filter:brightness(1.15);transform:translateY(calc(-1 * var(--wa-border-width-s)))}
+wa-lightbox .tc-tecla:active:not(:disabled){box-shadow:none;padding-bottom:var(--wa-space-xs);transform:translateY(calc(2 * var(--wa-border-width-s)))}
+wa-lightbox .tc-tecla:disabled{opacity:.4;cursor:default}
+wa-lightbox::part(slide){padding-bottom:calc(var(--wa-space-l) * 2 + 3rem)}
+.tc-fechar,.tc-seta{display:inline-flex;align-items:center;gap:var(--wa-space-xs);white-space:nowrap}
+wa-lightbox-item img{-webkit-user-drag:none;user-select:none}
+wa-lightbox-item::part(play-button){background:color-mix(in oklab, var(--wa-color-surface-lowered) 80%, transparent);color:var(--wa-color-text-normal);border:var(--wa-border-width-s) solid var(--wa-color-neutral-border-normal)}
+.galeria{display:grid;gap:var(--wa-space-l)}
+.galeria-criativos{grid-template-columns:repeat(7,190px)}
+.galeria-vsls{grid-template-columns:repeat(4,250px)}
+wa-card.tile{--spacing:var(--wa-space-s);overflow:hidden}
+.tile .midia{position:relative;background:var(--wa-color-surface-lowered)}
+.tile .midia img{display:block;width:100%;object-fit:cover;object-position:top center}
+.tile-criativo .midia img{height:300px}
+.tile-vsl .midia img{height:250px}
+.tile .linha-topo{display:flex;align-items:center;justify-content:space-between;gap:var(--wa-space-xs)}
+.tile .linha-topo.inicio{justify-content:flex-start;flex-wrap:wrap}
+.tile .titulo-tile{font-family:var(--wa-font-family-heading);text-transform:uppercase;font-size:var(--wa-font-size-xl);letter-spacing:.02em;line-height:1.1}
+.tile .duracao{font-size:var(--wa-font-size-s);font-weight:700;color:var(--wa-color-text-quiet)}
+.tile .gancho{margin:var(--wa-space-xs) 0 0;font-size:var(--wa-font-size-m);line-height:1.4;color:var(--wa-color-neutral-80);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tile .meta{margin-top:var(--wa-space-xs);font-size:var(--wa-font-size-s);color:var(--wa-color-text-quiet);line-height:1.5}
+.tile .meta b{color:var(--wa-color-text-normal);font-weight:700}
+.tile .meta .origem{color:var(--wa-color-neutral-border-loud)}
+.tile wa-button.transcricao{margin-top:var(--wa-space-xs);margin-left:calc(-1 * var(--wa-space-xs))}
+.tile wa-button.transcricao::part(button){color:var(--wa-color-text-quiet)}
+.tile.duplicada{opacity:.72}
+
+.grupos-prints{display:flex;flex-direction:column;gap:var(--wa-space-3xl)}
+.grupo-prints h3{font-family:var(--wa-font-family-heading);text-transform:uppercase;font-weight:var(--wa-font-weight-semibold);font-size:var(--wa-font-size-xl);margin:0 0 var(--wa-space-s);letter-spacing:.02em}
+.grupo-prints h3 small{font-family:var(--wa-font-family-body);font-size:var(--wa-font-size-s);color:var(--wa-color-text-quiet);text-transform:none;letter-spacing:0;margin-left:var(--wa-space-s);font-weight:600}
+.fita-prints{display:flex;align-items:flex-start;gap:var(--wa-space-s)}
+.print{width:150px;flex:none}
+.print.largo{width:270px}
+.print .moldura{height:270px;border-radius:var(--wa-border-radius-m);overflow:hidden;border:var(--wa-border-width-s) solid var(--wa-color-surface-border);background:var(--wa-color-surface-lowered)}
+.print.largo .moldura{height:170px}
+.print img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+.print .legenda{margin-top:var(--wa-space-xs);font-size:var(--wa-font-size-s);line-height:1.35}
+.print .legenda b{display:block;font-weight:700;font-size:var(--wa-font-size-m)}
+.print .legenda span{color:var(--wa-color-text-quiet)}
+.seta-sequencia{flex:none;align-self:center;margin-top:calc(-1 * var(--wa-space-xl));color:var(--wa-color-neutral-border-loud);font-size:var(--wa-font-size-s)}
+
+/* ---------- REGIOES LEGIVEIS (escada, prints, portas, cadencia, eventos, quem, diagnostico, concorrentes, escalados) ----------
+   Regra: nenhuma letra visivel abaixo de 12px reais no zoom de leitura (55%). 12 / 0,55 = 22px no mundo,
+   entao o menor texto destas regioes e --wa-font-size-xl (25px = 13,75px reais a 55%).
+   Nome/titulo = 2xl (32px), numero/preco = 3xl a 4xl (Oswald). O detalhe longo mora na ficha (clique). */
+.legivel .anotacao .tipo-anotacao{font-size:var(--wa-font-size-xl);letter-spacing:.04em}
+.legivel .anotacao p{font-size:var(--wa-font-size-xl);line-height:1.4}
+.legivel .coluna-notas{width:34rem}
+.botao-cartao{all:unset;box-sizing:border-box;display:block;cursor:pointer;border-radius:var(--wa-panel-border-radius);text-align:left}
+.botao-cartao:focus-visible{outline:var(--wa-focus-ring);outline-offset:var(--wa-focus-ring-offset)}
+.botao-cartao:hover wa-card{border-color:var(--wa-color-neutral-border-normal)}
+.subtitulo-legivel{font-family:var(--wa-font-family-heading);text-transform:uppercase;font-weight:var(--wa-font-weight-semibold);font-size:var(--wa-font-size-3xl);line-height:1.05;letter-spacing:.01em;margin:0 0 var(--wa-space-l)}
+.subtitulo-legivel small{font-family:var(--wa-font-family-body);font-size:var(--wa-font-size-xl);font-weight:600;color:var(--wa-color-text-quiet);text-transform:none;letter-spacing:0;margin-left:var(--wa-space-m)}
+.grupos-legiveis{display:flex;flex-direction:column;gap:var(--wa-space-4xl)}
+.fila-cartoes{display:flex;gap:var(--wa-space-l);align-items:stretch}
+.fila-cartoes.grade-3{display:grid;grid-template-columns:repeat(3,var(--largura-cartao-legivel))}
+.fila-cartoes > .botao-cartao{width:var(--largura-cartao-legivel);display:flex}
+.fila-cartoes.grade-3 > .botao-cartao{width:auto}
+wa-card.cartao-legivel{--spacing:var(--wa-space-l);flex:1;width:100%}
+wa-card.cartao-legivel::part(body){display:flex;flex-direction:column;gap:var(--wa-space-xs);height:100%}
+.numero-legivel{font-family:var(--wa-font-family-heading);font-size:var(--wa-font-size-4xl);line-height:1;color:var(--wa-color-text-quiet)}
+.titulo-legivel{font-size:var(--wa-font-size-xl);font-weight:700;line-height:1.25;color:var(--wa-color-text-normal)}
+.titulo-legivel.grande{font-size:var(--wa-font-size-2xl);line-height:1.15}
+.texto-legivel{font-size:var(--wa-font-size-xl);line-height:1.35;color:var(--wa-color-text-normal);overflow-wrap:anywhere}
+.texto-legivel.quieto,.texto-legivel .quieto{color:var(--wa-color-text-quiet)}
+.preco-legivel{font-family:var(--wa-font-family-heading);font-size:var(--wa-font-size-3xl);line-height:1.1;color:var(--wa-color-text-normal);font-weight:700}
+.avisos-degrau{display:flex;flex-wrap:wrap;gap:var(--wa-space-xs);margin-top:auto;padding-top:var(--wa-space-xs)}
+wa-badge.selo-excecao-regiao{font-size:var(--wa-font-size-xl);font-weight:600;--pulse-color:transparent}
+wa-badge.selo-excecao-regiao.quebrado wa-icon{color:var(--wa-color-brand-fill-loud)}
+.botao-cartao:hover wa-callout{border-color:var(--wa-color-neutral-border-loud)}
+
+/* escada de valor: duas escadas lado a lado; cada degrau = cartao (piso) em cima de um espelho que sobe pela ORDEM */
+.escadas-lado-a-lado{display:flex;gap:calc(var(--wa-space-5xl) * 2);align-items:stretch}
+.escada-valor{display:flex;flex-direction:column}
+.titulo-escada{font-family:var(--wa-font-family-heading);text-transform:uppercase;font-weight:var(--wa-font-weight-semibold);font-size:var(--wa-font-size-4xl);line-height:1;margin:0;letter-spacing:.01em}
+.frase-escada{margin:var(--wa-space-xs) 0 var(--wa-space-2xl);font-size:var(--wa-font-size-xl);color:var(--wa-color-text-quiet);max-width:none}
+.degraus-escada{display:flex;align-items:flex-end;flex:1;gap:var(--wa-border-width-l);border-bottom:var(--wa-border-width-l) solid var(--wa-color-neutral-border-loud)}
+.degrau-escada{display:flex;flex-direction:column}
+.ofertas-degrau{display:flex;gap:var(--wa-border-width-l);background:var(--wa-color-neutral-border-loud);border-top:var(--wa-border-width-l) solid var(--wa-color-neutral-border-loud)}
+.botao-degrau{width:var(--largura-degrau);display:flex}
+/* o cartao e o piso do degrau: sem canto embaixo e sem borda de baixo, ele continua no espelho */
+wa-card.cartao-degrau{--spacing:var(--wa-space-l);--wa-panel-border-radius:0;flex:1;height:var(--altura-cartao-degrau);box-shadow:none;--wa-color-surface-border:var(--wa-color-surface-default)}
+wa-card.cartao-degrau::part(body){display:flex;flex-direction:column;height:100%}
+.nome-degrau{font-family:var(--wa-font-family-heading);text-transform:uppercase;font-weight:var(--wa-font-weight-semibold);font-size:var(--wa-font-size-4xl);line-height:1.02;letter-spacing:.01em;color:var(--wa-color-text-normal)}
+.preco-degrau{font-family:var(--wa-font-family-heading);font-size:var(--wa-font-size-5xl);font-weight:700;line-height:1.05;margin-top:var(--wa-space-s);color:var(--wa-color-text-normal)}
+.preco-degrau.lacuna{color:var(--wa-color-text-quiet)}
+wa-card.cartao-degrau.lacuna{--wa-panel-border-style:dashed;--wa-color-surface-border:var(--wa-color-neutral-border-loud);--wa-color-surface-default:var(--wa-color-surface-lowered)}
+.degrau-escada.lacuna .ofertas-degrau{background:transparent;border-top-color:transparent}
+.espelho-degrau{height:calc(var(--ordem) * var(--subida-do-degrau));background:var(--wa-color-surface-default);
+  display:flex;flex-direction:column;justify-content:flex-end;padding:var(--wa-space-m) var(--wa-space-l)}
+.degrau-escada.lacuna .espelho-degrau{background:var(--wa-color-surface-lowered);border:var(--wa-border-width-m) dashed var(--wa-color-neutral-border-loud);border-top:0;border-bottom:0}
+.numero-degrau{font-family:var(--wa-font-family-heading);font-size:var(--wa-font-size-5xl);line-height:1;color:var(--wa-color-text-quiet)}
+.nota-degrau{font-size:var(--wa-font-size-xl);color:var(--wa-color-text-quiet);margin-top:var(--wa-space-2xs)}
+.legenda-escada{display:flex;align-items:center;gap:var(--wa-space-s);margin:var(--wa-space-xl) 0 0;font-size:var(--wa-font-size-xl);color:var(--wa-color-text-quiet)}
+.legenda-escada wa-icon{color:var(--wa-color-neutral-border-loud)}
+/* de longe (abaixo de 42%) a escada fica so com nome, preco e numero do degrau: o texto menor some aos poucos (--t) */
+.escada-valor :is(.frase-escada,.avisos-degrau,.nota-degrau),.legenda-escada{opacity:calc(1 - var(--t,0))}
+/* ficha do degrau */
+.etapa-da-oferta + .etapa-da-oferta{margin-top:var(--wa-space-l)}
+.etapa-da-oferta .tabela-promessa{margin:var(--wa-space-xs) 0}
+wa-details.caminho-na-ficha + wa-details.caminho-na-ficha{margin-top:var(--wa-space-xs)}
+wa-details.caminho-na-ficha::part(header){font-weight:700;font-size:var(--wa-font-size-s)}
+.passos-na-ficha{margin:0;padding-left:var(--wa-space-l);font-size:var(--wa-font-size-s);line-height:1.45;color:var(--wa-color-neutral-80)}
+.passos-na-ficha li + li{margin-top:var(--wa-space-s)}
+.passos-na-ficha b{color:var(--wa-color-text-normal)}
+.passos-na-ficha li.aqui b{text-decoration:underline;text-decoration-color:var(--wa-color-brand-fill-loud);text-underline-offset:.2em}
+.passos-na-ficha .quieto{color:var(--wa-color-text-quiet)}
+.passos-na-ficha .preco-no-passo{font-weight:700;color:var(--wa-color-text-normal)}
+.passos-na-ficha .quebra-no-passo wa-icon{color:var(--wa-color-brand-fill-loud)}
+
+/* prints: so o titulo, grande */
+.legivel .print{width:210px}
+.legivel .print.largo{width:360px}
+.legivel .print .moldura{height:370px}
+.legivel .print.largo .moldura{height:230px}
+.legivel .print .legenda{font-size:var(--wa-font-size-xl);line-height:1.25}
+.legivel .print .legenda b{font-size:var(--wa-font-size-xl);font-weight:700}
+.legivel .grupo-prints h3{font-size:var(--wa-font-size-3xl)}
+.legivel .grupo-prints h3 small{font-size:var(--wa-font-size-xl)}
+.legivel .seta-sequencia{align-self:center;margin-top:calc(-1 * var(--wa-space-4xl));color:var(--wa-color-neutral-border-loud);font-size:var(--wa-font-size-xl)}
+
+/* cadencia: linha do tempo VERTICAL (trilho a esquerda, marcador numerado wa-badge, quando + o que acontece) */
+/* linha do tempo vertical (cadencia e caminhos da escada): a bola e o traco moram na mesma coluna,
+   entao o traco fica sempre no centro da bola; a ponta de seta aponta para a proxima bola */
+.linha-tempo.vertical{list-style:none;margin:0;padding:0;width:var(--largura-marco);--bola:calc(2.4 * var(--wa-font-size-xl));--ponta:12px}
+.marco{display:flex;gap:var(--wa-space-l);align-items:stretch}
+.coluna-bola{position:relative;flex:none;width:var(--bola);display:flex;flex-direction:column;align-items:center}
+wa-badge.bola{position:relative;font-size:var(--wa-font-size-xl);font-weight:800;flex:none}
+wa-badge.bola::part(badge){display:flex;box-sizing:border-box;width:var(--bola);height:var(--bola);padding:0;justify-content:center;align-items:center;font-size:1em}
+.trilho-marco{position:relative;flex:1;width:var(--wa-border-width-m);min-height:var(--wa-space-xl);margin:var(--wa-space-xs) 0 calc(var(--wa-space-xs) + var(--ponta));background:var(--wa-color-neutral-border-loud)}
+.trilho-marco::after{content:"";position:absolute;left:50%;bottom:calc(-1 * var(--ponta));transform:translateX(-50%);border-style:solid;border-width:var(--ponta) 7px 0 7px;border-color:var(--wa-color-neutral-border-loud) transparent transparent transparent}
+.corpo-marco{flex:1;min-width:0;padding-bottom:var(--wa-space-xl)}
+.marco:last-child .corpo-marco{padding-bottom:0}
+.botao-marco{display:flex;flex-direction:column;gap:var(--wa-space-3xs);width:100%;min-height:var(--bola);justify-content:center;text-align:left}
+.marco .quando{font-size:var(--wa-font-size-xl);font-weight:700;color:var(--wa-color-text-quiet)}
+.marco .titulo-marco{font-size:var(--wa-font-size-xl);font-weight:700;line-height:1.28}
+.marco .detalhe-marco{font-size:var(--wa-font-size-l);line-height:1.4;color:var(--wa-color-text-quiet);margin-top:var(--wa-space-3xs)}
+.marco .preco-no-passo{color:var(--wa-color-text-normal);white-space:nowrap}
+.marco.problema .quando{color:var(--wa-color-text-normal)}
+.marco .botao-cartao:hover .titulo-marco{text-decoration:underline;text-decoration-color:var(--wa-color-neutral-border-loud)}
+/* caminhos do lead embaixo de cada escada, lado a lado */
+.caminhos-escada{margin-top:var(--wa-space-4xl);padding-top:var(--wa-space-2xl);border-top:var(--wa-border-width-s) solid var(--wa-color-surface-border)}
+.fila-caminhos{display:flex;gap:var(--wa-space-3xl);align-items:flex-start}
+.caminho-escada{width:var(--largura-caminho)}
+.titulo-caminho{font-size:var(--wa-font-size-xl);font-weight:700;line-height:1.3;margin:0 0 var(--wa-space-l)}
+.linha-tempo.caminho{width:100%}
+/* detalhe a vista nos cartoes (eventos, quem esta por tras) e nas barras dos mais escalados */
+.detalhe-cartao{font-size:var(--wa-font-size-l);line-height:1.4;color:var(--wa-color-text-quiet);margin-top:var(--wa-space-2xs)}
+.barra-linha .quem small{display:block;font-size:var(--wa-font-size-m);font-weight:500;line-height:1.35;color:var(--wa-color-text-quiet);margin-top:var(--wa-space-3xs)}
+.print .legenda span{display:block}
+.legivel .print .legenda span{font-size:var(--wa-font-size-l);font-weight:400;line-height:1.35;margin-top:var(--wa-space-3xs)}
+
+/* diagnostico: tres colunas de frases curtas */
+.colunas-diagnostico{display:flex;gap:var(--wa-space-2xl);align-items:flex-start}
+.coluna-diagnostico{width:var(--largura-coluna-diagnostico)}
+.coluna-diagnostico.calma{display:flex;flex-direction:column;gap:var(--wa-space-2xl)}
+.subtitulo-legivel.alerta wa-icon{color:var(--wa-color-brand-fill-loud);margin-right:var(--wa-space-s)}
+.lista-diagnostico{display:flex;flex-direction:column;gap:var(--wa-space-m)}
+wa-callout.item-diagnostico{width:100%}
+wa-callout.item-diagnostico .texto-legivel,wa-callout.item-diagnostico .titulo-legivel{display:block}
+wa-callout.item-diagnostico .titulo-legivel + .texto-legivel{margin-top:var(--wa-space-2xs)}
+wa-callout.item-diagnostico .quieto{margin-top:var(--wa-space-xs)}
+/* alerta = superficie neutra + borda esquerda e icone no vermelho unico (sem fundo bordo, sem texto vermelho pequeno) */
+wa-callout[variant='danger']{background-color:var(--wa-color-surface-default);border-color:var(--wa-color-surface-border);border-left:var(--wa-border-width-l) solid var(--wa-color-brand-fill-loud);color:var(--wa-color-text-normal)}
+wa-callout[variant='danger']::part(icon){color:var(--wa-color-brand-fill-loud)}
+wa-callout[variant='neutral']{background-color:var(--wa-color-surface-default);border-color:var(--wa-color-surface-border);color:var(--wa-color-text-normal)}
+
+/* mais escalados (barras) */
+.barras{display:flex;flex-direction:column;gap:var(--wa-space-s);width:var(--largura-barras)}
+.barra-linha{display:grid;grid-template-columns:var(--largura-nome-barra) 1fr 5.5rem;gap:var(--wa-space-l);align-items:center;padding:var(--wa-space-2xs) 0}
+.barra-linha .quem{font-size:var(--wa-font-size-xl);font-weight:700;line-height:1.2}
+.barra-trilho{height:var(--wa-space-xl);background:var(--wa-color-surface-default);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-s);overflow:hidden;display:flex}
+.barra-trilho .total{background:var(--wa-color-neutral-border-normal);height:100%;width:var(--largura)}
+.barra-trilho .ativos{background:var(--wa-color-text-normal);height:100%;width:var(--largura)}
+.barra-linha .valor{font-family:var(--wa-font-family-heading);font-size:var(--wa-font-size-3xl);text-align:right;line-height:1}
+.barra-linha:hover .quem{text-decoration:underline;text-decoration-color:var(--wa-color-neutral-border-loud)}
+.legenda-barras{display:flex;gap:var(--wa-space-xl);font-size:var(--wa-font-size-xl);color:var(--wa-color-text-quiet);margin-top:var(--wa-space-l)}
+.legenda-barras i{display:inline-block;width:var(--wa-space-m);height:var(--wa-space-m);border-radius:var(--wa-border-radius-s);vertical-align:-0.1em;margin-right:var(--wa-space-xs);background:var(--wa-color-neutral-border-normal)}
+.legenda-barras i.ativos{background:var(--wa-color-text-normal)}
+
+wa-callout.estado-vazio{max-width:32rem}
+
+/* ---------- 11. Texto de apoio so a partir de 70% de zoom ----------
+   Abaixo de 70% as letras de apoio ficariam com menos de 8px na tela. Elas somem aos poucos (de 74% a 66%, --a)
+   e guardam o lugar, para nada pular nem se sobrepor na troca. */
+.mundo :is(.numero .nome-numero,.legenda-video,.legenda-captura,.titulo-funil p,.titulo-regiao p,.anotacao .fonte,
+  .descricao-regiao,.tile .meta .origem){opacity:var(--a,1)}
+
+/* ---------- 12. Ficha da etapa: wa-drawer ---------- */
+wa-drawer.gaveta{--size:var(--largura-ficha);--spacing:var(--wa-space-l)}
+wa-drawer.gaveta::part(dialog){background-color:var(--wa-color-surface-default)}
+wa-drawer.gaveta::part(header){border-bottom:var(--wa-border-width-s) solid var(--wa-color-surface-border);padding-block:var(--wa-space-s)}
+wa-drawer.gaveta::part(title){font-size:inherit}
+.gaveta h2{font-family:var(--wa-font-family-heading);text-transform:uppercase;font-weight:var(--wa-font-weight-semibold);font-size:var(--wa-font-size-2xl);line-height:1.08;margin:0 0 var(--wa-space-2xs)}
+.gaveta .endereco-cartao{white-space:normal}
+.gaveta .linha-selo{display:flex;gap:var(--wa-space-xs);align-items:center;margin:var(--wa-space-s) 0 0;flex-wrap:wrap}
+.gaveta wa-divider{--spacing:var(--wa-space-m);--color:var(--wa-color-surface-border)}
+.secao-gaveta .rotulo{margin-bottom:var(--wa-space-xs)}
+.secao-gaveta .preco-grande{font-family:var(--wa-font-family-heading);font-size:var(--wa-font-size-2xl);color:var(--wa-color-text-normal);border-left:var(--wa-border-width-l) solid var(--wa-color-text-normal);padding-left:var(--wa-space-s);line-height:1.1}
+.secao-gaveta .preco-grande.neutro{border-left-color:var(--wa-color-neutral-border-loud)}
+.secao-gaveta .preco-grande.vazio{border-left-color:var(--wa-color-surface-border);color:var(--wa-color-text-quiet)}
+.secao-gaveta .texto{color:var(--wa-color-neutral-80);font-size:var(--wa-font-size-s)}
+.secao-gaveta .texto.quieto{color:var(--wa-color-text-quiet);margin-top:var(--wa-space-2xs)}
+.gaveta .tabela-promessa{grid-template-columns:7rem 1fr}
+.gaveta .frase-literal p{font-size:var(--wa-font-size-m)}
+.galeria-gaveta{display:flex;gap:var(--wa-space-xs);flex-wrap:wrap}
+.galeria-gaveta wa-lightbox-item img{display:block;width:96px;height:130px;object-fit:cover;object-position:top;border-radius:var(--wa-border-radius-m);border:var(--wa-border-width-s) solid var(--wa-color-surface-border)}
+.lista-leva-para{display:flex;flex-direction:column;gap:var(--wa-space-xs)}
+.lista-leva-para wa-button{width:100%}
+.lista-leva-para wa-button::part(button){justify-content:flex-start;height:auto;padding-block:var(--wa-space-xs);text-align:left;white-space:normal;line-height:1.3}
+.lista-leva-para wa-button::part(label){display:block}
+.lista-leva-para small{color:var(--wa-color-text-quiet);font-weight:700;font-size:var(--wa-font-size-3xs);letter-spacing:.09em;text-transform:uppercase}
+.tabela-pesos{display:flex;flex-direction:column;gap:var(--wa-space-xs)}
+.tabela-pesos div{display:grid;grid-template-columns:1fr 3rem;gap:var(--wa-space-xs);align-items:center;font-size:var(--wa-font-size-s)}
+.tabela-pesos i{display:block;height:6px;border-radius:var(--wa-border-radius-s);background:var(--wa-color-neutral-border-loud);margin-top:var(--wa-space-3xs);width:var(--largura)}
+
+/* menu lateral: a lista rola e o rodape (Recolher menu) fica sempre embaixo, sem cobrir itens */
+wa-page::part(navigation){display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - var(--header-height, 3.5rem));overflow:hidden}
+.menu-lateral{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+wa-page::part(navigation-footer){flex:none;background:var(--wa-color-surface-default);border-top:var(--wa-border-width-s) solid var(--wa-color-surface-border);position:relative;z-index:1}
+
+/* menu enxuto (pedido do dono + Jobs): uma linha por item, etiqueta so na excecao (NOVO / NAO PESQUISADO);
+   nada de rolar para os lados; o menu cabe inteiro na altura da janela */
+.menu-lateral{overflow-x:hidden!important}
+wa-button.item-menu::part(button){min-height:var(--wa-space-2xl);padding-block:var(--wa-space-3xs)}
+wa-button.item-menu::part(label){display:flex;align-items:center;gap:var(--wa-space-xs)}
+wa-button.item-menu .nome-item{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grupo-menu{margin-block:var(--wa-space-xs) var(--wa-space-3xs)}
+
+/* ---------- 13. Letra legivel a 55% tambem nos funis ----------
+   12px reais a 55% = 22px no mundo: o menor texto visivel no cartao do meio e --wa-font-size-xl (25px = 13,75px reais).
+   O cartao ficou com 360px para caber. A camada "de perto" (a partir de 85%) usa no minimo --wa-font-size-s (14px = 11,9px reais). */
+.camada-meio .cabecalho-cartao{flex-wrap:wrap;row-gap:var(--wa-space-2xs)}
+.camada-meio .cabecalho-cartao .rotulo,.cartao-pilha .cabecalho-cartao .rotulo{font-size:var(--wa-font-size-xl);letter-spacing:.02em;text-transform:none;color:var(--wa-color-text-quiet)}
+.camada-meio .cabecalho-cartao wa-badge.selo{font-size:var(--wa-font-size-xl);letter-spacing:.04em}
+.camada-meio .nome-cartao{font-size:var(--wa-font-size-xl);line-height:1.2}
+.camada-meio .endereco-cartao{font-size:var(--wa-font-size-xl)}
+.camada-meio .endereco-cartao wa-icon{font-size:var(--wa-font-size-l)}
+.camada-meio .legenda-video{font-size:var(--wa-font-size-xl)}
+.camada-meio .miniatura wa-badge.contagem-midia{font-size:var(--wa-font-size-xl);text-transform:none;letter-spacing:0}
+.cartao-pagina .numero .valor{font-size:var(--wa-font-size-2xl);font-weight:700}
+.numero .nome-numero{font-size:var(--wa-font-size-l)}
+.camada-perto :is(.tabela-promessa .chave,.frase-literal cite,wa-tag.ficha){font-size:var(--wa-font-size-s)}
+.camada-perto .cabecalho-cartao .rotulo{font-size:var(--wa-font-size-m)}
+wa-badge.pilula-ramo{font-size:var(--wa-font-size-xl)}
+wa-badge.pilula-ascensao{font-size:var(--wa-font-size-xl)}
+.titulo-funil .numero-funil,wa-badge.numero-do-funil{font-size:var(--wa-font-size-xl)}
+.cartao-pilha .nome-cartao{font-size:var(--wa-font-size-xl)}
+.cartao-pilha .nome-variante{font-size:var(--wa-font-size-xl)}
+.cartao-pilha .variante-atras .nome-variante{font-size:var(--wa-font-size-xl)}
+.cartao-pilha .variante-atras .pct{font-size:var(--wa-font-size-2xl)}
+
+/* ---------- 14. Blocos do mosaico (organizacao da Variacao 2, feita so com Web Awesome) ---------- */
+/* notas ao lado do conteudo (wa-callout neutro) */
+.legivel .coluna-notas{width:34rem}
+.legivel .anotacao .fonte{font-size:var(--wa-font-size-l)}
+.fila-cartoes.grade-2{display:grid;grid-template-columns:repeat(2,var(--largura-cartao-legivel))}
+.fila-cartoes.grade-2 > .botao-cartao{width:auto}
+
+/* o caso em numeros: cartoes de numero */
+.grade-numeros-caso{display:grid;grid-template-columns:repeat(3,var(--largura-cartao-numero));gap:var(--wa-space-l)}
+.grade-numeros-caso > .botao-cartao{display:flex}
+wa-card.cartao-numero{--spacing:var(--wa-space-xl);flex:1;width:100%;border-top:var(--wa-border-width-l) solid var(--wa-color-text-normal)}
+wa-card.cartao-numero.alerta{border-top-color:var(--wa-color-brand-fill-loud)}
+wa-card.cartao-numero::part(body){display:flex;flex-direction:column;gap:var(--wa-space-xs);height:100%}
+.rotulo-numero{display:flex;align-items:center;gap:var(--wa-space-s);font-size:var(--wa-font-size-xl);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--wa-color-text-quiet)}
+.valor-numero{font-family:var(--wa-font-family-heading);font-size:var(--wa-font-size-5xl);font-weight:700;line-height:1;color:var(--wa-color-text-normal)}
+wa-card.cartao-numero.alerta .valor-numero{color:var(--wa-color-brand-fill-loud)}   /* 61px negrito: letra grande, 3,85:1 */
+.detalhe-numero{font-size:var(--wa-font-size-xl);line-height:1.35;color:var(--wa-color-text-quiet)}
+.detalhe-numero b{color:var(--wa-color-text-normal)}
+.botao-cartao:hover wa-card.cartao-numero{border-color:var(--wa-color-neutral-border-normal);border-top-color:var(--wa-color-text-normal)}
+.botao-cartao:hover wa-card.cartao-numero.alerta{border-top-color:var(--wa-color-brand-fill-loud)}
+
+/* tiles de video (criativos e VSLs) com letra legivel */
+wa-card.tile{--spacing:var(--wa-space-m);overflow:hidden}
+.legivel .tile .titulo-tile{font-size:var(--wa-font-size-xl)}
+.legivel .tile :is(.duracao,.gancho,.meta,.legenda-video){font-size:var(--wa-font-size-xl)}
+.legivel .tile .gancho{-webkit-line-clamp:2;color:var(--wa-color-text-normal)}
+.legivel .tile wa-button.transcricao{font-size:var(--wa-font-size-xl);margin-left:0;width:100%}
+.legivel .tile wa-button.transcricao::part(button){padding-inline:var(--wa-space-s)}
+.legivel .tile wa-button.transcricao::part(button){color:var(--wa-color-text-normal)}
+
+/* criativos: duas faixas que andam devagar (No ar / Parados) */
+.galeria-criativos{display:flex;flex-direction:column;gap:var(--wa-space-2xl)}
+.faixa-criativos .subtitulo-legivel{margin-bottom:var(--wa-space-m)}
+.janela-faixa{width:calc(5 * var(--largura-tile-criativo) + 5 * var(--wa-space-l));overflow:hidden;border-radius:var(--wa-border-radius-l);
+  -webkit-mask-image:linear-gradient(90deg,transparent,black var(--wa-space-2xl),black calc(100% - var(--wa-space-2xl)),transparent);mask-image:linear-gradient(90deg,transparent,black var(--wa-space-2xl),black calc(100% - var(--wa-space-2xl)),transparent)}
+.janela-faixa.parada{width:auto;-webkit-mask-image:none;mask-image:none}
+.trilho-faixa{display:flex;width:max-content}
+.grupo-faixa{display:flex;gap:var(--wa-space-l);padding-right:var(--wa-space-l)}
+.tile-criativo{width:var(--largura-tile-criativo);flex:none}
+.tile-criativo .midia img{height:calc(var(--largura-tile-criativo) * 1.45)}
+.copia-midia{cursor:pointer}
+.copia-midia img{display:block;width:100%;object-fit:cover;object-position:top center;height:calc(var(--largura-tile-criativo) * 1.45)}
+@media (prefers-reduced-motion: no-preference){
+  .trilho-faixa{animation:faixa-andando calc(var(--itens) * 9s) linear infinite}
+  .trilho-faixa.para-direita{animation-direction:reverse}
+  .janela-faixa:hover .trilho-faixa,.janela-faixa:focus-within .trilho-faixa,.mundo.so-longe-blocos .trilho-faixa,.vista.arrastando .trilho-faixa{animation-play-state:paused}
+}
+@keyframes faixa-andando{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.janela-faixa.parada .grupo-faixa{flex-wrap:wrap;width:calc(var(--itens) * (var(--largura-tile-criativo) + var(--wa-space-l)))}
+
+/* VSLs: pilhas (repetidas e A/B) */
+.galeria-vsls{display:grid;grid-template-columns:repeat(3,var(--largura-tile-vsl));gap:var(--wa-space-2xl) var(--wa-space-l);align-items:start}
+.pilha-vsl{display:flex;flex-direction:column}
+.pilha-vsl.empilhada > .tile-vsl{min-height:var(--altura-frente,auto)}
+.tile-vsl.escondida{display:none}
+.tile-vsl .midia img{height:calc(var(--largura-tile-vsl) * .62)}
+.abas-pilha{display:flex;flex-direction:column;gap:var(--wa-space-2xs);margin:calc(-1 * var(--wa-border-width-s)) var(--wa-space-s) 0;padding:var(--wa-space-s);background:var(--wa-color-surface-default);border:var(--wa-border-width-s) solid var(--wa-color-neutral-border-normal);border-top:0;border-radius:0 0 var(--wa-border-radius-l) var(--wa-border-radius-l)}
+.tipo-pilha{font-size:var(--wa-font-size-xl);font-weight:700;color:var(--wa-color-text-quiet)}
+wa-button.aba-pilha{width:100%;font-size:var(--wa-font-size-xl)}
+wa-button.aba-pilha::part(button){justify-content:space-between}
+wa-button.aba-pilha::part(label){display:flex;justify-content:space-between;gap:var(--wa-space-s);width:100%}
+.duracao-aba{font-family:var(--wa-font-family-heading);font-weight:700}
+
+/* cartoes e textos das regioes antigas, no mosaico */
+.grupos-legiveis{gap:var(--wa-space-3xl)}
+
+/* menu: no item ativo (vermelho cheio) o selo NOVO vira branco para nao sumir no vermelho */
+wa-button.item-menu.ativo wa-badge.estado-item{--wa-color-fill-loud:var(--wa-color-neutral-fill-loud);--wa-color-on-loud:var(--wa-color-neutral-on-loud)}
+wa-card.minimapa.recolhido .botao-mapa wa-icon{transform:rotate(180deg)}   /* a mesma seta, virada: mostrar o mapa */
+
+/* == TEMA (lista de casos) == */
+/* ALINHAMENTO DA TECLA 3D: a base escura (sombra interna de --altura-tecla) fica DENTRO do botao;
+   reservamos esse espaco embaixo para o conteudo ficar centrado so na "face" clara.
+   No clique a base some e o espaco tambem: o conteudo desce junto com a tecla. */
+wa-button:not([appearance='plain'])::part(button){padding-block-end:var(--altura-tecla)}
+wa-button[appearance='plain']:hover::part(button){padding-block-end:var(--altura-tecla)}
+wa-button:active::part(button){padding-block-end:0}
+
+/* ---------- LETRA DOS TITULOS: Archivo 900 (escolha do dono do projeto, 2026-12-02) ----------
+   Todos os titulos que usavam a letra de titulo passam ao peso mais forte (900). Numeros e precos mantem o peso que tinham. */
+:is(.marca .nome-marca,.nome-do-caso .pessoa-do-caso,.painel-resposta .alvo,.titulo-regiao h2,.titulo-placa,.nome-fase,.titulo-funil h3,
+  .nome-distante,.subtitulo-regiao,.tile .titulo-tile,.grupo-prints h3,.subtitulo-legivel,.titulo-escada,.nome-degrau,.gaveta h2){font-weight:900}
+/* "HACKEADO" ao lado do nome do caso: Covered By Your Grace (caneta fina, letra de forma) vermelha, CAIXA ALTA e RETA.
+   Escolha do dono do projeto em 2026-12-02 (a Mr Dafoe em caixa alta nao dava para ler). */
+.nome-do-caso{position:relative}
+.nome-do-caso .assinatura-hackeado{font-family:'Covered By Your Grace',cursive;font-weight:400;text-transform:uppercase;letter-spacing:.02em;color:#E0312B;
+  font-size:calc(var(--wa-font-size-2xl) * 1.1);line-height:1;display:inline-block;margin:0 .15em 0 .4em;pointer-events:none;white-space:nowrap}
+/* == FIM TEMA == */
+
+/* ---------- ANOTACOES A MAO nos blocos: somem junto com o conteudo quando o zoom afasta (mesmo relogio --t) ---------- */
+.regiao > :is(.marcas-a-mao,.nota-a-mao){opacity:clamp(0, (.55 - var(--t,0)) / .55, 1)}
+.mundo.so-longe-blocos .regiao:not(.fica-de-longe) > :is(.marcas-a-mao,.nota-a-mao){visibility:hidden}
+.regiao > .nota-a-mao{z-index:5}
+/* Archivo e mais larga que a Oswald: nos NOMES DE CARTAO a mesma Archivo 900 fica mais estreita (eixo de largura),
+   para caber como antes. Titulos grandes de bloco e o nome do caso continuam na largura normal. */
+:is(.nome-degrau,.nome-distante,.titulo-placa,.nome-fase,.tile .titulo-tile,.titulo-funil h3,.nome-cartao,.titulo-marco,.subtitulo-regiao){font-stretch:78%}
+.mundo .nome-distante{font-size:calc(var(--tamanho-nome-longe) * var(--encolher, 1))}
+/* ---------- REVISAO DOS TEXTOS DE LONGE (2026-12-02) ----------
+   So DUAS larguras no sistema: 100% (topo e titulos grandes de bloco) e 78% (todo o resto, inclusive de longe).
+   Placas de longe: espaco entre linhas maior (acento nao encosta), sobretitulo quebra linha em vez de cortar com "...",
+   numeros um embaixo do outro (sem o "·" sobrando no fim da linha). */
+.titulo-placa{line-height:1.1}
+.sobretitulo-placa{align-items:flex-start;line-height:1.25}
+.sobretitulo-placa > span{white-space:normal;overflow:visible;text-overflow:clip}
+.numeros-placa{flex-direction:column;align-items:flex-start;row-gap:.12em}
+.numeros-placa .separador-chave{display:none}
+.numeros-placa .item-chave{white-space:nowrap}
+/* menu recolhido: sem o texto, a margem que separava icone e texto empurrava o icone 6 px para fora do centro */
+wa-page.menu-recolhido :is(wa-button.item-menu, .rodape-menu wa-button) > wa-icon[slot='start']{margin-inline:0}
+/* SELO "MAIS ESCALADO" (funil e criativo): vermelho cheio com raio, sempre legivel */
+.selo-escalado{--wa-font-size-xs:inherit;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.selo-escalado wa-icon{margin-right:.35em}
+.titulo-funil .numero-funil .selo-escalado{margin-left:var(--wa-space-m);font-size:var(--wa-font-size-l);padding:.35em .8em;box-shadow:0 0 0 3px rgba(224,49,43,.25)}
+/* criativo: o selo fica EM CIMA da miniatura, grande, para se ver de longe */
+.tile-criativo .midia{position:relative}
+.tile-criativo .selos-escalado{position:absolute;left:10px;right:10px;top:10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:3;pointer-events:none}
+.tile-criativo .selos-escalado .selo-escalado{font-size:15px;padding:.35em .7em;box-shadow:0 4px 12px rgba(0,0,0,.55);white-space:normal;line-height:1.15}
+/* HOVER dos botoes "filled-outlined" (ex.: Transcricao): a regra geral de hover (fundo "loud", claro) vencia por especificidade
+   e deixava o botao branco com texto claro (invisivel). Esta regra tem mais forca e mantem o fundo escuro com texto legivel. */
+wa-button:is([appearance='filled-outlined'],[appearance='filled']):not([appearance='plain']):not([appearance='outlined']):is(:hover,:active)::part(button){
+  background-color:var(--wa-color-fill-normal, var(--wa-color-neutral-fill-normal));color:var(--wa-color-text-normal)}
+/* ASCENSAO (pedido do dono do projeto, 2026-12-02): vermelha de novo (pilula e linha) e GRANDE de longe.
+   De longe a pilula curta "Funil 2" cresce ate 9x (antes parava em 3x e sumia no quadro). */
+.camada-linhas path.vermelha{stroke:#E0312B;stroke-width:3.2}
+wa-badge.pilula-ascensao{font-weight:800;letter-spacing:.02em}
+.no-pilula:has(> .pilula-ascensao){--maximo:9}
+.no-pilula > .pilula-ascensao.curta{font-size:var(--wa-font-size-l)}
+/* de longe a pilula "Funil 2" mantem ~28px na tela: cresce na proporcao inversa do zoom */
+.no-pilula > .pilula-ascensao.curta{transform:translate(-50%,-50%) scale(clamp(1, calc(.75 / var(--zoom,1)), 9))}
+/* PRECO DO DEGRAU menor que o nome (pedido do dono do projeto, 2026-12-02): era 5xl, maior que o nome do degrau (4xl) */
+.preco-degrau{font-size:var(--wa-font-size-2xl);margin-top:var(--wa-space-l)}
+/* LOGO da Hackers do Marketing no canto direito da barra de cima (no lugar da etiqueta de versao) */
+/* == TEMA (lista de casos) == */
+.logo-hackers{flex:none;height:40px;width:auto;display:block;margin-left:auto;user-select:none;-webkit-user-drag:none}
+/* == FIM TEMA == */
+
+/* ---------- MODO CLARO (botao no cartao do mapa): a MESMA escala de cinzas, invertida.
+   Tudo o que a Web Awesome pinta (fundo, cartoes, texto, bordas) segue sozinho; o vermelho da marca nao muda. ---------- */
+html.modo-claro{--cor-dos-pontos:#CFCBC5; --caneta:#1C1C1C; color-scheme:light}   /* html.: vence o :root do marcas-a-mao.css, montado depois */
+.modo-claro .logo-hackers{filter:invert(1)}
+.botao-tema{margin-top:var(--wa-space-xs);width:100%}
+.botao-tema .icone-tema{display:inline-flex}
+/* LEADS AO VIVO: bolinha com brilho correndo pela ligacao */
+/* ---------- FICHA HACKEADA DO PRODUTO (chamariz no cartao + destaque no topo da gaveta lateral) ---------- */
+wa-badge.selo-ficha{font-weight:700;letter-spacing:.02em;border-color:#E0312B;color:var(--wa-color-text-normal);cursor:pointer;margin-top:var(--wa-space-xs)}
+wa-badge.selo-ficha wa-icon{color:#E0312B;margin-right:.35em}
+.cartao-degrau wa-badge.selo-ficha{font-size:var(--wa-font-size-m);display:inline-flex;margin-top:var(--wa-space-s)}
+.linha-selo-ficha{padding:0 var(--wa-space-s) var(--wa-space-2xs)}
+.ficha-hackeada{border:2px solid #E0312B;border-radius:var(--wa-border-radius-l);padding:var(--wa-space-m);background:color-mix(in oklab, var(--wa-color-surface-raised), #E0312B 6%)}
+.ficha-hackeada .topo-ficha{display:flex;align-items:center;gap:.5em;font-family:var(--wa-font-family-heading);font-weight:900;text-transform:uppercase;letter-spacing:.03em;font-size:var(--wa-font-size-m);margin-bottom:var(--wa-space-s)}
+.ficha-hackeada .topo-ficha wa-icon{color:#E0312B}
+.ficha-hackeada .topo-ficha b{margin-left:auto;font-family:var(--wa-font-family-body);font-size:var(--wa-font-size-xs);text-transform:none;letter-spacing:0;color:var(--wa-color-text-quiet);font-weight:600}
+.resposta-ficha{padding:var(--wa-space-xs) 0;border-top:1px solid var(--wa-color-surface-border)}
+.pergunta-ficha{font-size:var(--wa-font-size-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--wa-color-text-quiet);font-weight:700}
+.valor-ficha{margin-top:2px;line-height:1.45}
+.valor-ficha .lista-ficha{margin:.2em 0 0;padding-left:1.1em}
+.fonte-ficha{font-size:var(--wa-font-size-2xs);color:var(--wa-color-text-quiet);margin-top:2px}
+wa-details.ficha-completa{margin-top:var(--wa-space-s)}
+wa-details.ficha-completa::part(header){font-weight:800;color:#E0312B}
+
+/* ---------- RESPONSIVO (testado em 1920, 1440, 1280, 1024, 768, 390 e 360 px) ---------- */
+.cabecalho{flex-wrap:nowrap;min-width:0}
+.nome-do-caso{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media (max-width:1100px){
+  .nome-do-caso .pessoa-do-caso{font-size:var(--wa-font-size-xl)}
+  .nome-do-caso .assinatura-hackeado{font-size:var(--wa-font-size-xl)}
+  .nome-do-caso .empresa-do-caso{display:none}
+}
+@media (max-width:900px){
+  .logo-hackers{height:30px}
+  .marca .nome-marca{display:none}
+}
+@media (max-width:760px){   /* celular: a barra fica so com o essencial */
+  .cabecalho{gap:var(--wa-space-xs)}
+  .cabecalho > wa-divider{display:none}
+  .botao-voltar::part(label){display:none}
+  .botao-voltar::part(start){margin:0}
+  .nome-do-caso .pessoa-do-caso{font-size:var(--wa-font-size-m)}
+  .nome-do-caso .assinatura-hackeado{font-size:var(--wa-font-size-m);margin-left:.25em}
+  .logo-hackers{display:none}
+  .nome-do-caso{flex:1 1 auto}
+  .nome-do-caso .pessoa-do-caso{font-size:var(--wa-font-size-s)}
+  .nome-do-caso .assinatura-hackeado{font-size:var(--wa-font-size-s)}
+  /* mapa recolhido no celular: so a linha do titulo (o botao abre o resto) */
+  wa-card.minimapa.recolhido :is(.zoom,.acoes-vista,.botao-tema){display:none}
+}
+
+/* ---------- LEADS AO VIVO (linhas mais grossas, trilho aceso, cometas com brilho em velocidades diferentes) ---------- */
+.camada-linhas path{stroke-width:2.6}
+.camada-linhas path.vermelha{stroke-width:3.6}
+.camada-linhas path.trilho-brilho{stroke:var(--wa-color-text-normal);stroke-width:10;opacity:.06;stroke-dasharray:none;stroke-linecap:round}
+.camada-linhas path.trilho-brilho.vermelha{stroke:#E0312B;stroke-width:14;opacity:.14}
+
+@media (max-width:420px){   /* celular pequeno: o HACKEADO fica, o nome encolhe */
+  .marca .quadrado{display:none}
+  .nome-do-caso{overflow:visible}
+  .nome-do-caso .pessoa-do-caso{font-size:var(--wa-font-size-xs)}
+  .nome-do-caso .assinatura-hackeado{font-size:var(--wa-font-size-s)}
+}
+
+.cartao-degrau wa-badge.selo-ficha, wa-badge.selo-ficha{width:fit-content;max-width:100%;align-self:flex-start}
+.prints-ficha{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:6px}
+.prints-ficha a{display:block;aspect-ratio:9/16;border-radius:6px;overflow:hidden;border:1px solid var(--wa-color-surface-border);background:var(--wa-color-surface-lowered)}
+.prints-ficha img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.prints-ficha a:hover{border-color:#E0312B}
+.prints-ficha a.video-ficha{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--wa-color-text-normal);text-decoration:none;font-weight:700;font-size:var(--wa-font-size-xs)}
+.prints-ficha a.video-ficha wa-icon{color:#E0312B;font-size:1.6em}
+.camada-leads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.texto-transcricao p{margin:0 0 var(--wa-space-m);line-height:1.7;font-size:var(--wa-font-size-m)}
+
+/* ---------- FICHA HACKEADA DO PRODUTO (na gaveta lateral) ---------- */
+.topo-ficha{display:flex;align-items:center;gap:.45em;font-size:var(--wa-font-size-xs);letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--wa-color-text-quiet)}
+.topo-ficha wa-icon{color:#E0312B}
+.topo-ficha small{margin-left:.6em;letter-spacing:.02em;text-transform:none;font-weight:600}
+.pergunta-ficha{margin:0 0 var(--wa-space-xs);font-size:var(--wa-font-size-xs);letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#E0312B}
+.fonte-ficha{margin:var(--wa-space-2xs) 0 0;font-size:var(--wa-font-size-2xs);line-height:1.4;color:var(--wa-color-text-quiet)}
+.paragrafo-ficha{margin-bottom:var(--wa-space-xs)}
+
+/* ---------- PONTAS DO CASO ---------- */
+.grupo-pontas{margin-top:var(--wa-space-2xl)}
+.grade-pontas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--wa-space-l);margin-top:var(--wa-space-m)}
+.botao-ponta{display:flex;text-align:left}
+wa-card.cartao-ponta{flex:1;--spacing:0}
+wa-card.cartao-ponta::part(body){display:flex;gap:var(--wa-space-l);padding:var(--wa-space-l)}
+.foto-ponta{flex:none;width:96px;height:150px;overflow:hidden;background:var(--wa-color-surface-lowered);display:grid;place-items:center;font-size:28px;color:var(--wa-color-text-quiet)}
+.foto-ponta img{width:100%;height:100%;object-fit:cover;object-position:top}
+.texto-ponta{display:flex;flex-direction:column;gap:var(--wa-space-2xs);min-width:0}
+.papel-ponta{color:var(--wa-color-text-quiet);line-height:1.4}
+.numeros-ponta{font-weight:700;font-size:var(--wa-font-size-s)}
+.achado-ponta{font-size:var(--wa-font-size-s);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--wa-color-text-quiet)}
+.texto-md .titulo-md{margin:var(--wa-space-l) 0 var(--wa-space-xs)}
+.texto-md p{font-size:var(--wa-font-size-s);line-height:1.6}
+.grade-pontas{grid-template-columns:repeat(auto-fill,minmax(440px,520px))}
+
+/* painel "Resposta desta pesquisa": numeros com a fonte de titulo e rotulos pequenos (a regra dos cartoes do quadro nao vale aqui) */
+.painel-resposta .grade-numeros .valor{font-weight:800;font-size:var(--wa-font-size-xl);line-height:1.05;white-space:nowrap;overflow:visible;text-overflow:clip}
+.painel-resposta .grade-numeros .valor small{font-weight:600;font-size:var(--wa-font-size-s);color:var(--wa-color-text-quiet)}
+.painel-resposta .numero .nome-numero{font-size:var(--wa-font-size-2xs);letter-spacing:.09em;line-height:1.3;margin-top:var(--wa-space-2xs)}
+
+/* ---------- MODO CLARO no estilo ClickFunnels (medido na tela de login deles, 2026-12-02) ----------
+   fundo com degrade radial suave, pontos discretos, cartoes brancos com sombra curta, botoes com borda clara
+   e "tecla" feita por sombra INTERNA suave (nada de borda preta grossa). */
+.modo-claro main.area-do-quadro{background:radial-gradient(ellipse 120% 90% at 50% 35%, #FFFFFF 0%, #F5F4F1 45%, #E9E7E3 100%)}
+.modo-claro .vista{background-color:transparent}
+.modo-claro{--altura-tecla:0px;--wa-button-transform-hover:translateY(-1px);--wa-button-transform-active:translateY(1px)}
+/* cartoes e blocos: brancos, sombra curta como a do ClickFunnels */
+.modo-claro .mundo wa-card{box-shadow:0 .5px 4px 1px rgba(0,0,0,.09);border-radius:var(--wa-panel-border-radius)}
+.modo-claro .mundo wa-card.bloco-mosaico{box-shadow:0 1px 3px rgba(0,0,0,.06),0 10px 30px -14px rgba(0,0,0,.16)}
+.modo-claro .mundo wa-card{--wa-color-surface-border:#E4E1DC}
+.modo-claro wa-card.cartao-degrau{box-shadow:0 .5px 4px 1px rgba(0,0,0,.10);--wa-color-surface-border:#E4E1DC}
+.modo-claro .espelho-degrau{background:#F4F3F0}
+.modo-claro wa-card.minimapa, .modo-claro wa-details.painel-resposta{box-shadow:0 .5px 4px 1px rgba(0,0,0,.11),0 12px 32px -16px rgba(0,0,0,.18);--wa-color-surface-border:#E4E1DC}
+/* botoes = receita do ClickFunnels (lida no CSS deles, .cf-button): o botao NAO sobe nem afunda;
+   o efeito e de 3 sombras: interna de baixo (volume), anel interno de 2px mais claro (brilho), externa quase invisivel.
+   hover: fundo 1 tom mais escuro + anel mais forte. clique: a sombra interna vai para CIMA (parece afundado). 0,2s. */
+.modo-claro{--wa-button-transform-hover:none;--wa-button-transform-active:none;
+  --bt-fundo:#F6F5F4;--bt-borda:#E0DCD9;--bt-sombra:#EAE8E6;--bt-brilho:#FAFAF9;--bt-fundo-hover:#EFEDEB;--bt-brilho-hover:#F6F5F4;
+  --bt-fundo-clique:#EAE8E6;--bt-borda-clique:#D6D1CD;--bt-sombra-clique:#DCD8D4;--bt-brilho-clique:#EFEDEB;--bt-texto:#15110E}
+.modo-claro wa-button[variant='brand']{--bt-fundo:#E0312B;--bt-borda:#B8241F;--bt-sombra:#B8241F;--bt-brilho:#EC5A54;--bt-fundo-hover:#D22B25;--bt-brilho-hover:#F07A75;
+  --bt-fundo-clique:#B8241F;--bt-borda-clique:#A11F1B;--bt-sombra-clique:#8F1B17;--bt-brilho-clique:#D22B25;--bt-texto:#FFFFFF}
+.modo-claro wa-button:not([appearance='plain'])::part(button){background-color:var(--bt-fundo);color:var(--bt-texto);border:1px solid var(--bt-borda);border-radius:8px;filter:none;transform:none;
+  box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(123,119,116,.05),inset 0 0 0 2px var(--bt-brilho);
+  transition:color .2s ease-in-out,background .2s ease-in-out,box-shadow .2s ease-in-out}
+.modo-claro wa-button:not([appearance='plain']):hover::part(button){background-color:var(--bt-fundo-hover);filter:none;transform:none;
+  box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(123,119,116,.05),inset 0 0 0 2px var(--bt-brilho-hover)}
+.modo-claro wa-button:not([appearance='plain']):active::part(button){background-color:var(--bt-fundo-clique);border-color:var(--bt-borda-clique);filter:none;transform:none;
+  box-shadow:inset 0 4px 4px 0 var(--bt-sombra-clique),0 2px 2px 0 rgba(123,119,116,.05),inset 0 0 0 2px var(--bt-brilho-clique)}
+/* superficies do claro (a regra de cima vale para os dois temas; aqui o que muda no claro) */
+html.modo-claro{--wa-color-surface-lowered:#F3F2EF;--wa-color-surface-default:#FFFFFF;--wa-color-surface-raised:#FFFFFF;--wa-color-surface-border:#E4E1DC;
+  --wa-color-text-link:#3D3D3D;--wa-tooltip-background-color:#1C1C1C;--wa-tooltip-content-color:#FFFFFF;--wa-tooltip-border-color:#1C1C1C}
+.modo-claro .cabecalho{box-shadow:0 1px 0 #E4E1DC}
+
+/* ---------- MODO CLARO · TOQUE DE MESTRE (mesma logica do ClickFunnels levada para todas as pecas) ---------- */
+/* 1. foco de teclado como o deles (borda + aura de 2px), no vermelho da marca em vez do azul */
+.modo-claro wa-button:not([appearance='plain']):focus-visible::part(button){border-color:#E0312B;outline:2px solid #F7C3C0;outline-offset:0}
+/* 2. icones dos botoes neutros um tom abaixo do texto (o texto lidera, o icone acompanha) */
+.modo-claro wa-button[variant='neutral']:not([appearance='plain']) wa-icon{color:#6B6560}
+/* 3. desabilitado como o deles: chapado, sem sombra, sem borda */
+.modo-claro wa-button[disabled]::part(button){background:#F3F2F1;color:#B5B0AC;box-shadow:none;border-color:transparent}
+/* 4. itens do menu (botoes "plain"): hover macio com cantos de 8px, sem sombra */
+.modo-claro wa-button.item-menu:not([variant='brand'])::part(button){border-radius:8px;transition:background .2s ease-in-out,color .2s ease-in-out}
+.modo-claro wa-button.item-menu:not([variant='brand']):hover::part(button){background:#EFEDEB;filter:none}
+.modo-claro wa-button.item-menu:not([variant='brand']) wa-icon{color:#6B6560}
+/* 5. paineis flutuantes com o canto do cartao deles (14px) */
+.modo-claro wa-card.minimapa, .modo-claro wa-details.painel-resposta{--wa-panel-border-radius:14px;border-radius:14px}
+.modo-claro wa-details.painel-resposta::part(base){border-radius:14px}
+/* 6. teclas do atalho (kbd) como mini-botoes secundarios */
+.modo-claro kbd{background:#F6F5F4;border:1px solid #E0DCD9;border-radius:5px;box-shadow:inset 0 -2px 2px #EAE8E6, inset 0 0 0 1px #FAFAF9;color:#15110E}
+/* 7. selo "Ficha hackeada": chip macio que convida ao clique (mesma receita, em rosado suave) */
+.modo-claro wa-badge.selo-ficha::part(base){background:#FFF6F5;border:1px solid #F2C4C1;box-shadow:inset 0 -2px 2px #FBE4E2, inset 0 0 0 1px #FFFFFF;transition:background .2s ease-in-out}
+.modo-claro .botao-degrau:hover wa-badge.selo-ficha::part(base), .modo-claro .cartao-pagina:hover wa-badge.selo-ficha::part(base){background:#FDE9E7}
+/* 8. item ATIVO do menu = botao "afundado" (o estado de clique do ClickFunnels, parado): sombra interna em CIMA */
+.modo-claro wa-button.item-menu.ativo::part(button){background-color:#C9271F;border-color:#A11F1B;
+  box-shadow:inset 0 4px 5px 0 #8F1B17, inset 0 0 0 2px #B8241F, 0 1px 0 rgba(255,255,255,.6)}
+.modo-claro wa-button.item-menu.ativo:hover::part(button){background-color:#C9271F;
+  box-shadow:inset 0 4px 5px 0 #8F1B17, inset 0 0 0 2px #B8241F, 0 1px 0 rgba(255,255,255,.6)}
+/* 9. pedido do dono do projeto: cartao do mapa e botoes claros na MESMA cor da barra superior (branco) */
+.modo-claro wa-card.minimapa{--wa-color-surface-default:#FFFFFF;background-color:#FFFFFF}
+.modo-claro wa-card.minimapa::part(base){background-color:#FFFFFF}
+.modo-claro{--bt-fundo:#FFFFFF;--bt-brilho:#FFFFFF;--bt-fundo-hover:#F6F5F4;--bt-brilho-hover:#FAFAF9;--bt-fundo-clique:#EFEDEB;--bt-brilho-clique:#F6F5F4}
+.modo-claro wa-button[variant='neutral']:not([appearance='plain'])::part(button){background-color:var(--bt-fundo)}
+.modo-claro wa-button[variant='neutral']:not([appearance='plain']):hover::part(button){background-color:var(--bt-fundo-hover)}
+.modo-claro wa-button[variant='neutral']:not([appearance='plain']):active::part(button){background-color:var(--bt-fundo-clique)}
+
+/* ---------- MODO DOCK (teste) ---------- */
+html.modo-dock wa-page::part(navigation), html.modo-dock wa-page::part(navigation-footer), html.modo-dock wa-page::part(menu-button){display:none}
+html.modo-dock wa-page{--menu-width:0px;--navigation-width:0px}
+.dock{position:absolute;left:50%;bottom:var(--wa-space-m);transform:translateX(-50%);z-index:22;display:none;align-items:flex-end;gap:6px;
+  padding:8px 10px 10px;border-radius:20px;background:color-mix(in oklab, var(--wa-color-surface-default) 78%, transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--wa-color-surface-border);
+  box-shadow:0 10px 30px -10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06)}
+html.modo-dock .dock{display:flex}
+.item-dock{all:unset;box-sizing:border-box;position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;cursor:pointer;
+  font-size:20px;color:var(--wa-color-text-normal);background:var(--wa-color-surface-raised);border:1px solid var(--wa-color-surface-border);
+  box-shadow:inset 0 -3px 3px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.04);transform-origin:50% 100%;
+  transition:transform .18s cubic-bezier(.2,.8,.3,1.4), background .2s, box-shadow .2s}
+.item-dock.nao-pesquisado{color:var(--wa-color-text-quiet)}
+/* efeito do Dock: o icone cresce; os vizinhos crescem um pouco */
+.item-dock:hover{transform:translateY(-10px) scale(1.35)}
+.item-dock:hover + .item-dock, .item-dock:has(+ .item-dock:hover){transform:translateY(-4px) scale(1.15)}
+.item-dock:hover + .item-dock + .item-dock, .item-dock:has(+ .item-dock + .item-dock:hover){transform:translateY(-1px) scale(1.05)}
+@media (prefers-reduced-motion: reduce){ .item-dock, .item-dock:hover{transition:none;transform:none} }
+/* balao com o nome, acima do icone */
+.item-dock::after{content:attr(data-dica);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%) scale(.74);transform-origin:50% 100%;
+  white-space:nowrap;font-size:13px;font-weight:600;padding:5px 9px;border-radius:7px;background:var(--wa-color-neutral-95,#F5F5F5);color:var(--wa-color-neutral-05,#0F0F0F);
+  opacity:0;pointer-events:none;transition:opacity .15s}
+.item-dock:hover::after, .item-dock:focus-visible::after{opacity:1}
+.item-dock:focus-visible{outline:2px solid #E0312B;outline-offset:2px}
+/* ativo: afundado + pontinho embaixo (como app aberto no Mac) */
+.item-dock.ativo{background:#E0312B;color:#fff;border-color:#B8241F;box-shadow:inset 0 3px 4px #8F1B17, inset 0 0 0 1px #C9271F}
+.item-dock.ativo::before{content:'';position:absolute;bottom:-8px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--wa-color-text-normal)}
+.ponto-novo{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#E0312B;border:2px solid var(--wa-color-surface-default)}
+.separador-dock{width:1px;align-self:stretch;margin:4px 4px;background:var(--wa-color-surface-border)}
+/* claro: vidro branco com a sombra do ClickFunnels; icones com a receita dos botoes */
+.modo-claro .dock{background:rgba(255,255,255,.78);border-color:#E4E1DC;box-shadow:0 .5px 4px 1px rgba(0,0,0,.09), 0 14px 34px -14px rgba(0,0,0,.22)}
+.modo-claro .item-dock{background:#FFFFFF;border-color:#E0DCD9;color:#4A4541;box-shadow:inset 0 -4px 4px #EAE8E6, 0 2px 2px rgba(123,119,116,.05), inset 0 0 0 2px #FFFFFF}
+.modo-claro .item-dock.ativo{background:#C9271F;color:#fff;border-color:#A11F1B;box-shadow:inset 0 4px 5px #8F1B17, inset 0 0 0 2px #B8241F}
+.modo-claro .item-dock::after{background:#1C1C1C;color:#fff}
+/* o mapa e o painel de resposta nao brigam com o dock: no celular o dock rola de lado */
+@media (max-width:760px){ .dock{max-width:calc(100% - 16px);overflow-x:auto;justify-content:flex-start} .item-dock:hover{transform:none} }
+/* DOCK · pedido do dono do projeto: sem subir/crescer no hover e com os mesmos cantos/sombras do botao "Modo noturno" */
+.item-dock, .item-dock:hover, .item-dock:hover + .item-dock, .item-dock:has(+ .item-dock:hover),
+.item-dock:hover + .item-dock + .item-dock, .item-dock:has(+ .item-dock + .item-dock:hover){transform:none}
+.item-dock{border-radius:8px;transition:color .2s ease-in-out, background .2s ease-in-out, box-shadow .2s ease-in-out}
+.dock{border-radius:14px}
+/* noturno: a mesma "tecla" dos botoes do modo noturno */
+.item-dock{background:var(--wa-color-neutral-fill-normal);border:1px solid var(--wa-color-neutral-border-normal);
+  box-shadow:inset 0 calc(-1 * var(--altura-tecla, 4px)) 0 color-mix(in oklab, var(--wa-color-neutral-fill-normal), black 55%)}
+.item-dock:hover{filter:brightness(1.15)}
+.item-dock:active{box-shadow:inset 0 0 0 transparent;filter:brightness(.97)}
+.item-dock.ativo{background:#E0312B;border-color:#B8241F;box-shadow:inset 0 3px 4px #8F1B17, inset 0 0 0 1px #C9271F;filter:none}
+/* claro: a receita do ClickFunnels, igual a do botao "Modo noturno" (repouso / hover / clique) */
+.modo-claro .item-dock{background:var(--bt-fundo);border:1px solid var(--bt-borda);color:#4A4541;filter:none;
+  box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(123,119,116,.05),inset 0 0 0 2px var(--bt-brilho)}
+.modo-claro .item-dock:hover{background:var(--bt-fundo-hover);filter:none;
+  box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(123,119,116,.05),inset 0 0 0 2px var(--bt-brilho-hover)}
+.modo-claro .item-dock:active{background:var(--bt-fundo-clique);border-color:var(--bt-borda-clique);
+  box-shadow:inset 0 4px 4px 0 var(--bt-sombra-clique),0 2px 2px 0 rgba(123,119,116,.05),inset 0 0 0 2px var(--bt-brilho-clique)}
+.modo-claro .item-dock.ativo{background:#C9271F;color:#fff;border-color:#A11F1B;box-shadow:inset 0 4px 5px #8F1B17, inset 0 0 0 2px #B8241F}
+
+/* DOCK com titulo (pedido do dono do projeto): mais alto, nome na mesma letra do HACKEADO */
+.dock{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px 16px}
+.itens-dock{display:flex;align-items:flex-end;gap:6px}
+.titulo-dock{font-family:'Covered By Your Grace',cursive;font-weight:400;text-transform:uppercase;letter-spacing:.03em;
+  color:#E0312B;font-size:22px;line-height:1;text-align:center;user-select:none}
+
+/* titulo do dock (pedido do dono do projeto): minusculas com iniciais maiusculas e a letra deitada para a DIREITA
+   (a Covered By Your Grace pende um pouco para a esquerda; o skew corrige sem girar a linha) */
+.titulo-dock{text-transform:none;font-size:26px;letter-spacing:.01em;transform:skewX(-12deg);display:block}
+
+/* ---------- MODO NOTURNO com a MESMA receita do ClickFunnels (pedido do dono do projeto: o noturno ainda tinha a "tecla" antiga) ----------
+   3 sombras (interna de baixo, anel interno de 2px, externa quase invisivel); hover = 1 tom; clique = sombra vai para cima; nada sobe. */
+.wa-dark:not(.modo-claro){--wa-button-transform-hover:none;--wa-button-transform-active:none;--altura-tecla:0px;
+  --bt-fundo:#262626;--bt-borda:#3A3A3A;--bt-sombra:#161616;--bt-brilho:#2E2E2E;--bt-fundo-hover:#2E2E2E;--bt-brilho-hover:#363636;
+  --bt-fundo-clique:#1E1E1E;--bt-borda-clique:#333333;--bt-sombra-clique:#0E0E0E;--bt-brilho-clique:#262626;--bt-texto:#F2F2F2}
+.wa-dark:not(.modo-claro) wa-button[variant='brand']{--bt-fundo:#E0312B;--bt-borda:#B8241F;--bt-sombra:#B8241F;--bt-brilho:#EC5A54;--bt-fundo-hover:#D22B25;--bt-brilho-hover:#F07A75;
+  --bt-fundo-clique:#B8241F;--bt-borda-clique:#A11F1B;--bt-sombra-clique:#8F1B17;--bt-brilho-clique:#D22B25;--bt-texto:#FFFFFF}
+.wa-dark:not(.modo-claro) wa-button:not([appearance='plain'])::part(button){background-color:var(--bt-fundo);color:var(--bt-texto);border:1px solid var(--bt-borda);border-radius:8px;filter:none;transform:none;
+  box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px var(--bt-brilho);
+  transition:color .2s ease-in-out,background .2s ease-in-out,box-shadow .2s ease-in-out}
+.wa-dark:not(.modo-claro) wa-button:not([appearance='plain']):hover::part(button){background-color:var(--bt-fundo-hover);filter:none;transform:none;
+  box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px var(--bt-brilho-hover)}
+.wa-dark:not(.modo-claro) wa-button:not([appearance='plain']):active::part(button){background-color:var(--bt-fundo-clique);border-color:var(--bt-borda-clique);filter:none;transform:none;
+  box-shadow:inset 0 4px 4px 0 var(--bt-sombra-clique),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px var(--bt-brilho-clique)}
+.wa-dark:not(.modo-claro) wa-button:not([appearance='plain']):focus-visible::part(button){border-color:#E0312B;outline:2px solid rgba(224,49,43,.45);outline-offset:0}
+.wa-dark:not(.modo-claro) wa-button.item-menu.ativo::part(button){background-color:#C9271F;border-color:#A11F1B;box-shadow:inset 0 4px 5px 0 #7A1512, inset 0 0 0 2px #B8241F}
+.wa-dark:not(.modo-claro) wa-button.item-menu:not(.ativo)::part(button){border-radius:8px;transition:background .2s ease-in-out}
+.wa-dark:not(.modo-claro) wa-button.item-menu:not(.ativo):hover::part(button){background:#262626;filter:none}
+/* dock no noturno: a mesma receita */
+.wa-dark:not(.modo-claro) .item-dock{background:var(--bt-fundo);border:1px solid var(--bt-borda);color:#F2F2F2;filter:none;
+  box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px var(--bt-brilho)}
+.wa-dark:not(.modo-claro) .item-dock:hover{background:var(--bt-fundo-hover);filter:none;box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px var(--bt-brilho-hover)}
+.wa-dark:not(.modo-claro) .item-dock:active{background:var(--bt-fundo-clique);box-shadow:inset 0 4px 4px 0 var(--bt-sombra-clique),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px var(--bt-brilho-clique)}
+.wa-dark:not(.modo-claro) .item-dock.ativo{background:#C9271F;color:#fff;border-color:#A11F1B;box-shadow:inset 0 4px 5px #7A1512, inset 0 0 0 2px #B8241F}
+.wa-dark:not(.modo-claro) kbd{background:#262626;border:1px solid #3A3A3A;border-radius:5px;box-shadow:inset 0 -2px 2px #161616, inset 0 0 0 1px #2E2E2E}
+
+/* dock no claro: o mesmo vidro transparente do noturno (pedido do dono do projeto) */
+.modo-claro .dock{background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);
+  border-color:rgba(255,255,255,.7);box-shadow:0 .5px 4px 1px rgba(0,0,0,.08), 0 14px 34px -14px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.8)}
+
+/* nome e empresa juntos; o HACKEADO vem depois dos dois */
+.nome-do-caso .empresa-do-caso{margin-left:var(--wa-space-s)}
+.nome-do-caso .assinatura-hackeado{margin-left:var(--wa-space-m)}
+.cabecalho h1.nome-do-caso{gap:0}
+.nome-do-caso .empresa-do-caso{margin-left:.55em}
+.nome-do-caso .empresa-do-caso:not(:empty)::before{margin-right:.4em}
+.nome-do-caso .assinatura-hackeado{margin-left:.6em}
+
+/* titulo do dock em CAIXA ALTA com reticencias (pedido do dono do projeto) */
+.titulo-dock{text-transform:uppercase;font-size:24px;letter-spacing:.02em}
+
+/* DOCK com o nome em cada botao (teste pedido pelo dono do projeto) */
+.item-dock{width:auto;min-width:68px;height:62px;padding:8px 8px 6px;grid-template-rows:1fr auto;gap:4px;font-size:20px}
+.item-dock .nome-dock{font-family:var(--wa-font-family-body);font-size:11px;font-weight:600;line-height:1;letter-spacing:.01em;white-space:nowrap}
+.item-dock.ativo .nome-dock{color:#fff}
+
+/* modo dock: o mapa sobe para nao ficar atras do dock */
+/* (removido: o mapa nao sobe mais; o dock e que desvia dele) */
+/* DOCK (pedido do dono do projeto): contorno mais transparente, mais desfoque; icones menos pretos */
+.dock{-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);
+  background:color-mix(in oklab, var(--wa-color-surface-default) 55%, transparent);border-color:rgba(255,255,255,.08)}
+.modo-claro .dock{background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);border-color:rgba(255,255,255,.45)}
+.modo-claro .item-dock{color:#7A746F}
+.modo-claro .item-dock .nome-dock{color:#6B6560}
+.wa-dark:not(.modo-claro) .item-dock{color:#D9D9D9}
+.wa-dark:not(.modo-claro) .item-dock .nome-dock{color:#C8C8C8}
+.item-dock.ativo, .modo-claro .item-dock.ativo, .wa-dark:not(.modo-claro) .item-dock.ativo{color:#fff}
+.item-dock.ativo .nome-dock{color:#fff}
+/* cartao do MAPA e painel "RESPOSTA DESTA PESQUISA": o mesmo vidro do dock (pedido do dono do projeto) */
+wa-card.minimapa, wa-details.painel-resposta{
+  -webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);
+  background:color-mix(in oklab, var(--wa-color-surface-default) 55%, transparent);border-color:rgba(255,255,255,.08)}
+wa-card.minimapa::part(base){background:transparent;border-color:rgba(255,255,255,.08)}
+wa-details.painel-resposta::part(details){background-color:transparent;border-color:rgba(255,255,255,.08)}
+.modo-claro wa-card.minimapa, .modo-claro wa-details.painel-resposta{background:rgba(255,255,255,.28);
+  -webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);border-color:rgba(255,255,255,.45)}
+.modo-claro wa-card.minimapa::part(base){background:transparent;border-color:rgba(255,255,255,.45)}
+.modo-claro wa-details.painel-resposta::part(details){background-color:transparent;border-color:rgba(255,255,255,.45)}
+/* vidro do mapa e da resposta no claro: um pouco mais de corpo (tem texto) e textos escuros legiveis */
+.modo-claro wa-card.minimapa, .modo-claro wa-details.painel-resposta{background:rgba(255,255,255,.5)}
+.modo-claro .painel-resposta p{color:#4A4541}
+.modo-claro .painel-resposta .sub, .modo-claro .painel-resposta .numero .nome-numero{color:#6B6560}
+.modo-claro wa-card.minimapa .rotulo, .modo-claro wa-card.minimapa .proximo-quadro, .modo-claro wa-card.minimapa .atalhos, .modo-claro wa-details.painel-resposta::part(summary){color:#4A4541}
+
+/* DOCK (pedido do dono do projeto): icones e nomes escuros como antes, icones 2px menores; o mapa fica embaixo e o dock centraliza no espaco que sobra */
+.modo-claro .item-dock, .modo-claro .item-dock .nome-dock{color:#4A4541}
+.wa-dark:not(.modo-claro) .item-dock, .wa-dark:not(.modo-claro) .item-dock .nome-dock{color:#F2F2F2}
+.item-dock.ativo, .item-dock.ativo .nome-dock{color:#fff !important}
+.item-dock{font-size:18px}
+/* mais transparencia nos 3 vidros (dock, mapa, resposta) — pedido do dono do projeto */
+.dock, wa-card.minimapa, wa-details.painel-resposta{background:color-mix(in oklab, var(--wa-color-surface-default) 40%, transparent)}
+.modo-claro .dock{background:rgba(255,255,255,.18)}
+.modo-claro wa-card.minimapa, .modo-claro wa-details.painel-resposta{background:rgba(255,255,255,.36)}
+
+/* icones do dock menores (pedido do dono do projeto) */
+.item-dock{font-size:15px}
+
+/* teste: dock so com os nomes */
+html.dock-so-texto .item-dock wa-icon{display:none}
+html.dock-so-texto .item-dock{height:40px;grid-template-rows:1fr;padding:0 14px;min-width:0}
+html.dock-so-texto .item-dock .nome-dock{font-size:13px}
+
+/* dock centralizado na tela (aprovado pelo dono do projeto), mesmo chegando mais perto do mapa */
+html.modo-dock .dock{left:50%}
+
+/* telas menores: botoes do dock mais estreitos para caber ao lado do mapa */
+@media (max-width:1500px){ .itens-dock{gap:4px} .item-dock{min-width:56px;padding:7px 6px 6px} .item-dock .nome-dock{font-size:10px} .titulo-dock{font-size:20px} }
+
+/* noturno: contorno ESCURO nos botoes do dock (sem a linha clara em volta) */
+.wa-dark:not(.modo-claro) .item-dock:not(.ativo){border-color:#0E0E0E;box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px #232323}
+.wa-dark:not(.modo-claro) .item-dock:not(.ativo):hover{border-color:#0E0E0E;box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px #2A2A2A}
+.wa-dark:not(.modo-claro) .dock{border-color:rgba(0,0,0,.55)}
+
+/* o quadro so aparece depois de posicionado na vista inicial (sem mostrar a escada e pular para o funil) */
+html:not([data-pronto="1"]) .mundo, html:not([data-pronto="1"]) .camada-leads{opacity:0}
+.mundo{transition:opacity .18s ease-out}
+
+/* nome de cada funil de longe: do tamanho das pilulas "Funil 2/4" (alvo .366/zoom), crescendo para CIMA, com teto medido por titulo */
+.titulo-funil{transform-origin:0 100%;transform:scale(clamp(1, calc(.366 / var(--zoom,1)), var(--maximo-titulo,1.7)))}
+/* pilula comprida "Ascensao para o Funil 2" cresce ate 1,5x no zoom medio (antes ficava pequena a ~48%) */
+.no-pilula > .pilula-ascensao:not(.curta){transform:scale(clamp(1, calc(.61 / var(--zoom,1)), 1.5));transform-origin:50% 50%}
+
+/* ---------- TELAS MENORES QUE 1280px (a partir de 1280px nada muda: o quadro aprovado continua igual) ----------
+   O dock fica centrado e nunca passa da borda (se nao couber, rola de lado); o cartao do mapa sobe para ficar ACIMA do dock,
+   em vez de ficar escondido atras dele. --altura-do-dock e preenchida por posicionarDock() no quadro.js. */
+@media (max-width:1279px){
+  html.modo-dock .dock{left:0;right:0;width:fit-content;max-width:calc(100% - 16px);margin-inline:auto;overflow-x:auto;transform:none !important}
+  wa-card.minimapa{bottom:calc(var(--altura-do-dock, 8.5rem) + var(--wa-space-m) + var(--wa-space-xs))}
+}
+
+/* balao do dock abaixo de 1280px: o ::after do botao seria cortado pela rolagem do dock, entao quem aparece e o .dica-do-dock (solto na area do quadro) */
+.dica-do-dock{position:absolute;z-index:23;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:600;padding:5px 9px;border-radius:7px;pointer-events:none;
+  background:var(--wa-color-neutral-95,#F5F5F5);color:var(--wa-color-neutral-05,#0F0F0F);opacity:0;transition:opacity .15s}
+.dica-do-dock.visivel{opacity:1}
+.modo-claro .dica-do-dock{background:#1C1C1C;color:#fff}
+@media (min-width:1280px){ .dica-do-dock{display:none} }
+@media (max-width:1279px){ .item-dock::after{display:none} }

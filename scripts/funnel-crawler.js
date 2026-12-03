@@ -3,9 +3,9 @@
  * Funnel Crawler — Navegacao automatizada de funis via Playwright
  *
  * Uso:
- *   node funnel-crawler.js --url="https://exemplo.com/lp" --output="./funil-infiltrado"
- *   node funnel-crawler.js --url="https://exemplo.com/lp" --output="./funil-infiltrado" --max-pages=10 --fill-forms
- *   node funnel-crawler.js --url="https://exemplo.com/lp" --output="./funil-infiltrado" --download --download-output="./ativos"
+ *   node funnel-crawler.js --url="https://example.com/lp" --output="./funil-infiltrado"
+ *   node funnel-crawler.js --url="https://example.com/lp" --output="./funil-infiltrado" --max-pages=10 --fill-forms
+ *   node funnel-crawler.js --url="https://example.com/lp" --output="./funil-infiltrado" --download --download-output="./ativos"
  *
  * Funcionalidades:
  *   - Navega paginas sequencialmente
@@ -27,7 +27,7 @@ const FAKE_DATA = {
   name: 'Pesquisa Mercado',
   first_name: 'Pesquisa',
   last_name: 'Mercado',
-  email: 'pesquisa@exemplo.com',
+  email: 'pesquisa@example.com',
   phone: '11999999999',
   tel: '11999999999',
   whatsapp: '11999999999',
@@ -36,7 +36,7 @@ const FAKE_DATA = {
   city: 'Sao Paulo',
   cidade: 'Sao Paulo',
   state: 'SP',
-  website: 'https://exemplo.com',
+  website: 'https://example.com',
   message: 'Pesquisa de mercado e benchmarking',
   mensagem: 'Pesquisa de mercado e benchmarking',
   revenue: '10000-50000',

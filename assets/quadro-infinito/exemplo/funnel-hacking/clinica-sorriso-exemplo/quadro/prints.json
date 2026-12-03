@@ -1,0 +1,25 @@
+{
+  "grupos": [
+    { "chave": "quiz", "titulo": "Quiz \"Seu sorriso combina com lentes?\"", "sequencia": true },
+    { "chave": "paginas", "titulo": "Página da VSL, checkout e obrigado", "sequencia": true }
+  ],
+  "porGrupo": {
+    "quiz": [
+      { "arquivo": "objetivo-4-funis/screenshots/01-quiz-capa.png", "titulo": "1 · Capa", "legenda": "\"Teste de 1 minuto\"" },
+      { "arquivo": "objetivo-4-funis/screenshots/02-quiz-p1.png", "titulo": "2 · O que incomoda", "legenda": "4 opções" },
+      { "arquivo": "objetivo-4-funis/screenshots/03-quiz-p2.png", "titulo": "3 · Há quanto tempo", "legenda": "3 opções" },
+      { "arquivo": "objetivo-4-funis/screenshots/04-quiz-fim.png", "titulo": "4 · Resultado", "legenda": "nome do lead + R$ 97" }
+    ],
+    "paginas": [
+      { "arquivo": "objetivo-4-funis/screenshots/05-vsl-celular.png", "titulo": "Página da VSL", "legenda": "botão apagado até 10:52" },
+      { "arquivo": "objetivo-4-funis/screenshots/06-ck97-celular.png", "titulo": "Checkout R$ 97 (celular)", "legenda": "kit R$ 147 como adicional" },
+      { "arquivo": "objetivo-4-funis/screenshots/07-ck97-desktop.png", "titulo": "Checkout R$ 97 (computador)", "legenda": "" },
+      { "arquivo": "objetivo-4-funis/screenshots/08-obrigado.png", "titulo": "Obrigado", "legenda": "WhatsApp em até 10 min" }
+    ],
+    "eventos": [
+      { "arquivo": "objetivo-4-funis/screenshots/09-aula-celular.png", "titulo": "Inscrição (celular)", "legenda": "aulas grátis" },
+      { "arquivo": "objetivo-4-funis/screenshots/10-aula-desktop.png", "titulo": "Inscrição (computador)", "legenda": "" },
+      { "arquivo": "objetivo-4-funis/screenshots/11-ck-erro.png", "titulo": "Checkout da mentoria", "legenda": "\"Produto indisponível\" (404)" }
+    ]
+  }
+}
