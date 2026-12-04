@@ -1,289 +1,333 @@
-# Funnel Hacking Agent-Skill
+# Funnel Hacking
 
-Sistema autonomo de inteligencia de mercado (funnel hacking etico / benchmarking) que pesquisa, valida e gera dossies completos sem intervencao humana.
+<a name="english"></a>
 
-## O que e isso
+<p align="center">
+  <img src="docs/banner-en.jpg" alt="Funnel Hacking. You see all of them. None of them see you. Hackers do Marketing. A hooded figure with glowing red eyes behind a giant cracked red title, while a wall of sales pages and checkouts shatters into glass shards." width="100%">
+</p>
 
-Uma **Skill com orquestracao dinamica de subagentes** — o padrao mais poderoso para tarefas de pesquisa:
+<p align="center">
+  <img src="https://img.shields.io/badge/Claude%20Code-skill-E0312B?style=flat-square&labelColor=111111" alt="Claude Code skill">
+  <img src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows-supported-E0312B?style=flat-square&labelColor=111111" alt="Runs on macOS and Windows">
+  <img src="https://img.shields.io/badge/research%20objectives-7-E0312B?style=flat-square&labelColor=111111" alt="7 research objectives">
+  <img src="https://img.shields.io/badge/board-opens%20offline-E0312B?style=flat-square&labelColor=111111" alt="The board opens offline">
+</p>
 
-```
-┌─────────────────────────────────────────────────┐
-│           /funnel-hacking  (SKILL)               │
-│                                                  │
-│  Carregado no agente principal quando invocado   │
-│  Diz ao Claude: o que fazer, em que ordem,       │
-│  quais queries rodar, quais fallbacks usar       │
-└──────────────────────┬──────────────────────────┘
-                       │ orquestra
-          ┌────────────┼────────────┐
-          │            │            │
-    ┌─────▼──┐   ┌─────▼──┐  ┌─────▼──┐
-    │ SUB 1  │   │ SUB 2  │  │ SUB 3  │   ← Subagentes efemeros
-    │Google  │   │Dork FB │  │Mercado │     (nascem, pesquisam,
-    │Busca   │   │        │  │Places  │      escrevem em arquivo,
-    └────────┘   └────────┘  └────────┘      morrem)
-          │            │            │
-          └────────────┼────────────┘
-                       │ resultados salvos em
-          ┌────────────▼────────────┐
-          │    ARQUIVOS NO DISCO    │
-          │  _estado.md             │  ← Estado persistente
-          │  _concorrentes.md       │     (sobrevive entre sessoes)
-          │  dossies/               │
-          └─────────────────────────┘
-```
+<p align="center"><a href="#pt-br">Leia em português (Brasil)</a></p>
 
-- A **Skill** e o cerebro (sabe o que fazer)
-- Os **Subagentes** sao os bracos (fazem o trabalho pesado, descartam contexto depois)
-- Os **Arquivos** sao a memoria (sobrevivem entre sessoes, podem retomar de onde parou)
+**See your competitor's whole funnel, from the ad to what comes after the checkout, without buying anything.**
 
-## Quando Usar
+![Animation recorded on the board. First, only the ad: what the ad shows you. The camera pulls back: what it hides, the link splits visitors, 60% to a quiz and 40% to a video. Both routes reach the same checkout: R$ 97. And the R$ 97 door climbs to R$ 12,000. The whole funnel, without buying anything.](docs/demonstracao-do-anuncio-ao-funil-inteiro-en.gif)
 
-Use quando precisar:
+<sub>Recorded on the real board of the fictional sample case that ships with the project. Captions added, navigation bar hidden and interface text translated for this page: the board runs in Portuguese.</sub>
 
-1. Descobrir concorrentes de um nicho (20-40, diretos + indiretos)
-2. Encontrar ofertas escaladas para benchmarking (acessar o material)
-3. Rankear concorrentes por escala e gerar dossies profundos
-4. Mapear funil completo de um concorrente especifico
-5. Capturar VSL bloqueada de concorrente
-6. **Buscar e baixar qualquer material digital** (PDFs, livros, lead magnets, iscas)
-7. **Infiltrar funil completo via browser** (navegar formularios, agendar, tirar screenshots)
+Your competitor shows you the R$ 97 door. Funnel Hacking shows you the staircase up to R$ 12,000.
 
-**Palavras-chave para ativar:** funnel hacking, concorrentes, ofertas escaladas, inteligencia de mercado, espionagem etica, benchmarking, funil, dossie, swipefile, escala, download, PDF, lead magnet, isca, browser automation, screenshot, infiltrar, formulario
+Funnel Hacking is a Claude Code skill. Give it a niche or a public URL. It finds the competitors and the pages, photographs each page on desktop and mobile, reads the prices at checkout and puts everything on one board that opens offline on your computer.
 
-## Os 7 Objetivos
+## Install
 
-| # | Objetivo | Input | Output |
-|---|----------|-------|--------|
-| 1 | Descobrir Concorrentes | Nicho + keywords | Lista de 20-40 concorrentes, 70%+ anunciantes ativos |
-| 2 | Encontrar Ofertas Escaladas | Nicho + keywords | Ofertas validadas com score de escala + estrutura |
-| 3 | Concorrentes Escalados | Lista de concorrentes | Ranking de escala + dossie profundo dos top 5-10 |
-| 4 | Mapear Funil Completo | URL de um concorrente | Mapa de todas as paginas, fluxo completo |
-| 5 | Capturar VSL Bloqueada | URL da pagina ou m3u8 | Arquivo MP4 local da VSL do concorrente |
-| 6 | Buscar/Baixar Material | Titulo + autor + tipo | Arquivo baixado + relatorio de fontes |
-| 7 | Infiltrar Funil | URL de entrada | Screenshots + mapa visual Mermaid + dados JSON |
+**macOS · Terminal**
 
-## Como Usar
-
-### Uso standalone (qualquer projeto)
-
-A skill esta instalada globalmente em `~/.claude/skills/` — disponivel em **qualquer projeto, em qualquer momento**, sem instalacao adicional.
-
-Basta invocar:
-```
-/funnel-hacking
-```
-
-O sistema vai perguntar: objetivo (1, 2, 3, 4 ou todos), nicho, keywords — e executa tudo sozinho.
-
-### Onde ficam os casos
-
-Toda pesquisa e todo painel ficam numa pasta fixa, criada na primeira vez que a skill roda: `Documentos/Funnel Hacking` (Mac: `~/Documents/Funnel Hacking`; Windows: a sua pasta Documentos, mesmo se estiver no OneDrive), nunca na pasta onde o Claude Code foi aberto. Para ver o caminho: `node scripts/quadro/pasta-do-funnel-hacking.js`.
-
-### Painel do caso (quadro infinito)
-
-Cada caso pesquisado vira um painel visual que abre com dois cliques, sem internet: `Funnel Hacking/<alvo>/QUADRO-INFINITO-<ALVO>.html`, com o funil inteiro (etapas, precos, promessas, prints, VSLs, transcricoes, escada de valor, anuncios, concorrentes e pontas), mais a lista `Funnel Hacking/CASOS-HACKEADOS.html`. A IA nao escreve HTML: ela preenche uma ficha de dados (`<alvo>/quadro/*.json`) que so aponta para os arquivos que a pesquisa ja salvou, seguindo o guia `references/quadro-infinito.md`, e roda `node scripts/quadro/montar-quadro.js --caso <pasta-do-caso>` (o montador confere a ficha, mede as midias, gera miniaturas e embute tudo; funciona no Mac e no Windows so com Node). Ao iniciar, a skill roda `node scripts/quadro/casos-sem-quadro.js --montar` para montar os paineis que faltam. Exemplo ficticio completo em `assets/quadro-infinito/exemplo/`.
-
-### Uso dentro de um squad de agentes
-
-A skill pode ser integrada como **step de um processo sequencial** em squads de agentes.
-
-**Forma A — Orquestrador chama a skill como step:**
-```
-Step 3: Executar /funnel-hacking com objetivo 1, nicho [X], keywords [Y]
-        Aguardar completion dos arquivos em Documentos/Funnel Hacking/<alvo>/
-        Ler Documentos/Funnel Hacking/<alvo>/objetivo-1-concorrentes/relatorio-final.md
-        Passar lista de concorrentes para o Step 4
-```
-
-**Forma B — Orquestrador dispara como subagente via Task:**
-```
-Task: "Execute a metodologia do /funnel-hacking, Objetivo 1,
-       nicho [X], salve em [pasta]. Retorne resumo dos top 10."
-```
-
-**Forma C — Squad le output ja gerado:**
-```
-Funnel Hacking/<alvo>/objetivo-1-concorrentes/_concorrentes.md  → input para agente de posicionamento
-Funnel Hacking/<alvo>/objetivo-3-escalados/dossies/dossie-X.md   → input para agente de estrategia
-Funnel Hacking/<alvo>/swipefile/copies-vendas.md                 → input para agente de copy
-```
-
-**Exemplo de squad com funnel-hacking como step:**
-```
-SQUAD: Lancamento de Produto
-  │
-  ├─ Step 1: RESEARCH (usa /funnel-hacking OBJ 1+2)
-  │          Output: lista de concorrentes + ofertas escaladas
-  │
-  ├─ Step 2: INTELIGENCIA (usa /funnel-hacking OBJ 3)
-  │          Le output do Step 1 + gera dossies dos top 5
-  │
-  ├─ Step 3: POSICIONAMENTO
-  │          Le dossies → define diferencial → define mecanismo unico
-  │
-  ├─ Step 4: OFERTA
-  │          Le padroes de ofertas escaladas → constroi escada de valor
-  │
-  └─ Step 5: COPY
-             Le headlines dos concorrentes → cria versoes proprias
-```
-
-O output em arquivo torna a integracao facil: cada step le arquivos do step anterior, sem precisar passar dados pela memoria.
-
-## Instalacao
-
-### Para Claude Code (Mac, Windows, VS Code, Terminal)
-
-Abra o terminal e cole **um unico comando**. Ele instala tudo automaticamente
-(inclusive Homebrew, Node.js e Claude Code, se nao tiver):
-
-**Mac:**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill/main/install.sh | bash
 ```
 
-**Windows (PowerShell como Administrador):**
+**Windows · PowerShell**
+
 ```powershell
 irm https://raw.githubusercontent.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill/main/install.ps1 | iex
 ```
 
-Depois de instalar, abra o Claude Code e digite `/funnel-hacking` para ativar.
+The installer checks what your computer is missing and adds it (Node.js and Claude Code; on macOS, Homebrew too). It places the skill in `~/.claude/skills/funnel-hacking` (on Windows, `%USERPROFILE%\.claude\skills\funnel-hacking`), downloads the browser used for the screenshots and writes the activation phrases into `~/.claude/CLAUDE.md`. It is done when the terminal prints `Funnel Hacking instalado com sucesso!`.
 
-Nao precisa reinstalar para receber melhorias: a skill se atualiza sozinha uma vez por dia (quando e usada e ha
-internet). Para desligar, defina a variavel de ambiente `FUNNEL_HACKING_SEM_ATUALIZAR=1`.
+## Your first research
+
+1. Open Claude Code and type `/funnel-hacking`.
+2. Answer with the objective and the target. For example: *"Objective 4. Map the complete funnel of https://… and show the price at each step."*
+
+When it finishes, open **Documents → Funnel Hacking → the folder with the target's name** and double-click `QUADRO-INFINITO-<TARGET>.html`. That is the board. One level up, `CASOS-HACKEADOS.html` lists every case you have researched.
+
+## Two ways of working in the dark
+
+### 1. You don't know who is outselling you
+
+![Who is outselling you right now? Without Funnel Hacking: a shopkeeper, blindfolded and proud, polishing his one product while a long line forms at the competitor's door behind him. You "think" you know the market. With Funnel Hacking: the same man relaxed in an armchair, facing a wall with the whole market on it. 49 competitors in one real research run, the most scaled on top.](docs/cenario-nao-sabe-quem-vende-mais-en.jpg)
+
+This is the worst place to be. You polish your own offer without knowing what is selling most in your market right now, or who is selling more than you.
+
+Ask for objectives 1, 2 and 3. The skill lists the competitors of the niche, direct and indirect, and checks which ones are advertising. It scores the offers by signs of scale and ranks who is ahead. In one real research run it listed 49 competitors: 35 direct, 7 indirect and 7 that compete for the same attention.
+
+### 2. You study the competitor by hand
+
+![What happens after the sales page? Without Funnel Hacking: a man on his knees at dawn, eye on the keyhole of a giant vault door, pushing his credit card through a slot, receipts all over the floor. You "buy" to understand. With Funnel Hacking: the vault wide open and the same man walking in, hands in his pockets, with the pages of the funnel lit up inside. The whole funnel, without buying.](docs/cenario-pesquisa-na-mao-en.jpg)
+
+You already know you have to study the competition. So you search by hand and find one, two, maybe three names. You spend hours on it and still see only the sales page. What happens after it stays behind the door: where the next links lead, what is offered there, how the money is really made. Sometimes the only way in is to buy the competitor's course.
+
+Objectives 4 and 7 open that door. The skill finds the pages of the funnel, reads the prices and the extra offers at checkout, photographs every page on desktop and mobile, and never buys anything.
+
+<sub>Illustrations. The 49 comes from a real research run by the author. The other numbers come from the skill's own instructions.</sub>
+
+| | By hand | With Funnel Hacking |
+|---|---|---|
+| Competitors found | One, two, maybe three | Dozens in one run: 49 in a real research |
+| What is selling now | A guess | Offers scored on 7 signs of scale and ranked |
+| After the sales page | Hidden, unless you buy | Checkout, extra offers at payment and the pages that follow, mapped without buying |
+| Money spent to look | The price of each competitor's course | None: the skill never buys |
+| Finding the pages | You follow the links you can see | Sitemaps, `robots.txt` and 20+ search queries per domain |
+| Screenshots | One by one, when you remember | Every page, full length, desktop and mobile |
+| When a source blocks you | You stop | 7 or more alternate routes before it writes "not found" |
+| Where it all ends up | Tabs, folders, a spreadsheet | One offline board per case |
+
+## The 7 research objectives
+
+Pick one, or run 1 → 2 → 3 in a row: each one feeds the next.
+
+| # | You ask | You get |
+|---|---|---|
+| 1 | "Who are my competitors in this niche?" | The competitors of the niche, direct and indirect, each checked for signs of active advertising |
+| 2 | "Which offers are scaled in this niche?" | Offers scored on 7 signs of scale, with the structure of each one: headline, price, bonuses, guarantee |
+| 3 | "Who is the most scaled, and how do they operate?" | A ranking by scale and a deep file on the top 5 to 10: domains, traffic, tools, funnel pages, social presence, ads |
+| 4 | "Map this competitor's complete funnel" | Every page found and classified, the flow with prices, the extra offers at checkout, and two screenshots per page |
+| 5 | "Download this sales video" | The MP4, captured from players such as Vturb, ConverteAI, Bunny, Wistia, Vimeo and Voomly, with 5 methods in sequence |
+| 6 | "Find this PDF, book or lead magnet" | A search across 20+ sources, validated links and the downloaded file, for material you are entitled to access |
+| 7 | "Walk through this funnel" | A browser that goes page by page, fills forms with fictitious data, screenshots every step and stops at the checkout |
+
+## What the board shows
+
+Every case becomes one page you open with a double click, with no internet needed. A dock at the bottom takes you to each area: the funnel, the value ladder, the entry doors, the ads, the sales videos, the page-by-page walkthrough, the competitors and the most scaled ones. Click a product and a side drawer opens with a 20-question product sheet, each answer with its source.
+
+![Board of the sample case: video ads lead to a link that splits visitors, 60% to a quiz and 40% to a sales video, and both routes meet at a R$ 97 checkout](docs/quadro-do-funil-en.jpg)
+
+![Walkthrough area of the board: the quiz of the sample case shown screen by screen, with notes on how the quiz closes and what happens after the purchase](docs/prints-da-infiltracao-en.jpg)
+
+<sub>Real board of the fictional sample case, interface text translated for this page. Original captures: <a href="docs/quadro-do-funil-pt.jpg">the funnel</a> and <a href="docs/prints-da-infiltracao-pt.jpg">the walkthrough</a>.</sub>
+
+The board states what was seen and what was inferred, and flags what is technically broken, such as a checkout that is offline. It records what exists, with numbers and sources. What to do with it is your call.
+
+## See the sample before installing
+
+With Git and Node.js on your computer (tested with Node.js 22), these three lines download the project and build the board of the fictional case. No Claude account is needed.
+
+```sh
+git clone --depth 1 https://github.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill.git
+cd Funnel-Hacking-Agent-Skill
+node scripts/quadro/montar-quadro.js --caso assets/quadro-infinito/exemplo/funnel-hacking/clinica-sorriso-exemplo
+```
+
+The terminal prints `✅ Quadro montado:` followed by the path of the HTML file. Open it in your browser.
+
+## Requirements
+
+- Claude Code on macOS or Windows.
+- Node.js. The installer adds it when it is missing.
+- Internet for the research. The finished board opens offline.
+- Only for objective 5 (sales videos): `yt-dlp` and `ffmpeg`.
+
+## What ships, and what a research creates
+
+**In the project**
+
+| Path | Role |
+|---|---|
+| [`SKILL.md`](SKILL.md) | The instructions the agent follows, objective by objective |
+| [`references/`](references/) | The method guide, the board guide, the 20-question product sheet and the fallback routes |
+| [`scripts/`](scripts/) | The funnel crawler, the screenshot tool, the video downloader, the search-query generator and the daily updater |
+| [`scripts/quadro/`](scripts/quadro/) | The board builder (`montar-quadro.js`) and its checker |
+| [`assets/quadro-infinito/`](assets/quadro-infinito/) | The board engine, fonts, icons and the fictional sample case |
+| [`tests/`](tests/) | Automated tests for the board, the installers and the updater |
+
+**Created by each research**, inside `Documents/Funnel Hacking/<target>/`
+
+| Path | What it holds |
+|---|---|
+| `_estado.md` | The log of the research, used to resume it |
+| `objetivo-N-…/` | The written reports of each objective |
+| `screenshots/` | Two full-page images of every page: desktop and mobile |
+| `swipefile/`, `vsls-capturados/` | Headlines and offers collected, and the downloaded videos |
+| `quadro/` | The data sheet the board is built from |
+| `QUADRO-INFINITO-<TARGET>.html` | The board of the case |
+
+## Ground rules
+
+- It never buys anything and never creates real accounts. Forms receive fictitious data, and the browser stops at checkout and login pages.
+- It notes whether a page uses Meta or Google tracking, and never records the tracking IDs.
+- It uses public sources only. Paid spy tools that require a login are out.
+- Videos protected by DRM are not captured.
+- The skill, its reports and the board are written in Brazilian Portuguese, and marketplace research is tuned to Brazilian platforms such as Hotmart, Kiwify, Eduzz and Monetizze. Page discovery and screenshots work on any public URL.
+
+## Updates
+
+With internet, the installed skill looks for a new version once a day and updates itself.
+
+## Author
+
+Method and skill by **Hackers do Marketing**.
 
 ---
 
-### Para Claude Chat (claude.ai — sem Claude Code)
+<a name="pt-br"></a>
 
-Se voce usa o Claude pelo site ou app (sem Claude Code), faca o download destes 3 arquivos e anexe na conversa:
+# Funnel Hacking em português
 
-1. **[SKILL.md](SKILL.md)** — o cerebro da skill (obrigatorio)
-2. **[metodologia-completa.md](references/metodologia-completa.md)** — referencia detalhada
-3. **[fallbacks-e-falhas.md](references/fallbacks-e-falhas.md)** — solucoes de fallback
+<p align="center">
+  <img src="docs/banner-pt.jpg" alt="Funnel Hacking. Você vê todos eles. Nenhum deles vê você. Hackers do Marketing. Uma figura encapuzada de olhos vermelhos atrás de um título vermelho gigante e rachado, enquanto uma vitrine de páginas de venda e checkouts explode em cacos de vidro." width="100%">
+</p>
 
-Ou crie um **Projeto** no Claude e adicione os 3 arquivos como conhecimento — assim nao precisa anexar toda vez.
+<p align="center">
+  <img src="https://img.shields.io/badge/Claude%20Code-skill-E0312B?style=flat-square&labelColor=111111" alt="Skill para Claude Code">
+  <img src="https://img.shields.io/badge/Mac%20%C2%B7%20Windows-funciona-E0312B?style=flat-square&labelColor=111111" alt="Funciona no Mac e no Windows">
+  <img src="https://img.shields.io/badge/objetivos%20de%20pesquisa-7-E0312B?style=flat-square&labelColor=111111" alt="7 objetivos de pesquisa">
+  <img src="https://img.shields.io/badge/quadro-abre%20sem%20internet-E0312B?style=flat-square&labelColor=111111" alt="O quadro abre sem internet">
+</p>
 
-> **Nota:** No Claude Chat, funcoes que precisam de terminal (download de VSL, browser automation) nao ficam disponiveis. As funcoes de pesquisa e analise funcionam normalmente.
+<p align="center"><a href="#english">Read in English</a></p>
 
-## Estrutura da Skill
+**Veja o funil inteiro do seu concorrente, do anúncio até o que vem depois do checkout, sem comprar nada.**
 
-```
-funnel-hacking/
-├── SKILL.md                              # Instrucoes operacionais completas
-├── README.md                             # Este arquivo
-├── references/
-│   ├── metodologia-completa.md           # Documento-mestre (teoria, conceitos e tecnicas)
-│   ├── fallbacks-e-falhas.md             # 31 pontos de falha com solucoes preventivas
-│   ├── ficha-hackeando-o-produto.md      # 20 perguntas da ficha de cada produto
-│   └── quadro-infinito.md                # Guia da ficha do painel (para a IA)
-├── scripts/
-│   ├── google-dork-funnel.sh             # Gerador de queries Google Dorking
-│   ├── download-vsl.sh                   # Captura de VSL bloqueadas (5 metodos)
-│   ├── funnel-crawler.js                 # Navegacao automatizada de funis (Playwright)
-│   ├── screenshot-page.js                # Screenshot full-page de qualquer URL (Playwright)
-│   └── quadro/                           # Montador do painel (montar-quadro.js, conferir-ficha.js, casos-sem-quadro.js, pasta-do-funnel-hacking.js)
-└── assets/
-    └── quadro-infinito/                  # Motor do painel, fontes, icones e caso de exemplo
-```
+![Animação gravada no quadro. Primeiro, só o anúncio: o que o anúncio te mostra. A câmera recua: o que ele esconde, o link divide os visitantes, 60% para um quiz e 40% para um vídeo. Os dois caminhos chegam ao mesmo checkout: R$ 97. E a porta de R$ 97 sobe para R$ 12.000. O funil inteiro, sem comprar nada.](docs/demonstracao-do-anuncio-ao-funil-inteiro-pt.gif)
 
-## Output Gerado (na pasta fixa Documentos/Funnel Hacking)
+<sub>Gravado no quadro real do caso fictício de exemplo que vem no projeto. As legendas foram acrescentadas e a barra de navegação foi escondida para a gravação.</sub>
 
-```
-Funnel Hacking/<alvo>/
-  _estado.md                  ← Progresso (append-only com timestamps)
-  _prompt-retomada.md         ← Prompt para continuar em nova sessao
-  |
-  |-- objetivo-1-concorrentes/
-  |     _concorrentes.md      ← Lista master
-  |     relatorio-final.md    ← Relatorio consolidado
-  |
-  |-- objetivo-2-ofertas/
-  |     _ofertas.md           ← Ofertas com scores de escala
-  |     estruturas.md         ← Analise de cada oferta
-  |     padroes.md            ← Padroes entre top ofertas
-  |
-  |-- objetivo-3-escalados/
-  |     ranking.md            ← Ranking com scores
-  |     comparativo.md        ← Comparacao entre tops
-  |     oportunidades.md      ← Gaps e oportunidades
-  |     dossies/              ← 1 arquivo por concorrente
-  |
-  |-- objetivo-4-funis/
-  |     funil-[nome].md       ← Mapa completo do funil
-  |
-  |-- swipefile/
-        criativos.md          ← Anuncios coletados
-        copies-vendas.md      ← Headlines, hooks, CTAs
-        estruturas-oferta.md  ← Precos, bonus, garantias
+Seu concorrente te mostra a porta de R$ 97. A Funnel Hacking te mostra a escada até R$ 12.000.
 
-  quadro/                     ← Ficha do painel (11 JSON) preenchida pela IA
-  QUADRO-INFINITO-<ALVO>.html ← Painel do caso (gerado pelo montador)
+A Funnel Hacking é uma skill para Claude Code. Entregue um nicho ou um endereço público. Ela acha os concorrentes e as páginas, fotografa cada página no computador e no celular, lê os preços no checkout e junta tudo num quadro que abre no seu computador, sem internet.
 
-Funnel Hacking/CASOS-HACKEADOS.html ← Lista de todos os casos (gerada pelo montador)
-```
+## Instalação
 
-## Scripts Incluidos
-
-### Script 1: Google Dorking
-
-Gera todas as queries de busca avancada para um dominio:
+**Mac · Terminal**
 
 ```bash
-# Uso basico
-./scripts/google-dork-funnel.sh example.com
-
-# Com keyword do nicho
-./scripts/google-dork-funnel.sh example.com "emagrecimento"
+curl -fsSL https://raw.githubusercontent.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill/main/install.sh | bash
 ```
 
-Gera queries para: paginas indexadas, paginas de funil (21 inurl:), subdominios, URLs diretas (robots.txt, sitemap), ferramentas de espionagem, evidencia de ads, trafego, WHOIS, e padroes de URL por plataforma.
+**Windows · PowerShell**
 
-### Script 2: Download de VSL Bloqueada (Objetivo 5)
-
-Captura videos VSL protegidos por Vturb, ConvertAI, Bunny.net, Wistia e outros players HLS:
-
-```bash
-# Detecta e baixa automaticamente (5 metodos em cascata)
-./scripts/download-vsl.sh https://concorrente.com.br/vsl
-
-# Com nome customizado para o arquivo
-./scripts/download-vsl.sh https://concorrente.com.br/vsl nome-do-arquivo
-
-# Se ja tiver a URL m3u8 (capturada manualmente via DevTools)
-./scripts/download-vsl.sh "https://cdn.vturb.com.br/.../index.m3u8" vsl-concorrente
+```powershell
+irm https://raw.githubusercontent.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill/main/install.ps1 | iex
 ```
 
-**Dependencias:** `brew install yt-dlp ffmpeg` (macOS)
+O instalador confere o que falta no seu computador e instala (Node.js e Claude Code; no Mac, também o Homebrew). Ele coloca a skill em `~/.claude/skills/funnel-hacking` (no Windows, `%USERPROFILE%\.claude\skills\funnel-hacking`), baixa o navegador usado nos prints e grava as frases de ativação em `~/.claude/CLAUDE.md`. Terminou quando o terminal mostrar `Funnel Hacking instalado com sucesso!`.
 
-**5 metodos em cascata:**
-1. `yt-dlp` automatico — detecta Vturb, ConvertAI, Bunny.net, Wistia, Vimeo, HLS
-2. `yt-dlp` com User-Agent de browser (bypass de deteccao de bot)
-3. `yt-dlp` com cookies do Chrome (para conteudo autenticado)
-4. `ffmpeg` direta em URL m3u8 (se URL m3u8 capturada manualmente)
-5. Instrucoes para captura manual via DevTools + extensoes de browser
+## Sua primeira pesquisa
 
-Output salvo em `./vsls-capturados/` no diretorio onde o script e executado.
+1. Abra o Claude Code e digite `/funnel-hacking`.
+2. Responda com o objetivo e o alvo. Por exemplo: *"Objetivo 4. Mapeie o funil completo de https://… e mostre o preço em cada etapa."*
 
-## Personalidade do Sistema
+Quando terminar, abra **Documentos → Funnel Hacking → a pasta com o nome do alvo** e dê dois cliques em `QUADRO-INFINITO-<ALVO>.html`. Esse é o quadro. Na pasta de cima, `CASOS-HACKEADOS.html` lista todos os casos que você já pesquisou.
 
-**INCANSAVEL.** Nao desiste ate esgotar todos os metodos. Se um falha, tenta o proximo na cadeia de fallback. So marca "dados insuficientes" apos 7+ tentativas falharem. Obsessivo com completude.
+## Dois jeitos de trabalhar no escuro
 
-## Continuidade Entre Sessoes
+### 1. Você não sabe quem está vendendo mais que você
 
-Se o contexto encher ou a sessao for interrompida:
-1. Todo progresso esta salvo em arquivos
-2. `_estado.md` tem log completo do que foi feito
-3. `_prompt-retomada.md` tem prompt pronto para continuar
-4. Basta colar o prompt de retomada numa nova sessao
+![Quem está vendendo mais que você agora? Sem a Funnel Hacking: um lojista de olhos vendados, orgulhoso, caprichando no único produto do balcão enquanto uma fila enorme se forma na porta do concorrente, atrás dele. Você "acha" que conhece o mercado. Com a Funnel Hacking: o mesmo homem relaxado numa poltrona, diante de uma parede com o mercado inteiro. 49 concorrentes numa única pesquisa real, os mais escalados no topo.](docs/cenario-nao-sabe-quem-vende-mais-pt.jpg)
 
-## Metodologia
+Este é o pior lugar para estar. Você capricha na sua oferta sem saber o que está vendendo mais no seu mercado agora, nem quem está vendendo mais do que você.
 
-Baseado em:
-- Metodo de Funnel Hacking de **Rafa Marks** (Brasil) — as tecnicas, a ordem de trabalho e o painel sao dele
-- Tecnicas de Direct Response Marketing
-- Benchmarking competitivo do mercado digital brasileiro
-- 16 tecnicas avancadas de espionagem etica (3 niveis)
-- 14 metodos de descoberta de ofertas escaladas
-- 31 pontos de falha auditados com solucoes preventivas
+Peça os objetivos 1, 2 e 3. A skill lista os concorrentes do nicho, diretos e indiretos, e confere quais estão anunciando. Ela pontua as ofertas pelos sinais de escala e ranqueia quem está na frente. Numa pesquisa real, ela listou 49 concorrentes: 35 diretos, 7 indiretos e 7 que disputam a mesma atenção.
+
+### 2. Você pesquisa o concorrente na mão
+
+![O que acontece depois da página de vendas? Sem a Funnel Hacking: um homem ajoelhado de madrugada, olho no buraco da fechadura de um cofre gigante, enfiando o cartão de crédito numa fenda, com recibos pelo chão. Você "compra" para entender. Com a Funnel Hacking: o cofre escancarado e o mesmo homem entrando de mãos nos bolsos, com as páginas do funil iluminadas lá dentro. O funil inteiro, sem comprar nada.](docs/cenario-pesquisa-na-mao-pt.jpg)
+
+Você já sabe que precisa estudar a concorrência. Então pesquisa na mão e acha um, dois, talvez três nomes. Gasta horas nisso e continua vendo só a página de vendas. O que acontece depois dela fica atrás da porta: para onde vão os próximos links, o que é oferecido ali, como o dinheiro é ganho de verdade. Às vezes o único jeito de entrar é comprar o curso do concorrente.
+
+Os objetivos 4 e 7 abrem essa porta. A skill acha as páginas do funil, lê os preços e as ofertas extras do checkout, fotografa cada página no computador e no celular, e nunca compra nada.
+
+<sub>Ilustrações. O 49 vem de uma pesquisa real do autor. Os outros números vêm das instruções da própria skill.</sub>
+
+| | Na mão | Com a Funnel Hacking |
+|---|---|---|
+| Concorrentes encontrados | Um, dois, talvez três | Dezenas de uma vez: 49 numa pesquisa real |
+| O que está vendendo agora | Um palpite | Ofertas pontuadas em 7 sinais de escala e ranqueadas |
+| Depois da página de vendas | Escondido, a não ser que você compre | Checkout, ofertas extras no pagamento e as páginas seguintes, mapeados sem comprar |
+| Dinheiro gasto para olhar | O preço do curso de cada concorrente | Nenhum: a skill nunca compra |
+| Achar as páginas | Você segue os links que consegue ver | Sitemaps, `robots.txt` e mais de 20 buscas por domínio |
+| Prints | Um por um, quando você lembra | Toda página, inteira, no computador e no celular |
+| Quando uma fonte bloqueia | Você para | 7 ou mais rotas alternativas antes de escrever "não encontrado" |
+| Onde tudo vai parar | Abas, pastas, uma planilha | Um quadro offline por caso |
+
+## Os 7 objetivos de pesquisa
+
+Escolha um, ou rode 1 → 2 → 3 em sequência: cada um alimenta o seguinte.
+
+| # | Você pede | Você recebe |
+|---|---|---|
+| 1 | "Quem são meus concorrentes neste nicho?" | Os concorrentes do nicho, diretos e indiretos, cada um conferido por sinais de anúncio ativo |
+| 2 | "Quais ofertas estão escaladas neste nicho?" | Ofertas pontuadas em 7 sinais de escala, com a estrutura de cada uma: headline, preço, bônus, garantia |
+| 3 | "Quem está mais escalado e como opera?" | Um ranking por escala e um dossiê profundo dos 5 a 10 primeiros: domínios, tráfego, ferramentas, páginas do funil, redes sociais, anúncios |
+| 4 | "Mapeie o funil completo deste concorrente" | Cada página achada e classificada, o fluxo com os preços, as ofertas extras do checkout e dois prints por página |
+| 5 | "Baixe esta VSL" | O MP4, capturado de players como Vturb, ConverteAI, Bunny, Wistia, Vimeo e Voomly, com 5 métodos em sequência |
+| 6 | "Busque este PDF, livro ou isca" | Uma busca em mais de 20 fontes, links validados e o arquivo baixado, para material que você tem direito de acessar |
+| 7 | "Infiltre este funil" | Um navegador que anda página por página, preenche formulários com dados fictícios, tira print de cada etapa e para no checkout |
+
+## O que o quadro mostra
+
+Cada caso vira uma página que abre com dois cliques, sem precisar de internet. Uma barra embaixo leva a cada área: o funil, a escada de valor, as portas de entrada, os anúncios, as VSLs, a infiltração com prints, os concorrentes e os mais escalados. Clique num produto e abre uma gaveta lateral com a ficha de 20 perguntas daquele produto, cada resposta com a fonte.
+
+![Quadro do caso de exemplo: anúncios em vídeo levam a um link que divide os visitantes, 60% para um quiz e 40% para um vídeo de vendas, e os dois caminhos se encontram num checkout de R$ 97](docs/quadro-do-funil-pt.jpg)
+
+![Área de infiltração do quadro: o quiz do caso de exemplo mostrado tela por tela, com notas sobre como o quiz fecha e o que acontece depois da compra](docs/prints-da-infiltracao-pt.jpg)
+
+<sub>Quadro real, montado com o caso fictício de exemplo que vem no projeto.</sub>
+
+O quadro diz o que foi visto e o que foi deduzido, e aponta o que está tecnicamente quebrado, como um checkout fora do ar. Ele registra o que existe, com número e fonte. O que fazer com isso é decisão sua.
+
+## Veja o exemplo antes de instalar
+
+Com Git e Node.js no computador (testado com Node.js 22), estas três linhas baixam o projeto e montam o quadro do caso fictício. Não precisa de conta no Claude.
+
+```sh
+git clone --depth 1 https://github.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill.git
+cd Funnel-Hacking-Agent-Skill
+node scripts/quadro/montar-quadro.js --caso assets/quadro-infinito/exemplo/funnel-hacking/clinica-sorriso-exemplo
+```
+
+O terminal mostra `✅ Quadro montado:` seguido do caminho do arquivo HTML. Abra esse arquivo no navegador.
+
+## Requisitos
+
+- Claude Code no Mac ou no Windows.
+- Node.js. O instalador coloca quando falta.
+- Internet para pesquisar. O quadro pronto abre sem internet.
+- Só para o objetivo 5 (VSLs): `yt-dlp` e `ffmpeg`.
+
+## O que vem no projeto e o que cada pesquisa cria
+
+**No projeto**
+
+| Caminho | Função |
+|---|---|
+| [`SKILL.md`](SKILL.md) | As instruções que o agente segue, objetivo por objetivo |
+| [`references/`](references/) | O guia do método, o guia do quadro, a ficha de 20 perguntas do produto e as rotas alternativas |
+| [`scripts/`](scripts/) | O navegador de funis, a ferramenta de prints, o baixador de vídeo, o gerador de buscas e o atualizador diário |
+| [`scripts/quadro/`](scripts/quadro/) | O montador do quadro (`montar-quadro.js`) e o conferidor |
+| [`assets/quadro-infinito/`](assets/quadro-infinito/) | O motor do quadro, fontes, ícones e o caso fictício de exemplo |
+| [`tests/`](tests/) | Testes automáticos do quadro, dos instaladores e do atualizador |
+
+**Criado por cada pesquisa**, dentro de `Documentos/Funnel Hacking/<alvo>/`
+
+| Caminho | O que guarda |
+|---|---|
+| `_estado.md` | O registro da pesquisa, usado para retomar |
+| `objetivo-N-…/` | Os relatórios escritos de cada objetivo |
+| `screenshots/` | Duas imagens inteiras de cada página: computador e celular |
+| `swipefile/`, `vsls-capturados/` | Headlines e ofertas coletadas, e os vídeos baixados |
+| `quadro/` | A ficha de dados que alimenta o quadro |
+| `QUADRO-INFINITO-<ALVO>.html` | O quadro do caso |
+
+## Regras do jogo
+
+- Nunca compra nada e nunca cria conta de verdade. Formulários recebem dados fictícios, e o navegador para nas páginas de checkout e de login.
+- Anota se a página usa rastreio da Meta ou do Google, e nunca registra os números de identificação desse rastreio.
+- Usa só fontes públicas. Ferramentas pagas de espionagem que exigem login ficam de fora.
+- Vídeos protegidos por DRM não são capturados.
+- A skill, os relatórios e o quadro são escritos em português do Brasil, e a pesquisa em plataformas é voltada às brasileiras, como Hotmart, Kiwify, Eduzz e Monetizze. A descoberta de páginas e os prints funcionam em qualquer endereço público.
+
+## Atualizações
+
+Com internet, a skill se atualiza sozinha uma vez por dia, se houver versão nova.
+
+## Autor
+
+Método e skill da **Hackers do Marketing**.
