@@ -51,8 +51,7 @@ de inspiracao. Mas as tecnicas desta skill nao vem dele nem de nenhum livro dele
 ### PRINCIPIO FUNDAMENTAL: Benchmarking = entender e acessar o material
 
 Isto e critico e merece destaque. O trabalho da skill e ver, guardar e organizar o que o mercado ja mostra
-publicamente, para o usuario estudar. A skill NUNCA sugere copiar, modelar, testar ou "fazer igual" (decisao do dono
-do projeto): a nota aponta o fato, a decisao e do usuario.
+publicamente, para o usuario estudar. A skill NUNCA sugere copiar, modelar, testar ou "fazer igual": a nota aponta o fato, a decisao e do usuario.
 
 | O que a skill faz | O que a skill NAO faz |
 |--------|---------|
@@ -549,7 +548,7 @@ Ferramenta profissional de DNS intelligence.
 - **BuiltWith** (builtwith.com) — mostra TODA a stack tecnologica do site
 - **Wappalyzer** (extensao Chrome) — detecta tecnologias em tempo real
 
-**PROIBIDO (regra 16a do SKILL.md, decisao do dono do projeto 2026-12-02):** nao anotar, salvar nem buscar pelo NUMERO do pixel da Meta ou do container GTM, e nao fazer busca reversa (BuiltWith/PublicWWW) por esses numeros. Basta registrar QUAIS ferramentas o site usa.
+**PROIBIDO (regra 16a do SKILL.md):** nao anotar, salvar nem buscar pelo NUMERO do pixel da Meta ou do container GTM, e nao fazer busca reversa (BuiltWith/PublicWWW) por esses numeros. Basta registrar QUAIS ferramentas o site usa.
 
 **O que cada pixel revela:**
 - **Meta Pixel:** Anunciam no Facebook/Instagram

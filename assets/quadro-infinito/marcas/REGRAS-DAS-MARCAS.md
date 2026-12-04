@@ -1,8 +1,9 @@
 # Regras das marcas no painel (círculos, setas, sublinhados e anotações)
 
-## REGRA-MÃE (aprovada pelo dono do projeto com as mudanças do Elon, 2026-12-02)
+## REGRA-MÃE
 Marca só existe para UMA de duas coisas. Toda anotação declara qual é (`papel`). Qualquer outro uso é proibido
-(decorar, dar "vida", repetir o título, enfeitar bloco vazio). 🔒 = o programa confere; quebrou, o painel não monta.
+(decorar, dar "vida", repetir o título, enfeitar bloco vazio). 🔒 = o programa confere (`scripts/quadro/conferir-ficha.js`);
+quebrou, o painel não monta.
 
 **1. DETALHE** (`papel: 'detalhe'`) — um fato dos dados que o aluno não veria sozinho, que dá para CONFERIR:
 - 🔒 tem `prova`: `'numero'` (o texto traz o número), `'contradicao'` (o anúncio diz X e a etapa faz Y) ou `'divisao'`
@@ -16,16 +17,14 @@ Marca só existe para UMA de duas coisas. Toda anotação declara qual é (`pape
 - 🔒 tem `fonte`; sobre concorrente, só se afirma o que foi medido ou dito por ele (risco legal).
 - fica no fim do fluxo de leitura, apontando para a direita (o ponto onde o dinheiro é feito).
 
-**Nenhuma marca sugere copiar, modelar ou testar** — 🔒 (decisão do dono do projeto, 2026-12-02: a Funnel Hacking é para ACESSAR
-TUDO e fazer benchmarking; quem decide é ele). A nota só aponta o fato, com número e fonte. O conferidor recusa
+**Nenhuma marca sugere copiar, modelar ou testar** — 🔒 (a Funnel Hacking é para ACESSAR TUDO e fazer benchmarking;
+quem decide é o usuário). A nota só aponta o fato, com número e fonte. O conferidor recusa
 o campo `copiar` e textos com "copie, modele, teste, use, ponha, faça".
 **Não repita o que o bloco já mostra** (quadro, número do cabeçalho): o motor avisa quando a nota só repete um quadro do bloco.
 **Lugar fixo:** a nota fica à DIREITA do item; se não couber, o motor procura o lugar livre mais perto e liga com seta.
 
-**Antes de automatizar** (Elon): as regras nasceram de um corte à mão num caso real; a regra só vale para todos
-os casos depois do teste com e sem (3 alunos com as marcas antigas, 3 com as cortadas: "de onde vem o dinheiro
-e o que mais chamou atenção?"). O que o programa confere de verdade é número com fonte e não repetir o título;
-"contradição" e "divisão" dependem de quem escreve — não marque número irrelevante só para passar.
+**Limite do conferidor:** o programa confere número com fonte e não repetir o título; "contradição" e "divisão"
+dependem de quem escreve — não marque número irrelevante só para passar.
 
 ---
 
@@ -33,7 +32,8 @@ e o que mais chamou atenção?"). O que o programa confere de verdade é número
 
 O círculo vermelho é a marca mais forte do painel. Ele diz ao aluno: **"de tudo o que está nesta tela, OLHE ISTO"**.
 Se aparecer demais, ou no lugar errado, deixa de dizer qualquer coisa — vira enfeite. Por isso ele tem regras fixas.
-As regras marcadas com 🔒 são conferidas pelo programa (`conferir_anotacoes.py`): se uma for quebrada, o painel não monta.
+As regras marcadas com 🔒 são conferidas por programa: se uma for quebrada, o painel não monta (exceto o tamanho,
+conferido na hora de desenhar: o círculo grande demais não é desenhado e o erro aparece no console do navegador).
 
 ## Para que serve
 Marcar **o achado número 1 de um bloco**: o fato que muda o jeito de o aluno entender aquele funil.
@@ -55,8 +55,8 @@ Exemplos que valem um círculo:
 ## Quando NÃO usar
 | Não circule | Por quê | Use em vez disso |
 |---|---|---|
-| 🔒 Algo grande (mais de 460 px de largura ou 300 px de altura no quadro) | Círculo gigante vira moldura, não aponta nada | Seta apontando o nome, ou sublinhado |
-| Selos que já são vermelhos ("Quebra", "Promessa quebrada", "Checkout quebrado") | Vermelho em volta de vermelho: um apaga o outro | Nada — o selo já chama atenção |
+| 🔒 Algo grande (mais de 460 px de largura ou 300 px de altura no quadro; o círculo não é desenhado) | Círculo gigante vira moldura, não aponta nada | Seta apontando o nome, ou sublinhado |
+| Selos que já são vermelhos ("Quebra", "Checkout quebrado") | Vermelho em volta de vermelho: um apaga o outro | Nada — o selo já chama atenção |
 | Coisa que se repete (o preço em todos os cartões, todos os anúncios) | Se marca um, parece que só aquele importa | Nota única falando do padrão |
 | Título de bloco ou de funil | O título já é o que tem de maior na tela | Nada |
 | Foto, vídeo, miniatura | O círculo some em cima da imagem e esconde o conteúdo | Seta até a miniatura |
@@ -66,15 +66,12 @@ Exemplos que valem um círculo:
 
 ## A escada das marcas (da mais forte para a mais leve)
 1. **Círculo vermelho** — o achado nº 1 do bloco (1 por bloco).
-2. **Elipse fina** — um achado secundário (até 2 por bloco), sem vermelho.
-3. **Sublinhado** — a palavra ou o número-chave dentro de um nome.
-4. **Só a nota** — comentário que não precisa de destaque no item.
+2. **Sublinhado** — a palavra ou o número-chave dentro de um nome.
+3. **Só a nota** — comentário que não precisa de destaque no item.
+
+🔒 Não existe elipse: o único contorno permitido é o círculo vermelho liso. Marca `tipo: 'elipse'` é recusada.
 
 ## Como fica
 - Traço **liso**, vermelho, grosso, sem tremor; **não fecha** (passa por fora do começo). Nada torto.
 - Folga em volta do item: o círculo não pode cortar letras do item nem encostar nos vizinhos.
 - Some junto com o conteúdo quando o zoom afasta.
-
-
-## 🔒 Elipse fina (torta) NÃO EXISTE neste projeto
-Pedido do dono do projeto (2026-12-02): a elipse fina, desenhada torta, foi abolida. O único contorno permitido é o círculo vermelho liso (1 por bloco). O `conferir-anotacoes.js` reprova qualquer marca `tipo: 'elipse'`.

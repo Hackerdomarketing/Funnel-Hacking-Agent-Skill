@@ -384,7 +384,7 @@ function montarListaDeCasos(raiz) {
   const casos = visiveis.filter((id) => !vazios.includes(id)).map((id) => lerCaso(raizAbsoluta, id, fichas.get(id)));
   ordenar(casos);
   diferenciarNomesRepetidos(casos);
-  // destaque "Último quadro montado" (escolha do dono): o caso mais recente que TEM quadro novo (sem quadro nao ha onde
+  // destaque "Último quadro montado": o caso mais recente que TEM quadro novo (sem quadro nao ha onde
   // entrar). Pode nao ser o caso mais recente da lista: um caso mais novo ainda sem quadro fica na grade.
   const ultimoComQuadro = casos.find((caso) => caso.quadroNovo);
   for (const caso of casos) caso.destaque = caso === ultimoComQuadro;

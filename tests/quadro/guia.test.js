@@ -31,9 +31,9 @@ function chavesUsadas(valor, saida = new Set()) {
 }
 
 const ler = (arquivo) => fs.readFileSync(arquivo, 'utf8');
-// o nome do dono montado em pedacos, para este proprio arquivo nao conte-lo
-// O nome do dono so pode aparecer como credito de autor do metodo ("Rafa Marks"); solto, continua proibido.
-const NOME_DO_DONO = new RegExp('\\b' + 'Ra' + 'fa' + '\\b(?! Marks\\b)');
+// Nome pessoal do autor: so aparece no credito do metodo ("Rafa Marks"); solto, e proibido nos arquivos publicos.
+// A expressao e montada em pedacos para este arquivo nao conter o nome solto.
+const NOME_PESSOAL_DO_AUTOR = new RegExp('\\b' + 'Ra' + 'fa' + '\\b(?! Marks\\b)');
 
 test('o guia existe', () => {
   assert.ok(fs.existsSync(GUIA), 'falta references/quadro-infinito.md');
@@ -103,10 +103,10 @@ test('README apresenta o quadro e não manda rodar o painel antigo', () => {
   assert.ok(!readme.includes('sync-master-panel'), 'README ainda manda rodar sync-master-panel.js');
 });
 
-test('arquivos publicos sem o nome do dono e sem "para modelar"', () => {
+test('arquivos publicos sem o nome pessoal do autor e sem "para modelar"', () => {
   for (const arquivo of ['SKILL.md', 'README.md', 'references/quadro-infinito.md', 'references/ficha-hackeando-o-produto.md', 'references/metodologia-completa.md']) {
     const texto = ler(path.join(RAIZ, arquivo));
-    assert.ok(!NOME_DO_DONO.test(texto), `${arquivo} ainda cita o nome do dono`);
+    assert.ok(!NOME_PESSOAL_DO_AUTOR.test(texto), `${arquivo} ainda cita o nome pessoal do autor`);
     assert.ok(!/ofertas escaladas para modelar/.test(texto), `${arquivo} ainda diz "para modelar"`);
   }
   assert.ok(ler(SKILL).includes('ofertas escaladas para benchmarking (acessar o material)'));
@@ -135,8 +135,8 @@ test('guia responde as duvidas da IA zerada sem depender de outros arquivos', ()
   for (const chave of CHAVES_DA_FICHA_DO_PRODUTO) assert.ok(guia.includes('| `' + chave + '` |'), `tabela da ficha sem ${chave}`);
 });
 
-// O repositorio e publico: nada do que vai com a skill cita o dono pelo nome.
-test('arvore entregue (SKILL.md, README.md, references/, scripts/, assets/quadro-infinito/) sem o nome do dono', () => {
+// O repositorio e publico: nada do que vai com a skill cita o autor pelo nome pessoal.
+test('arvore entregue (SKILL.md, README.md, references/, scripts/, assets/quadro-infinito/) sem o nome pessoal do autor', () => {
   const andar = (relativo) => {
     const cheio = path.join(RAIZ, relativo);
     if (fs.statSync(cheio).isFile()) return [relativo];
@@ -144,7 +144,7 @@ test('arvore entregue (SKILL.md, README.md, references/, scripts/, assets/quadro
   };
   const comNome = ['SKILL.md', 'README.md', 'references', 'scripts', 'assets/quadro-infinito'].flatMap(andar)
     .filter((f) => /\.(js|css|html|md|json|txt|sh|ps1)$/i.test(f))
-    .filter((f) => NOME_DO_DONO.test(ler(path.join(RAIZ, f))));
+    .filter((f) => NOME_PESSOAL_DO_AUTOR.test(ler(path.join(RAIZ, f))));
   assert.deepStrictEqual(comNome, []);
 });
 

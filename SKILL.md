@@ -68,7 +68,7 @@ Sistema que executa pesquisa de mercado completa, busca e baixa materiais digita
 14. NUNCA depender exclusivamente de WebFetch — sempre ter WebSearch como fallback imediato
 15. Para QUALQUER WebFetch: Tentativa 1 → WebFetch direto. Tentativa 2 → WebSearch "[dominio] + [dado desejado]". Tentativa 3 → servico alternativo
 16. Meta Ad Library NAO e acessivel via WebFetch. Compensar com: Google Dork disclaimer Facebook + deteccao de pixel no HTML + WebSearch por "[marca] facebook ad"
-16a. **PROIBIDO pegar o NUMERO do pixel da Meta e do GTM** (decisao do dono do projeto, 2026-12-02). Pode anotar SO se a ferramenta existe ("tem pixel da Meta: sim"; "tem GTM: sim"). NUNCA copiar, salvar, citar ou buscar pelo ID do pixel (ex.: 15-16 digitos do fbq('init')) nem pelo ID do container GTM (GTM-XXXX). Nada de busca reversa por ID (BuiltWith/PublicWWW por pixel ou GTM). Se o ID aparecer num texto ou print salvo, nao transcrever.
+16a. **PROIBIDO pegar o NUMERO do pixel da Meta e do GTM**. Pode anotar SO se a ferramenta existe ("tem pixel da Meta: sim"; "tem GTM: sim"). NUNCA copiar, salvar, citar ou buscar pelo ID do pixel (ex.: 15-16 digitos do fbq('init')) nem pelo ID do container GTM (GTM-XXXX). Nada de busca reversa por ID (BuiltWith/PublicWWW por pixel ou GTM). Se o ID aparecer num texto ou print salvo, nao transcrever.
 
 ### Exclusoes
 17. NAO comprar produtos, criar emails reais ou se inscrever como afiliado. PODE navegar automaticamente via Playwright para: preencher formularios, agendar horarios, capturar screenshots, interagir com paginas multi-step. Usar dados ficticios padrao (nome: Pesquisa Mercado, email: pesquisa@example.com, telefone: 11999999999). PODE baixar materiais gratuitos (PDFs, lead magnets, iscas) de qualquer site.
@@ -740,7 +740,7 @@ Agente principal gera:
 
 **Meta:** Mapa completo de todas as paginas, fluxo, classificacao de cada etapa.
 
-**Cloaker (regra do dono do projeto, 2026-12-03):** quando o link do anuncio entrega uma pagina para robos/revisores e outra
+**Cloaker:** quando o link do anuncio entrega uma pagina para robos/revisores e outra
 para o clique real, salvar AS DUAS paginas (prints de computador e de celular de cada uma, mais o HTML) e registrar no mapa
 qual e a FALSA e qual e a REAL, com a prova (quais acessos devolveram cada uma, o que liberou a real). No painel, as duas
 viram etapas com `cloaker` (ver `references/quadro-infinito.md`, secao 7.2).
@@ -1715,16 +1715,9 @@ Data: [data]
 
 Todo caminho `funil-infiltrado/` abaixo fica dentro de `[pasta-do-funnel-hacking]/[nome-do-alvo]/`.
 
-**Regra de prints: toda pagina descoberta e fotografada em computador E celular, pagina inteira.**
-Vale para toda pagina que a pesquisa encontra (OBJ 4 mapeamento, OBJ 7 infiltracao e qualquer pagina citada num funil),
-em qualquer computador (Mac ou Windows). Os prints vao em `[pasta-do-funnel-hacking]/[nome-do-alvo]/screenshots/`:
-`NN-<slug>-desktop.png` (computador, tela 1440x900) e `NN-<slug>-celular.png` (celular, tela 390x844), os dois da
-pagina inteira, de cima ate embaixo. `NN` = numero da pagina com 2 digitos (01, 02...); `<slug>` = nome curto da pagina.
-O script rola a pagina devagar (carrega o que so aparece ao rolar), aceita o aviso de cookies e NUNCA envia formulario.
-Se a pagina demorar, ele grava o que carregou e avisa `PARCIAL` — registrar o aviso junto da pagina.
-Se aparecer `NAO FOI POSSIVEL TIRAR OS PRINTS`, falta o navegador dos prints neste computador: avisar o usuario UMA vez,
-com o conserto que o script imprime (na pasta da skill: `npm install` e `npx playwright install chromium`), e marcar as
-paginas como "SEM PRINT — navegador ausente". Nunca pular os prints em silencio.
+**Regra de prints: toda pagina descoberta e fotografada em computador E celular, pagina inteira.** Vale aqui do mesmo
+jeito: siga a regra completa (nomes dos arquivos, tamanhos de tela, avisos `PARCIAL` e navegador ausente) descrita em
+"OBJETIVO 4 → Etapa 2: Fetch e Classificacao".
 
 ### Etapa 1: Reconhecimento (sem browser)
 
@@ -1894,7 +1887,7 @@ Se o formulario recusar o e-mail ficticio, use `--email=` com um e-mail seu de t
 
 ## PADRAO DE PROMESSA POR ETAPA (quadro visual do funil)
 
-Pedido do dono do projeto (2026-11-18): em QUALQUER funil mapeado, de qualquer nicho, o painel visual deve deixar um humano ENTENDER NUM RELANCE a promessa de cada etapa. Vale para todo preenchimento do quadro (objetivos 4 e 7, subagentes inclusive).
+Em QUALQUER funil mapeado, de qualquer nicho, o painel visual deve deixar um humano ENTENDER NUM RELANCE a promessa de cada etapa. Vale para todo preenchimento do quadro (objetivos 4 e 7, subagentes inclusive).
 
 **Regra:** toda etapa do funil (anuncio, quiz, VSL, checkout, aula, formulario, consultoria, grupo...) leva uma promessa de 3 linhas:
 - `promete`: a coisa valiosa que o lead ouve ou ve ali (o que o anuncio promete da aula/quiz/VSL; o que o quiz promete para o lead continuar; o que a VSL promete para continuar assistindo; a promessa do produto vendido; o que se promete para ir a aula; e assim em cada etapa).
@@ -1904,9 +1897,9 @@ Extras: `fraseLiteral` + `fonte` (frase exata copiada, nunca parafraseada) e `qu
 
 **FICHA "HACKEANDO O PRODUTO" (obrigatória):** para CADA produto descoberto — do caso e dos concorrentes desse concorrente — responder a ficha de `references/ficha-hackeando-o-produto.md` (20 perguntas, cada resposta com fonte; sem material = "não encontrado"; sem perguntas que comparam com "o seu"). Ela aparece na gaveta lateral do quadro ao clicar no produto.
 
-**NUNCA sugerir copiar, modelar ou testar** em painel, quadro, anotacao ou relatorio de caso (nada de "copie", "o que modelar", "modelavel", "teste isso", "faca igual"). Decisao do dono do projeto (2026-12-02): a Funnel Hacking entrega o ACESSO ao material para o USUARIO fazer o benchmarking; quem decide e o usuario. Marcas e notas so apontam o fato, com numero e fonte.
+**NUNCA sugerir copiar, modelar ou testar** em painel, quadro, anotacao ou relatorio de caso (nada de "copie", "o que modelar", "modelavel", "teste isso", "faca igual"). Motivo: a Funnel Hacking entrega o ACESSO ao material para o USUARIO fazer o benchmarking; quem decide e o usuario. Marcas e notas so apontam o fato, com numero e fonte.
 
-**NAO anotar "promessa quebrada"** (anuncio que promete X e a etapa seguinte entrega Y). Decisao do dono do projeto (2026-12-02): a Funnel Hacking existe para o usuario ACESSAR TUDO e fazer benchmarking, nao para analisar copy. A skill registra o que existe (paginas, ofertas, precos, criativos, VSLs, caminho, o que esta no ar) e o que esta tecnicamente quebrado; julgamento de copy fica de fora.
+**NAO anotar "promessa quebrada"** (anuncio que promete X e a etapa seguinte entrega Y). Motivo: a Funnel Hacking existe para o usuario ACESSAR TUDO e fazer benchmarking, nao para analisar copy. A skill registra o que existe (paginas, ofertas, precos, criativos, VSLs, caminho, o que esta no ar) e o que esta tecnicamente quebrado; julgamento de copy fica de fora.
 
 **Como entregar:** preencher a ficha do caso em `[pasta-do-funnel-hacking]/[nome-do-alvo]/quadro/*.json` (promessas em `funil.json` → `etapas[].promessa`; fichas de produto em `produtos.json`) seguindo `references/quadro-infinito.md` e rodar `node [base-da-skill]/scripts/quadro/montar-quadro.js --caso [pasta-do-caso]`. O conferidor recusa: "promessa quebrada" e numero de pixel/GTM em QUALQUER campo, chave de produto fora das 20, e as palavras de comando (copie, modele, teste, use, ponha, faca, imite) SO nas notas de `anotacoes.json`. Nos outros campos essas palavras NAO sao conferidas pelo programa: a regra "nunca sugerir copiar, modelar ou testar" fica por conta da IA. Caso de referencia: `assets/quadro-infinito/exemplo/funnel-hacking/clinica-sorriso-exemplo/`. Nao editar o motor por caso; melhoria no motor vale uma vez para todos.
 

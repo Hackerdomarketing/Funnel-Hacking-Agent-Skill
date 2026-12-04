@@ -1,4 +1,4 @@
-/* Letras e acabamento das notas à mão — escolha do dono do projeto em 2026-12-02 (estilo-escolhido.json).
+/* Letras e acabamento das notas à mão.
    Precisa das fontes Architects Daughter e Nothing You Could Do (fontes.css) e Archivo para a linha "de onde veio". */
 :root{--letra-nota:'Architects Daughter';--letra-cursiva:'Nothing You Could Do';--caneta:#EDE6DA}
 .nota-a-mao{font-family:var(--letra-nota);line-height:1.15;letter-spacing:.02em;text-transform:uppercase}
@@ -6,7 +6,7 @@
 .nota-a-mao .aperta{font-size:1.35em}
 .nota-a-mao .fonte-da-nota{font-family:'Archivo',sans-serif;font-size:.5em;letter-spacing:.16em;color:#9A9A9A;margin-top:5px;text-transform:uppercase;font-weight:600}
 .nota-a-mao .rotulo-conclusao{font-family:'Archivo',sans-serif;font-size:10px;letter-spacing:.18em;color:#9A9A9A;text-transform:uppercase;font-weight:800;margin-bottom:6px}
-/* POST-IT AMARELO (2026-12-02): papel amarelo, caneta escura, reto, sombra leve de papel colado.
+/* POST-IT AMARELO: papel amarelo, caneta escura, reto, sombra leve de papel colado.
    Mesma regra das notas: Detalhe ou Conclusao, com fonte. Nunca sugere copiar. */
 .nota-a-mao.postit{background:#F4D35E;padding:.75em .8em .65em;box-sizing:border-box;border-radius:2px;
   box-shadow:0 10px 18px -8px rgba(0,0,0,.65),0 2px 3px rgba(0,0,0,.35);background-image:linear-gradient(180deg,rgba(0,0,0,.06),rgba(0,0,0,0) 22%)}
