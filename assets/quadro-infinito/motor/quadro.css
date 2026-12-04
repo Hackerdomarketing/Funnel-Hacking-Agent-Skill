@@ -3,7 +3,7 @@
    montado sobre a Web Awesome Core 3.15.0.
 
    Regra da casa: cor, espaco, fonte, canto, borda, sombra e tempo vem dos tokens --wa-* da biblioteca.
-   Vermelho so em: item ativo, preco, NOVO/no ar, ascensao, alerta (e a faixa dos post-its, pedido do dono).
+   Vermelho so em: item ativo, preco, NOVO/no ar, ascensao, alerta e a faixa dos post-its.
 
    Excecoes declaradas (medidas do DESENHO do quadro, nao do estilo). Moram so aqui, como variaveis:
    - largura do menu lateral, altura do minimapa e largura da ficha (a biblioteca pede medida real nesses lugares);
@@ -30,7 +30,7 @@
   --wa-color-neutral-60:#A3A3A3; --wa-color-neutral-50:#808080; --wa-color-neutral-40:#6B6B6B; --wa-color-neutral-30:#3A3A3A;
   --wa-color-neutral-20:#2C2C2C; --wa-color-neutral-10:#1A1A1A; --wa-color-neutral-05:#0F0F0F; --wa-color-neutral:#6B6B6B; --wa-color-neutral-on:#FFFFFF;
   --wa-font-family-body:'Work Sans',sans-serif;
-  --wa-font-family-heading:'Archivo','Work Sans',sans-serif;   /* era Oswald; Archivo 900 escolhida pelo dono do projeto em 2026-12-02 */
+  --wa-font-family-heading:'Archivo','Work Sans',sans-serif;   /* Archivo 900 nos titulos (ver LETRA DOS TITULOS) */
   --wa-border-radius-scale:.85;
 }
 .wa-dark,.wa-light{
@@ -55,7 +55,7 @@
   --wa-tooltip-content-color:var(--wa-color-text-normal);
   --wa-tooltip-border-color:var(--wa-color-neutral-border-normal);
   --wa-tooltip-font-size:var(--wa-font-size-xs);
-  /* pontos do fundo: cinza neutro da escala (neutral-40 #6B6B6B = 3,6:1 sobre o fundo #0F0F0F; antes era a borda #2C2C2C = 1,37:1) */
+  /* pontos do fundo: cinza neutro da escala (neutral-40 #6B6B6B = 3,6:1 sobre o fundo #0F0F0F: visiveis sem brigar com o conteudo) */
   --cor-dos-pontos:var(--wa-color-neutral-40);
   /* medidas do desenho (excecoes declaradas) */
   --largura-menu:17rem; --largura-menu-recolhido:4.5rem; --largura-ficha:30rem; --altura-mapa:6.5rem; --largura-mapa:17.5rem;
@@ -162,7 +162,7 @@ wa-page[view='mobile'] .rodape-menu{display:none}
 main.area-do-quadro{position:relative;padding:0;height:calc(100dvh - var(--header-height, 3.5rem));overflow:hidden}
 .vista{position:absolute;inset:0;overflow:hidden;cursor:grab;outline:none;
   background-color:var(--wa-color-surface-lowered);background-image:radial-gradient(circle at 0 0,color-mix(in oklab,var(--cor-dos-pontos) var(--pontos-finos,100%),transparent) 1px,transparent 1.4px),radial-gradient(circle at 0 0,var(--cor-dos-pontos) 1.1px,transparent 1.5px)}
-.vista:focus-visible{box-shadow:none;outline:none}   /* sem moldura vermelha em volta do quadro (pedido do dono do projeto) */
+.vista:focus-visible{box-shadow:none;outline:none}   /* sem moldura vermelha em volta do quadro */
 .vista.arrastando{cursor:grabbing}
 .mundo{position:absolute;left:0;top:0;transform-origin:0 0}
 
@@ -675,7 +675,7 @@ wa-page::part(navigation){display:flex;flex-direction:column;min-height:0;max-he
 .menu-lateral{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 wa-page::part(navigation-footer){flex:none;background:var(--wa-color-surface-default);border-top:var(--wa-border-width-s) solid var(--wa-color-surface-border);position:relative;z-index:1}
 
-/* menu enxuto (pedido do dono + Jobs): uma linha por item, etiqueta so na excecao (NOVO / NAO PESQUISADO);
+/* menu enxuto: uma linha por item, etiqueta so na excecao (NOVO / NAO PESQUISADO);
    nada de rolar para os lados; o menu cabe inteiro na altura da janela */
 .menu-lateral{overflow-x:hidden!important}
 wa-button.item-menu::part(button){min-height:var(--wa-space-2xl);padding-block:var(--wa-space-3xs)}
@@ -790,12 +790,11 @@ wa-button:not([appearance='plain'])::part(button){padding-block-end:var(--altura
 wa-button[appearance='plain']:hover::part(button){padding-block-end:var(--altura-tecla)}
 wa-button:active::part(button){padding-block-end:0}
 
-/* ---------- LETRA DOS TITULOS: Archivo 900 (escolha do dono do projeto, 2026-12-02) ----------
+/* ---------- LETRA DOS TITULOS: Archivo 900 ----------
    Todos os titulos que usavam a letra de titulo passam ao peso mais forte (900). Numeros e precos mantem o peso que tinham. */
 :is(.marca .nome-marca,.nome-do-caso .pessoa-do-caso,.painel-resposta .alvo,.titulo-regiao h2,.titulo-placa,.nome-fase,.titulo-funil h3,
   .nome-distante,.subtitulo-regiao,.tile .titulo-tile,.grupo-prints h3,.subtitulo-legivel,.titulo-escada,.nome-degrau,.gaveta h2){font-weight:900}
-/* "HACKEADO" ao lado do nome do caso: Covered By Your Grace (caneta fina, letra de forma) vermelha, CAIXA ALTA e RETA.
-   Escolha do dono do projeto em 2026-12-02 (a Mr Dafoe em caixa alta nao dava para ler). */
+/* "HACKEADO" ao lado do nome do caso: Covered By Your Grace (caneta fina, letra de forma) vermelha, CAIXA ALTA e RETA. */
 .nome-do-caso{position:relative}
 .nome-do-caso .assinatura-hackeado{font-family:'Covered By Your Grace',cursive;font-weight:400;text-transform:uppercase;letter-spacing:.02em;color:#E0312B;
   font-size:calc(var(--wa-font-size-2xl) * 1.1);line-height:1;display:inline-block;margin:0 .15em 0 .4em;pointer-events:none;white-space:nowrap}
@@ -805,11 +804,11 @@ wa-button:active::part(button){padding-block-end:0}
 .regiao > :is(.marcas-a-mao,.nota-a-mao){opacity:clamp(0, (.55 - var(--t,0)) / .55, 1)}
 .mundo.so-longe-blocos .regiao:not(.fica-de-longe) > :is(.marcas-a-mao,.nota-a-mao){visibility:hidden}
 .regiao > .nota-a-mao{z-index:5}
-/* Archivo e mais larga que a Oswald: nos NOMES DE CARTAO a mesma Archivo 900 fica mais estreita (eixo de largura),
-   para caber como antes. Titulos grandes de bloco e o nome do caso continuam na largura normal. */
+/* Archivo e larga: nos NOMES DE CARTAO a mesma Archivo 900 fica mais estreita (eixo de largura),
+   para caber no cartao. Titulos grandes de bloco e o nome do caso continuam na largura normal. */
 :is(.nome-degrau,.nome-distante,.titulo-placa,.nome-fase,.tile .titulo-tile,.titulo-funil h3,.nome-cartao,.titulo-marco,.subtitulo-regiao){font-stretch:78%}
 .mundo .nome-distante{font-size:calc(var(--tamanho-nome-longe) * var(--encolher, 1))}
-/* ---------- REVISAO DOS TEXTOS DE LONGE (2026-12-02) ----------
+/* ---------- TEXTOS DE LONGE ----------
    So DUAS larguras no sistema: 100% (topo e titulos grandes de bloco) e 78% (todo o resto, inclusive de longe).
    Placas de longe: espaco entre linhas maior (acento nao encosta), sobretitulo quebra linha em vez de cortar com "...",
    numeros um embaixo do outro (sem o "·" sobrando no fim da linha). */
@@ -833,15 +832,15 @@ wa-page.menu-recolhido :is(wa-button.item-menu, .rodape-menu wa-button) > wa-ico
    e deixava o botao branco com texto claro (invisivel). Esta regra tem mais forca e mantem o fundo escuro com texto legivel. */
 wa-button:is([appearance='filled-outlined'],[appearance='filled']):not([appearance='plain']):not([appearance='outlined']):is(:hover,:active)::part(button){
   background-color:var(--wa-color-fill-normal, var(--wa-color-neutral-fill-normal));color:var(--wa-color-text-normal)}
-/* ASCENSAO (pedido do dono do projeto, 2026-12-02): vermelha de novo (pilula e linha) e GRANDE de longe.
-   De longe a pilula curta "Funil 2" cresce ate 9x (antes parava em 3x e sumia no quadro). */
+/* ASCENSAO: vermelha (pilula e linha) e GRANDE de longe.
+   De longe a pilula curta "Funil 2" cresce ate 9x (com menos, some no quadro). */
 .camada-linhas path.vermelha{stroke:#E0312B;stroke-width:3.2}
 wa-badge.pilula-ascensao{font-weight:800;letter-spacing:.02em}
 .no-pilula:has(> .pilula-ascensao){--maximo:9}
 .no-pilula > .pilula-ascensao.curta{font-size:var(--wa-font-size-l)}
 /* de longe a pilula "Funil 2" mantem ~28px na tela: cresce na proporcao inversa do zoom */
 .no-pilula > .pilula-ascensao.curta{transform:translate(-50%,-50%) scale(clamp(1, calc(.75 / var(--zoom,1)), 9))}
-/* PRECO DO DEGRAU menor que o nome (pedido do dono do projeto, 2026-12-02): era 5xl, maior que o nome do degrau (4xl) */
+/* PRECO DO DEGRAU menor que o nome do degrau (4xl) */
 .preco-degrau{font-size:var(--wa-font-size-2xl);margin-top:var(--wa-space-l)}
 /* LOGO da Hackers do Marketing no canto direito da barra de cima (no lugar da etiqueta de versao) */
 /* == TEMA (lista de casos) == */
@@ -953,7 +952,7 @@ wa-card.cartao-ponta::part(body){display:flex;gap:var(--wa-space-l);padding:var(
 .painel-resposta .grade-numeros .valor small{font-weight:600;font-size:var(--wa-font-size-s);color:var(--wa-color-text-quiet)}
 .painel-resposta .numero .nome-numero{font-size:var(--wa-font-size-2xs);letter-spacing:.09em;line-height:1.3;margin-top:var(--wa-space-2xs)}
 
-/* ---------- MODO CLARO no estilo ClickFunnels (medido na tela de login deles, 2026-12-02) ----------
+/* ---------- MODO CLARO no estilo ClickFunnels (medido na tela de login deles) ----------
    fundo com degrade radial suave, pontos discretos, cartoes brancos com sombra curta, botoes com borda clara
    e "tecla" feita por sombra INTERNA suave (nada de borda preta grossa). */
 .modo-claro main.area-do-quadro{background:radial-gradient(ellipse 120% 90% at 50% 35%, #FFFFFF 0%, #F5F4F1 45%, #E9E7E3 100%)}
@@ -1011,7 +1010,7 @@ html.modo-claro{--wa-color-surface-lowered:#F3F2EF;--wa-color-surface-default:#F
   box-shadow:inset 0 4px 5px 0 #8F1B17, inset 0 0 0 2px #B8241F, 0 1px 0 rgba(255,255,255,.6)}
 .modo-claro wa-button.item-menu.ativo:hover::part(button){background-color:#C9271F;
   box-shadow:inset 0 4px 5px 0 #8F1B17, inset 0 0 0 2px #B8241F, 0 1px 0 rgba(255,255,255,.6)}
-/* 9. pedido do dono do projeto: cartao do mapa e botoes claros na MESMA cor da barra superior (branco) */
+/* cartao do mapa e botoes claros na MESMA cor da barra superior (branco) */
 .modo-claro wa-card.minimapa{--wa-color-surface-default:#FFFFFF;background-color:#FFFFFF}
 .modo-claro wa-card.minimapa::part(base){background-color:#FFFFFF}
 .modo-claro{--bt-fundo:#FFFFFF;--bt-brilho:#FFFFFF;--bt-fundo-hover:#F6F5F4;--bt-brilho-hover:#FAFAF9;--bt-fundo-clique:#EFEDEB;--bt-brilho-clique:#F6F5F4}
@@ -1020,74 +1019,8 @@ html.modo-claro{--wa-color-surface-lowered:#F3F2EF;--wa-color-surface-default:#F
 .modo-claro wa-button[variant='neutral']:not([appearance='plain']):active::part(button){background-color:var(--bt-fundo-clique)}
 /* == FIM TEMA == */
 
-/* ---------- MODO DOCK (teste) ---------- */
-html.modo-dock wa-page::part(navigation), html.modo-dock wa-page::part(navigation-footer), html.modo-dock wa-page::part(menu-button){display:none}
-html.modo-dock wa-page{--menu-width:0px;--navigation-width:0px}
-.dock{position:absolute;left:50%;bottom:var(--wa-space-m);transform:translateX(-50%);z-index:22;display:none;align-items:flex-end;gap:6px;
-  padding:8px 10px 10px;border-radius:20px;background:color-mix(in oklab, var(--wa-color-surface-default) 78%, transparent);
-  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--wa-color-surface-border);
-  box-shadow:0 10px 30px -10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06)}
-html.modo-dock .dock{display:flex}
-.item-dock{all:unset;box-sizing:border-box;position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;cursor:pointer;
-  font-size:20px;color:var(--wa-color-text-normal);background:var(--wa-color-surface-raised);border:1px solid var(--wa-color-surface-border);
-  box-shadow:inset 0 -3px 3px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.04);transform-origin:50% 100%;
-  transition:transform .18s cubic-bezier(.2,.8,.3,1.4), background .2s, box-shadow .2s}
-.item-dock.nao-pesquisado{color:var(--wa-color-text-quiet)}
-/* efeito do Dock: o icone cresce; os vizinhos crescem um pouco */
-.item-dock:hover{transform:translateY(-10px) scale(1.35)}
-.item-dock:hover + .item-dock, .item-dock:has(+ .item-dock:hover){transform:translateY(-4px) scale(1.15)}
-.item-dock:hover + .item-dock + .item-dock, .item-dock:has(+ .item-dock + .item-dock:hover){transform:translateY(-1px) scale(1.05)}
-@media (prefers-reduced-motion: reduce){ .item-dock, .item-dock:hover{transition:none;transform:none} }
-/* balao com o nome, acima do icone */
-.item-dock::after{content:attr(data-dica);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%) scale(.74);transform-origin:50% 100%;
-  white-space:nowrap;font-size:13px;font-weight:600;padding:5px 9px;border-radius:7px;background:var(--wa-color-neutral-95,#F5F5F5);color:var(--wa-color-neutral-05,#0F0F0F);
-  opacity:0;pointer-events:none;transition:opacity .15s}
-.item-dock:hover::after, .item-dock:focus-visible::after{opacity:1}
-.item-dock:focus-visible{outline:2px solid #E0312B;outline-offset:2px}
-/* ativo: afundado + pontinho embaixo (como app aberto no Mac) */
-.item-dock.ativo{background:#E0312B;color:#fff;border-color:#B8241F;box-shadow:inset 0 3px 4px #8F1B17, inset 0 0 0 1px #C9271F}
-.item-dock.ativo::before{content:'';position:absolute;bottom:-8px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--wa-color-text-normal)}
-.ponto-novo{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#E0312B;border:2px solid var(--wa-color-surface-default)}
-.separador-dock{width:1px;align-self:stretch;margin:4px 4px;background:var(--wa-color-surface-border)}
-/* claro: vidro branco com a sombra do ClickFunnels; icones com a receita dos botoes */
-.modo-claro .dock{background:rgba(255,255,255,.78);border-color:#E4E1DC;box-shadow:0 .5px 4px 1px rgba(0,0,0,.09), 0 14px 34px -14px rgba(0,0,0,.22)}
-.modo-claro .item-dock{background:#FFFFFF;border-color:#E0DCD9;color:#4A4541;box-shadow:inset 0 -4px 4px #EAE8E6, 0 2px 2px rgba(123,119,116,.05), inset 0 0 0 2px #FFFFFF}
-.modo-claro .item-dock.ativo{background:#C9271F;color:#fff;border-color:#A11F1B;box-shadow:inset 0 4px 5px #8F1B17, inset 0 0 0 2px #B8241F}
-.modo-claro .item-dock::after{background:#1C1C1C;color:#fff}
-/* o mapa e o painel de resposta nao brigam com o dock: no celular o dock rola de lado */
-@media (max-width:760px){ .dock{max-width:calc(100% - 16px);overflow-x:auto;justify-content:flex-start} .item-dock:hover{transform:none} }
-/* DOCK · pedido do dono do projeto: sem subir/crescer no hover e com os mesmos cantos/sombras do botao "Modo noturno" */
-.item-dock, .item-dock:hover, .item-dock:hover + .item-dock, .item-dock:has(+ .item-dock:hover),
-.item-dock:hover + .item-dock + .item-dock, .item-dock:has(+ .item-dock + .item-dock:hover){transform:none}
-.item-dock{border-radius:8px;transition:color .2s ease-in-out, background .2s ease-in-out, box-shadow .2s ease-in-out}
-.dock{border-radius:14px}
-/* noturno: a mesma "tecla" dos botoes do modo noturno */
-.item-dock{background:var(--wa-color-neutral-fill-normal);border:1px solid var(--wa-color-neutral-border-normal);
-  box-shadow:inset 0 calc(-1 * var(--altura-tecla, 4px)) 0 color-mix(in oklab, var(--wa-color-neutral-fill-normal), black 55%)}
-.item-dock:hover{filter:brightness(1.15)}
-.item-dock:active{box-shadow:inset 0 0 0 transparent;filter:brightness(.97)}
-.item-dock.ativo{background:#E0312B;border-color:#B8241F;box-shadow:inset 0 3px 4px #8F1B17, inset 0 0 0 1px #C9271F;filter:none}
-/* claro: a receita do ClickFunnels, igual a do botao "Modo noturno" (repouso / hover / clique) */
-.modo-claro .item-dock{background:var(--bt-fundo);border:1px solid var(--bt-borda);color:#4A4541;filter:none;
-  box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(123,119,116,.05),inset 0 0 0 2px var(--bt-brilho)}
-.modo-claro .item-dock:hover{background:var(--bt-fundo-hover);filter:none;
-  box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(123,119,116,.05),inset 0 0 0 2px var(--bt-brilho-hover)}
-.modo-claro .item-dock:active{background:var(--bt-fundo-clique);border-color:var(--bt-borda-clique);
-  box-shadow:inset 0 4px 4px 0 var(--bt-sombra-clique),0 2px 2px 0 rgba(123,119,116,.05),inset 0 0 0 2px var(--bt-brilho-clique)}
-.modo-claro .item-dock.ativo{background:#C9271F;color:#fff;border-color:#A11F1B;box-shadow:inset 0 4px 5px #8F1B17, inset 0 0 0 2px #B8241F}
-
-/* DOCK com titulo (pedido do dono do projeto): mais alto, nome na mesma letra do HACKEADO */
-.dock{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px 16px}
-.itens-dock{display:flex;align-items:flex-end;gap:6px}
-.titulo-dock{font-family:'Covered By Your Grace',cursive;font-weight:400;text-transform:uppercase;letter-spacing:.03em;
-  color:#E0312B;font-size:22px;line-height:1;text-align:center;user-select:none}
-
-/* titulo do dock (pedido do dono do projeto): minusculas com iniciais maiusculas e a letra deitada para a DIREITA
-   (a Covered By Your Grace pende um pouco para a esquerda; o skew corrige sem girar a linha) */
-.titulo-dock{text-transform:none;font-size:26px;letter-spacing:.01em;transform:skewX(-12deg);display:block}
-
 /* == TEMA (lista de casos) == */
-/* ---------- MODO NOTURNO com a MESMA receita do ClickFunnels (pedido do dono do projeto: o noturno ainda tinha a "tecla" antiga) ----------
+/* ---------- MODO NOTURNO com a MESMA receita do ClickFunnels ----------
    3 sombras (interna de baixo, anel interno de 2px, externa quase invisivel); hover = 1 tom; clique = sombra vai para cima; nada sobe. */
 .wa-dark:not(.modo-claro){--wa-button-transform-hover:none;--wa-button-transform-active:none;--altura-tecla:0px;
   --bt-fundo:#262626;--bt-borda:#3A3A3A;--bt-sombra:#161616;--bt-brilho:#2E2E2E;--bt-fundo-hover:#2E2E2E;--bt-brilho-hover:#363636;
@@ -1106,17 +1039,7 @@ html.modo-dock .dock{display:flex}
 .wa-dark:not(.modo-claro) wa-button.item-menu:not(.ativo)::part(button){border-radius:8px;transition:background .2s ease-in-out}
 .wa-dark:not(.modo-claro) wa-button.item-menu:not(.ativo):hover::part(button){background:#262626;filter:none}
 /* == FIM TEMA == */
-/* dock no noturno: a mesma receita */
-.wa-dark:not(.modo-claro) .item-dock{background:var(--bt-fundo);border:1px solid var(--bt-borda);color:#F2F2F2;filter:none;
-  box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px var(--bt-brilho)}
-.wa-dark:not(.modo-claro) .item-dock:hover{background:var(--bt-fundo-hover);filter:none;box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px var(--bt-brilho-hover)}
-.wa-dark:not(.modo-claro) .item-dock:active{background:var(--bt-fundo-clique);box-shadow:inset 0 4px 4px 0 var(--bt-sombra-clique),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px var(--bt-brilho-clique)}
-.wa-dark:not(.modo-claro) .item-dock.ativo{background:#C9271F;color:#fff;border-color:#A11F1B;box-shadow:inset 0 4px 5px #7A1512, inset 0 0 0 2px #B8241F}
 .wa-dark:not(.modo-claro) kbd{background:#262626;border:1px solid #3A3A3A;border-radius:5px;box-shadow:inset 0 -2px 2px #161616, inset 0 0 0 1px #2E2E2E}
-
-/* dock no claro: o mesmo vidro transparente do noturno (pedido do dono do projeto) */
-.modo-claro .dock{background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);
-  border-color:rgba(255,255,255,.7);box-shadow:0 .5px 4px 1px rgba(0,0,0,.08), 0 14px 34px -14px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.8)}
 
 /* nome e empresa juntos; o HACKEADO vem depois dos dois */
 .nome-do-caso .empresa-do-caso{margin-left:var(--wa-space-s)}
@@ -1126,70 +1049,88 @@ html.modo-dock .dock{display:flex}
 .nome-do-caso .empresa-do-caso:not(:empty)::before{margin-right:.4em}
 .nome-do-caso .assinatura-hackeado{margin-left:.6em}
 
-/* titulo do dock em CAIXA ALTA com reticencias (pedido do dono do projeto) */
-.titulo-dock{text-transform:uppercase;font-size:24px;letter-spacing:.02em}
+/* ---------- DOCK: o unico menu do quadro, embaixo e centralizado ---------- */
+html.modo-dock wa-page::part(navigation), html.modo-dock wa-page::part(navigation-footer), html.modo-dock wa-page::part(menu-button){display:none}
+html.modo-dock wa-page{--menu-width:0px;--navigation-width:0px}
+html.modo-dock .dock{display:flex;left:50%}
+/* vidro: o mesmo do cartao do mapa e do painel "RESPOSTA DESTA PESQUISA" (ver abaixo) */
+.dock{position:absolute;left:50%;bottom:var(--wa-space-m);transform:translateX(-50%);z-index:22;display:none;flex-direction:column;align-items:stretch;gap:10px;
+  padding:12px 14px 16px;border-radius:14px;background:color-mix(in oklab, var(--wa-color-surface-default) 40%, transparent);
+  -webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 10px 30px -10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06)}
+.modo-claro .dock{background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);
+  border-color:rgba(255,255,255,.45);box-shadow:0 .5px 4px 1px rgba(0,0,0,.08), 0 14px 34px -14px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.8)}
+.wa-dark:not(.modo-claro) .dock{border-color:rgba(0,0,0,.55)}
+.itens-dock{display:flex;align-items:flex-end;gap:6px}
+/* titulo do dock na mesma letra do HACKEADO, deitada para a DIREITA
+   (a Covered By Your Grace pende um pouco para a esquerda; o skew corrige sem girar a linha) */
+.titulo-dock{font-family:'Covered By Your Grace',cursive;font-weight:400;text-transform:uppercase;letter-spacing:.02em;color:#E0312B;font-size:24px;
+  line-height:1;text-align:center;user-select:none;transform:skewX(-12deg);display:block}
 
-/* DOCK com o nome em cada botao (teste pedido pelo dono do projeto) */
-.item-dock{width:auto;min-width:68px;height:62px;padding:8px 8px 6px;grid-template-rows:1fr auto;gap:4px;font-size:20px}
+/* botao do dock: icone + nome curto, com a "tecla" dos botoes do quadro (cantos, sombras e cores de cada tema abaixo) */
+.item-dock{all:unset;box-sizing:border-box;position:relative;width:auto;min-width:68px;height:62px;padding:8px 8px 6px;display:grid;
+  grid-template-rows:1fr auto;gap:4px;place-items:center;border-radius:8px;cursor:pointer;font-size:15px;color:var(--wa-color-text-normal);
+  background:var(--wa-color-neutral-fill-normal);border:1px solid var(--wa-color-neutral-border-normal);
+  box-shadow:inset 0 calc(-1 * var(--altura-tecla, 4px)) 0 color-mix(in oklab, var(--wa-color-neutral-fill-normal), black 55%);
+  transition:color .2s ease-in-out, background .2s ease-in-out, box-shadow .2s ease-in-out}
+@media (prefers-reduced-motion: reduce){ .item-dock{transition:none} }
 .item-dock .nome-dock{font-family:var(--wa-font-family-body);font-size:11px;font-weight:600;line-height:1;letter-spacing:.01em;white-space:nowrap}
-.item-dock.ativo .nome-dock{color:#fff}
-
-/* modo dock: o mapa sobe para nao ficar atras do dock */
-/* (removido: o mapa nao sobe mais; o dock e que desvia dele) */
-/* DOCK (pedido do dono do projeto): contorno mais transparente, mais desfoque; icones menos pretos */
-.dock{-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);
-  background:color-mix(in oklab, var(--wa-color-surface-default) 55%, transparent);border-color:rgba(255,255,255,.08)}
-.modo-claro .dock{background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);border-color:rgba(255,255,255,.45)}
-.modo-claro .item-dock{color:#7A746F}
-.modo-claro .item-dock .nome-dock{color:#6B6560}
-.wa-dark:not(.modo-claro) .item-dock{color:#D9D9D9}
-.wa-dark:not(.modo-claro) .item-dock .nome-dock{color:#C8C8C8}
-.item-dock.ativo, .modo-claro .item-dock.ativo, .wa-dark:not(.modo-claro) .item-dock.ativo{color:#fff}
-.item-dock.ativo .nome-dock{color:#fff}
-/* cartao do MAPA e painel "RESPOSTA DESTA PESQUISA": o mesmo vidro do dock (pedido do dono do projeto) */
-wa-card.minimapa, wa-details.painel-resposta{
-  -webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);
-  background:color-mix(in oklab, var(--wa-color-surface-default) 55%, transparent);border-color:rgba(255,255,255,.08)}
-wa-card.minimapa::part(base){background:transparent;border-color:rgba(255,255,255,.08)}
-wa-details.painel-resposta::part(details){background-color:transparent;border-color:rgba(255,255,255,.08)}
-.modo-claro wa-card.minimapa, .modo-claro wa-details.painel-resposta{background:rgba(255,255,255,.28);
-  -webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);border-color:rgba(255,255,255,.45)}
-.modo-claro wa-card.minimapa::part(base){background:transparent;border-color:rgba(255,255,255,.45)}
-.modo-claro wa-details.painel-resposta::part(details){background-color:transparent;border-color:rgba(255,255,255,.45)}
-/* vidro do mapa e da resposta no claro: um pouco mais de corpo (tem texto) e textos escuros legiveis */
-.modo-claro wa-card.minimapa, .modo-claro wa-details.painel-resposta{background:rgba(255,255,255,.5)}
-.modo-claro .painel-resposta p{color:#4A4541}
-.modo-claro .painel-resposta .sub, .modo-claro .painel-resposta .numero .nome-numero{color:#6B6560}
-.modo-claro wa-card.minimapa .rotulo, .modo-claro wa-card.minimapa .proximo-quadro, .modo-claro wa-card.minimapa .atalhos, .modo-claro wa-details.painel-resposta::part(summary){color:#4A4541}
-
-/* DOCK (pedido do dono do projeto): icones e nomes escuros como antes, icones 2px menores; o mapa fica embaixo e o dock centraliza no espaco que sobra */
-.modo-claro .item-dock, .modo-claro .item-dock .nome-dock{color:#4A4541}
-.wa-dark:not(.modo-claro) .item-dock, .wa-dark:not(.modo-claro) .item-dock .nome-dock{color:#F2F2F2}
+/* balao com o nome completo, acima do icone (abaixo de 1280px quem aparece e o .dica-do-dock) */
+.item-dock::after{content:attr(data-dica);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%) scale(.74);transform-origin:50% 100%;
+  white-space:nowrap;font-size:13px;font-weight:600;padding:5px 9px;border-radius:7px;background:var(--wa-color-neutral-95,#F5F5F5);color:var(--wa-color-neutral-05,#0F0F0F);
+  opacity:0;pointer-events:none;transition:opacity .15s}
+.item-dock:hover::after, .item-dock:focus-visible::after{opacity:1}
+.item-dock:focus-visible{outline:2px solid #E0312B;outline-offset:2px}
+/* ativo: afundado, vermelho, letra branca + pontinho embaixo (como app aberto no Mac) */
+.item-dock.ativo{background:#E0312B;border-color:#B8241F;box-shadow:inset 0 3px 4px #8F1B17, inset 0 0 0 1px #C9271F;filter:none}
 .item-dock.ativo, .item-dock.ativo .nome-dock{color:#fff !important}
-.item-dock{font-size:18px}
-/* mais transparencia nos 3 vidros (dock, mapa, resposta) — pedido do dono do projeto */
-.dock, wa-card.minimapa, wa-details.painel-resposta{background:color-mix(in oklab, var(--wa-color-surface-default) 40%, transparent)}
-.modo-claro .dock{background:rgba(255,255,255,.18)}
-.modo-claro wa-card.minimapa, .modo-claro wa-details.painel-resposta{background:rgba(255,255,255,.36)}
+.item-dock.ativo::before{content:'';position:absolute;bottom:-8px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--wa-color-text-normal)}
+.ponto-novo{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#E0312B;border:2px solid var(--wa-color-surface-default)}
+.separador-dock{width:1px;align-self:stretch;margin:4px 4px;background:var(--wa-color-surface-border)}
 
-/* icones do dock menores (pedido do dono do projeto) */
-.item-dock{font-size:15px}
+/* claro: a receita do ClickFunnels, igual a do botao "Modo noturno" (repouso / hover / clique) */
+.modo-claro .item-dock{background:var(--bt-fundo);border:1px solid var(--bt-borda);color:#4A4541;filter:none;
+  box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(123,119,116,.05),inset 0 0 0 2px var(--bt-brilho)}
+.modo-claro .item-dock .nome-dock{color:#4A4541}
+.modo-claro .item-dock:hover{background:var(--bt-fundo-hover);filter:none;
+  box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(123,119,116,.05),inset 0 0 0 2px var(--bt-brilho-hover)}
+.modo-claro .item-dock:active{background:var(--bt-fundo-clique);border-color:var(--bt-borda-clique);
+  box-shadow:inset 0 4px 4px 0 var(--bt-sombra-clique),0 2px 2px 0 rgba(123,119,116,.05),inset 0 0 0 2px var(--bt-brilho-clique)}
+.modo-claro .item-dock.ativo{background:#C9271F;border-color:#A11F1B;box-shadow:inset 0 4px 5px #8F1B17, inset 0 0 0 2px #B8241F}
+.modo-claro .item-dock::after{background:#1C1C1C;color:#fff}
 
-/* teste: dock so com os nomes */
+/* noturno: a mesma receita, com contorno ESCURO (sem a linha clara em volta) */
+.wa-dark:not(.modo-claro) .item-dock{background:var(--bt-fundo);border:1px solid var(--bt-borda);color:#F2F2F2;filter:none;
+  box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px var(--bt-brilho)}
+.wa-dark:not(.modo-claro) .item-dock .nome-dock{color:#F2F2F2}
+.wa-dark:not(.modo-claro) .item-dock:hover{background:var(--bt-fundo-hover);filter:none;box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px var(--bt-brilho-hover)}
+.wa-dark:not(.modo-claro) .item-dock:active{background:var(--bt-fundo-clique);box-shadow:inset 0 4px 4px 0 var(--bt-sombra-clique),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px var(--bt-brilho-clique)}
+.wa-dark:not(.modo-claro) .item-dock.ativo{background:#C9271F;border-color:#A11F1B;box-shadow:inset 0 4px 5px #7A1512, inset 0 0 0 2px #B8241F}
+.wa-dark:not(.modo-claro) .item-dock:not(.ativo){border-color:#0E0E0E;box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px #232323}
+.wa-dark:not(.modo-claro) .item-dock:not(.ativo):hover{border-color:#0E0E0E;box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px #2A2A2A}
+
+/* opcao "dock so com os nomes" (#dock=texto no endereco ou "dockSoTexto" no caso.json) */
 html.dock-so-texto .item-dock wa-icon{display:none}
 html.dock-so-texto .item-dock{height:40px;grid-template-rows:1fr;padding:0 14px;min-width:0}
 html.dock-so-texto .item-dock .nome-dock{font-size:13px}
 
-/* dock centralizado na tela (aprovado pelo dono do projeto), mesmo chegando mais perto do mapa */
-html.modo-dock .dock{left:50%}
-
-/* telas menores: botoes do dock mais estreitos para caber ao lado do mapa */
+/* telas menores: botoes do dock mais estreitos para caber ao lado do mapa; no celular o dock rola de lado */
 @media (max-width:1500px){ .itens-dock{gap:4px} .item-dock{min-width:56px;padding:7px 6px 6px} .item-dock .nome-dock{font-size:10px} .titulo-dock{font-size:20px} }
+@media (max-width:760px){ .dock{max-width:calc(100% - 16px);overflow-x:auto;justify-content:flex-start} }
 
-/* noturno: contorno ESCURO nos botoes do dock (sem a linha clara em volta) */
-.wa-dark:not(.modo-claro) .item-dock:not(.ativo){border-color:#0E0E0E;box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px #232323}
-.wa-dark:not(.modo-claro) .item-dock:not(.ativo):hover{border-color:#0E0E0E;box-shadow:inset 0 -4px 4px 0 var(--bt-sombra),0 2px 2px 0 rgba(0,0,0,.25),inset 0 0 0 2px #2A2A2A}
-.wa-dark:not(.modo-claro) .dock{border-color:rgba(0,0,0,.55)}
+/* ---------- VIDRO do cartao do MAPA e do painel "RESPOSTA DESTA PESQUISA" (o mesmo do dock) ---------- */
+wa-card.minimapa, wa-details.painel-resposta{-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);
+  background:color-mix(in oklab, var(--wa-color-surface-default) 40%, transparent);border-color:rgba(255,255,255,.08)}
+wa-card.minimapa::part(base){background:transparent;border-color:rgba(255,255,255,.08)}
+wa-details.painel-resposta::part(details){background-color:transparent;border-color:rgba(255,255,255,.08)}
+/* no claro: um pouco mais de corpo que o dock (tem texto) e textos escuros legiveis */
+.modo-claro wa-card.minimapa, .modo-claro wa-details.painel-resposta{background:rgba(255,255,255,.36);
+  -webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);border-color:rgba(255,255,255,.45)}
+.modo-claro wa-card.minimapa::part(base){background:transparent;border-color:rgba(255,255,255,.45)}
+.modo-claro wa-details.painel-resposta::part(details){background-color:transparent;border-color:rgba(255,255,255,.45)}
+.modo-claro .painel-resposta p{color:#4A4541}
+.modo-claro .painel-resposta .sub, .modo-claro .painel-resposta .numero .nome-numero{color:#6B6560}
+.modo-claro wa-card.minimapa .rotulo, .modo-claro wa-card.minimapa .proximo-quadro, .modo-claro wa-card.minimapa .atalhos, .modo-claro wa-details.painel-resposta::part(summary){color:#4A4541}
 
 /* o quadro so aparece depois de posicionado na vista inicial (sem mostrar a escada e pular para o funil) */
 html:not([data-pronto="1"]) .mundo, html:not([data-pronto="1"]) .camada-leads{opacity:0}
