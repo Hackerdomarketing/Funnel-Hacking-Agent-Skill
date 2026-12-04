@@ -240,7 +240,7 @@ Quando o usuario usar qualquer uma destas frases, ative a skill ``funnel-hacking
 **REGRA CRITICA:** SEMPRE usar a skill ``funnel-hacking`` quando o usuario pedir.
 "@
     Add-Content -Path $CLAUDE_MD -Value $triggerBlock
-    Write-Host "  OK - Triggers configurados" -ForegroundColor Green
+    Write-Host "  OK - Frases de ativacao gravadas em $CLAUDE_MD (secao ""## FUNNEL HACKING""; pode apagar quando quiser)" -ForegroundColor Green
 } else {
     Write-Host "  OK - Triggers ja estavam configurados" -ForegroundColor Green
 }
