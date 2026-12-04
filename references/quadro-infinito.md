@@ -259,7 +259,7 @@ Fonte: `objetivo-4-funis/funil-<alvo>.md` (mapa com [CONFIRMADO]/[INFERIDO]), `p
   Ligação sem `rotulo` é normal (a maioria não tem); só ponha rótulo quando a pesquisa mediu ou viu algo (porcentagem, "1 clique").
   Ligação de um funil para outro vira uma pílula (ver "Ascensão" abaixo).
 
-  **Portas de entrada paralelas (regra do dono do projeto — erro comum das IAs).** Quando o caso tem várias peças de
+  **Portas de entrada paralelas (erro comum das IAs).** Quando o caso tem várias peças de
   venda da FRENTE (VSL, quiz, página de vendas, captura, webinar/aula, evento ao vivo) que vendem o MESMO produto, elas
   são PORTAS PARALELAS: cada uma liga ao seu checkout (o mesmo checkout, ou outro checkout do mesmo produto). Nunca ligue
   uma peça da frente na outra (VSL → VSL, quiz → VSL de outra variante, página → página) só porque as duas existem: só

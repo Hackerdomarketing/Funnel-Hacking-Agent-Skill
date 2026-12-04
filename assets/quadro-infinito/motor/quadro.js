@@ -29,8 +29,8 @@ const LARGURA_CARTAO = 360, ESPACO_COLUNA = 170, ESPACO_VERTICAL = 56;
      de 15% a 18% a placa some e o conteudo do bloco aparece; de 18% em diante o conteudo fica inteiro.
    - funis: abaixo de 30% os cartoes "de longe" (nome e preco grandes); de 30% a 34% troca; de 34% em diante
      a camada do meio (miniatura, nome, preco, pilulas) fica inteira.
-   - de perto (promessas): 85%, como antes. */
-const ZOOM_BLOCOS_LONGE = 0.165, ZOOM_LONGE = 0.2, ZOOM_PERTO = 0.85;   /* pedido do dono do projeto: a 24% ja mostra os elementos */
+   - de perto (promessas): 85%. */
+const ZOOM_BLOCOS_LONGE = 0.165, ZOOM_LONGE = 0.2, ZOOM_PERTO = 0.85;   /* a 24% os elementos ja aparecem */
 
 /* ---------- icones: <wa-icon> com a biblioteca "default" trocada por uma que le os desenhos embutidos ----------
    A Web Awesome buscaria cada icone na internet; aqui ela le o Font Awesome Free que ja vem dentro do arquivo. */
@@ -51,7 +51,7 @@ function icone(nome, classe, slot, nomeParaLeitor) {
 }
 let contadorDeIds = 0;
 const novoId = prefixo => prefixo + '-' + (++contadorDeIds);
-/* PROIBIDO mostrar o NUMERO do pixel da Meta e do GTM (regra 16a da skill, decisao do dono do projeto 2026-12-02).
+/* PROIBIDO mostrar o NUMERO do pixel da Meta e do GTM (regra 16a da skill).
    semIdsDeRastreio vem do adaptador.js (a MESMA regra que o montador usa antes de embutir os textos);
    aqui ela continua valendo na hora de mostrar, como segunda barreira. */
 function esc(t) { return semIdsDeRastreio(String(t == null ? '' : t)).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -97,7 +97,7 @@ function confiancaDa(e) {
   return { texto: 'Confirmado', classe: 'confirmado' };
 }
 /* QUEBRA = so o que esta TECNICAMENTE quebrado (checkout morto, pagina fora do ar ou desatualizada, video removido).
-   Decisao do dono do projeto (2026-12-02): a Funnel Hacking e para benchmarking, nao para analise de copy; "promessa quebrada" saiu.
+   A Funnel Hacking e para benchmarking, nao para analise de copy: o painel nao julga promessa.
    O roteiro lista as etapas com quebra tecnica (R.quebrasTecnicas); o texto vem dos dados do caso. */
 const quebraDa = e => (e && (R.quebrasTecnicas || {})[e.id] && e.promessa && e.promessa.quebra) || '';
 const textoFicha = f => Array.isArray(f) ? f[0] : f;
@@ -295,7 +295,7 @@ function classificarFases(idsDoFunil) {
   idsDoFunil.forEach(id => { const cloaker = ETAPA[id].cloaker; if (paginaFalsa(ETAPA[id]) && dentro.has(cloaker.real) && fase[cloaker.real]) fase[id] = fase[cloaker.real]; });
   return fase;
 }
-/* CLOAKER (regra do dono do projeto, 2026-12-03): etapas[].cloaker = { papel: 'falsa' | 'real', real: '<id da real>' (so na falsa),
+/* CLOAKER: etapas[].cloaker = { papel: 'falsa' | 'real', real: '<id da real>' (so na falsa),
    quemVe: 'quem recebe esta pagina', fonte }. A falsa ganha alerta vermelho; a ligacao ate ela e tracejada e sem leads ao vivo. */
 const paginaFalsa = e => !!(e && e.cloaker && e.cloaker.papel === 'falsa');
 const paginaReal = e => !!(e && e.cloaker && e.cloaker.papel === 'real');
@@ -309,7 +309,7 @@ async function esperarComponentes(raiz) {
 }
 
 /* medidas verticais de cada funil (mundo): titulo do funil no alto, faixa de fase comeca abaixo dele, cartoes abaixo do nome da faixa */
-const TOPO_DO_TITULO_DO_FUNIL = 30, TOPO_DAS_FAIXAS = 210, TOPO_DOS_CARTOES = 380, FUNDO_DAS_FAIXAS = 60, ESPACO_ENTRE_LINHAS_DE_FUNIS = 420;   /* era 220: espaco para o nome do funil crescer de longe (pedido do dono do projeto) */
+const TOPO_DO_TITULO_DO_FUNIL = 30, TOPO_DAS_FAIXAS = 210, TOPO_DOS_CARTOES = 380, FUNDO_DAS_FAIXAS = 60, ESPACO_ENTRE_LINHAS_DE_FUNIS = 420;   /* espaco para o nome do funil crescer de longe */
 
 async function montarRegiaoDosFunis() {
   const nQuebras = R.funis.flatMap(f => f.etapas).filter(id => ETAPA[id] && quebraDa(ETAPA[id])).length;
@@ -614,7 +614,7 @@ async function montarRegiaoDosFunis() {
   });
   palco.style.width = larguraMaxima + 'px';
   palco.style.height = (topoDaLinha - ESPACO_ENTRE_LINHAS_DE_FUNIS) + 'px';
-  /* NOME DE CADA FUNIL DE LONGE (pedido do dono do projeto): cresce para cima ate o tamanho das pilulas "Funil 2/4".
+  /* NOME DE CADA FUNIL DE LONGE: cresce para cima ate o tamanho das pilulas "Funil 2/4".
      Cada titulo tem um teto proprio, medido no espaco livre acima dele (linha de cima ou cabecalho do bloco) e a direita (proximo titulo). */
   {
     const titulos = [...palco.querySelectorAll('.titulo-funil')];
@@ -852,7 +852,7 @@ function regiaoNumeros() {
    com "reduzir movimento" ligado, param e mostram todos os criativos de uma vez. ---------- */
 const MOVIMENTO_REDUZIDO = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CRIATIVOS_NA_JANELA_DA_FAIXA = 5;   /* largura da janela da faixa (quadro.css .janela-faixa: 5 cartoes) */
-/* ---------- MAIS ESCALADO (pedido do dono do projeto, 2026-12-02): calculado dos dados, vale para qualquer caso ----------
+/* ---------- MAIS ESCALADO: calculado dos dados, vale para qualquer caso ----------
    Funil: o que recebe mais anuncios (destinos da Biblioteca de Anuncios que caem numa etapa dele).
    Criativo: "Mais escalado" = mais anuncios na historia; "Mais no ar hoje" = mais anuncios ativos agora. Empate: todos. */
 function anunciosDoFunil(f) {
@@ -871,7 +871,7 @@ const MAIS_ESCALADOS = (() => {
 })();
 const dataCompleta = iso => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '';
 function selosDoCriativo(c) {
-  /* sem "hoje": o selo leva a data da analise (pedido do dono do projeto, 2026-12-02) */
+  /* sem "hoje": o selo leva a data da analise, que continua certa quando o quadro e aberto dias depois */
   return (MAIS_ESCALADOS.maxTotal && c.anuncios === MAIS_ESCALADOS.maxTotal ? SELO_ESCALADO(`Mais escalado · ${c.anuncios} anúncios${c.inicio && c.fim ? ` · ${data(c.inicio)} a ${dataCompleta(c.fim)}` : ''}`) : '')
     + (MAIS_ESCALADOS.maxAtivos && c.ativos === MAIS_ESCALADOS.maxAtivos ? SELO_ESCALADO(`Mais escalado${MAIS_ESCALADOS.dataDaLeitura ? ' em ' + dataCompleta(MAIS_ESCALADOS.dataDaLeitura) : ''} · ${c.ativos} no ar`) : '');
 }
@@ -1098,7 +1098,7 @@ function regiaoQuem() {
    depois os pontos fracos; o que e forte fica numa coluna calma (e o normal). ---------- */
 function regiaoDiagnostico() {
   const quebras = R.funis.flatMap(f => f.etapas.map(id => ({ id, f }))).filter(({ id }) => ETAPA[id] && quebraDa(ETAPA[id]));
-  /* sem "promessa" nos fracos: analise de promessa/copy saiu do painel (decisao do dono do projeto, 2026-12-02) */
+  /* sem "promessa" nos fracos: o painel nao faz analise de promessa nem de copy */
   const fracos = X.diagnostico.fracos.itens.filter(t => !/\bprome(te|ssa)/i.test(t));
   const r = criarRegiao('diagnostico', 'Diagnóstico do caso', 'O que está quebrado', 'As exceções primeiro: o que está tecnicamente quebrado (clique para ir até a etapa no funil) e os pontos fracos. O que é forte fica ao lado, em tom calmo.',
     false, { chave: [[quebras.length, quebras.length === 1 ? 'quebra' : 'quebras', true], [fracos.length, 'pontos fracos']] });
@@ -1113,7 +1113,7 @@ function regiaoDiagnostico() {
     return `<button class="botao-cartao" data-ficha="${ficha}" aria-label="${esc(t.rotulo + ': ' + manchete(texto) + '. Enter abre o texto inteiro.')}"><wa-callout class="item-diagnostico${variante === 'danger' ? ' alerta' : ''}" variant="${variante}">${icone(t.icone, '', 'icon')}<span class="texto-legivel">${esc(texto)}</span></wa-callout></button>`;
   };
   const coluna = (titulo, n, itens, alerta) => `<div class="coluna-diagnostico"><h3 class="subtitulo-legivel${alerta ? ' alerta' : ''}">${alerta ? icone('triangle-exclamation') : ''}${esc(titulo)}<small>${n}</small></h3><div class="lista-diagnostico">${itens}</div></div>`;
-  /* sem a coluna "Modelavel": o painel nao sugere copiar nada (decisao do dono do projeto, 2026-12-02) */
+  /* sem coluna "Modelavel": o painel nao sugere copiar nada */
   const calmo = [['fortes', 'forte']].map(([chave, tipo]) => {
     const c = X.diagnostico[chave];
     return `<div class="grupo-calmo"><h3 class="subtitulo-legivel">${esc(c.titulo.replace(/\s*\(.*\)$/, ''))}<small>${c.itens.length}</small></h3><div class="lista-diagnostico">${c.itens.map(tx => itemTexto(tipo, tx, 'neutral')).join('')}</div></div>`;
@@ -1125,7 +1125,7 @@ function regiaoDiagnostico() {
   return r;
 }
 
-/* ---------- PONTAS DO CASO: casos descobertos DENTRO desta investigacao (decisao do dono do projeto: vivem dentro do quadro, nao como casos separados) ---------- */
+/* ---------- PONTAS DO CASO: casos descobertos DENTRO desta investigacao (vivem dentro do quadro, nao como casos separados) ---------- */
 const PONTAS = PONTAS_DO_CASO;
 /* os arquivos de cada ponta partem da pasta dela (pontas.json: "pasta", relativa a pasta do caso, ex.: "../outra-pasta") */
 const pastaDaPonta = p => (p.pasta ? String(p.pasta).replace(/\/+$/, '') + '/' : '');
@@ -1380,10 +1380,10 @@ function montarMenuLateral() {
     if (pagina.view === 'mobile' || pagina.getAttribute('view') === 'mobile') pagina.hideNavigation && pagina.hideNavigation();
   });
 }
-/* ---------- MODO DOCK (teste pedido pelo dono do projeto: o menu embaixo, como o Dock da Apple / a barra do Miro) ----------
-   E o unico menu do quadro. Os mesmos itens do antigo menu lateral, so com icones; nome num balao ao passar o mouse;
+/* ---------- MODO DOCK: o menu embaixo, como o Dock da Apple / a barra do Miro ----------
+   E o unico menu do quadro. Um botao por regiao, com icone e nome curto; nome completo num balao ao passar o mouse;
    o icone cresce e os vizinhos crescem um pouco (efeito do Dock); pontinho embaixo do item ativo. */
-/* nome curto escrito em cada botao do dock (pedido do dono do projeto); o nome completo fica no balao */
+/* nome curto escrito em cada botao do dock; o nome completo fica no balao */
 const NOME_CURTO_DO_DOCK = { funis: 'Funil', escada: 'Escada', portas: 'Portas', cadencia: 'Cadência', eventos: 'Eventos', quem: 'Quem', criativos: 'Anúncios',
   vsls: 'VSLs', prints: 'Infiltração', diagnostico: 'Diagnóstico', concorrentes: 'Concorrentes', escalados: 'Escalados', pontas: 'Pontas', numeros: 'Números' };
 function montarDock() {
@@ -1443,7 +1443,7 @@ function posicionarDock() {
   if (sobra > 0 && a.bottom > b.top) dock.style.transform = `translateX(calc(-50% - ${Math.min(sobra, Math.max(0, a.left - 8))}px))`;
 }
 addEventListener('resize', () => requestAnimationFrame(posicionarDock));
-/* so existe o dock (a barra lateral foi abolida, decisao do dono do projeto 2026-12-02); o html ja nasce com a classe modo-dock */
+/* o dock e o unico menu; o html ja nasce com a classe modo-dock */
 function ligarDock(ligar) {
   document.documentElement.classList.toggle('modo-dock', ligar);
   if (ligar) { montarDock(); requestAnimationFrame(posicionarDock); setTimeout(posicionarDock, 600); }
@@ -1479,7 +1479,7 @@ function preencherParteFixa() {
   const tituloDoCaso = document.getElementById('titulo-do-caso');
   tituloDoCaso.querySelector('.pessoa-do-caso').textContent = pessoa;
   /* "HACKEADO" (Covered By Your Grace), logo depois do nome: o momento de voz do painel */
-  if (!tituloDoCaso.querySelector('.assinatura-hackeado')) tituloDoCaso.querySelector('.empresa-do-caso').insertAdjacentHTML('afterend', '<span class="assinatura-hackeado" aria-hidden="true">hackeado</span>');   /* pedido do dono do projeto: nome + empresa juntos, HACKEADO depois */
+  if (!tituloDoCaso.querySelector('.assinatura-hackeado')) tituloDoCaso.querySelector('.empresa-do-caso').insertAdjacentHTML('afterend', '<span class="assinatura-hackeado" aria-hidden="true">hackeado</span>');   /* nome + empresa juntos, HACKEADO depois */
   tituloDoCaso.querySelector('.empresa-do-caso').textContent = resto.join(' · ');
   tituloDoCaso.setAttribute('aria-label', 'Funil de ' + R.titulo);
   document.title = R.titulo + ' · Funnel Hacking';
@@ -1938,7 +1938,7 @@ mundo.addEventListener('focusin', e => {
    ===================================================================== */
 /* ---------- ANOTACOES A MAO (roteiro: R.anotacoes) ----------
    Cada anotacao diz em que bloco entra (regiao) e em que item se prende (alvo = data-marca-id: degrau-A-3-1,
-   preco-A-1-1, frase-escada-A, etapa-CK27...). O desenho e do motor marcas-a-mao.js, no estilo escolhido pelo dono do projeto. */
+   preco-A-1-1, frase-escada-A, etapa-CK27...). O desenho e do motor marcas-a-mao.js. */
 function numerarItensDosBlocos() {
   /* codigo automatico para as anotacoes: <bloco>-<n> no cartao (ordem de leitura), <bloco>-<n>-titulo, -preco, -texto */
   document.querySelectorAll('.regiao').forEach(rg => {
@@ -1993,8 +1993,8 @@ function aplicarTema(claro) {
   b.querySelector('.icone-tema').innerHTML = claro ? ICONE_LUA : ICONE_SOL;
   b.querySelector('.texto-tema').textContent = claro ? 'Modo noturno' : 'Modo claro';
 }
-/* regra do dono do projeto: todo painel SEMPRE abre no modo noturno. O claro vale so durante a visita (nada e lembrado:
-   no file:// a memoria e a mesma para todos os quadros). A memoria antiga, de versoes anteriores, e apagada. */
+/* todo painel SEMPRE abre no modo noturno. O claro vale so durante a visita (nada e lembrado:
+   no file:// a memoria e a mesma para todos os quadros). A escolha que versoes anteriores guardavam e apagada. */
 try { localStorage.removeItem('quadro-modo-claro'); } catch (e) { /* sem memoria */ }
 aplicarTema(false);
 document.getElementById('botao-tema')?.addEventListener('click', () => aplicarTema(!document.documentElement.classList.contains('modo-claro')));
@@ -2002,8 +2002,8 @@ document.getElementById('botao-tema')?.addEventListener('click', () => aplicarTe
 /* ---------- LEADS AO VIVO: bolinhas correndo pelas ligacoes dos funis (desliga com "reduzir movimento") ---------- */
 function animarLigacoes() {
   /* LEADS AO VIVO numa camada so de desenho (canvas) por cima do quadro.
-     Antes eram ~460 bolinhas animadas dentro do SVG, com brilho: pesava tanto que o navegador
-     deixava de carregar fontes e icones. Agora: um desenho por quadro, so do que esta na tela. */
+     Um desenho por quadro, so do que esta na tela: centenas de bolinhas animadas dentro do SVG pesam
+     tanto que o navegador deixa de carregar fontes e icones. */
   if (MOVIMENTO_REDUZIDO) return;
   let semente = 7; const sorteio = () => (semente = (semente * 9301 + 49297) % 233280) / 233280;
   const linhas = [];
@@ -2072,7 +2072,7 @@ function animarLigacoes() {
   }
   requestAnimationFrame(quadro);
 }
-/* TRANSCRICAO DO CRIATIVO: abre na gaveta lateral (pedido do dono do projeto), em paragrafos curtos para ler bem */
+/* TRANSCRICAO DO CRIATIVO: abre na gaveta lateral, em paragrafos curtos para ler bem */
 function abrirTranscricao(botao) {
   const caminho = botao.dataset.transcricao, titulo = botao.dataset.titulo || 'Transcrição';
   document.getElementById('gaveta-tipo').innerHTML = icone('file-lines') + '<span>Transcrição</span>';

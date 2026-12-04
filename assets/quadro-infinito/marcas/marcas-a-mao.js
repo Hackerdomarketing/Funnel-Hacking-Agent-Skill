@@ -4,10 +4,10 @@
    - alvo: data-marca-id de um elemento dentro do container — nunca texto livre.
    - seed: opcional; o mesmo seed desenha sempre o mesmo traço (não "treme" ao recarregar).
    Tipos: circulo, elipse, seta, seta-grossa, setas-lista, sublinhado, rasura, risco, rabisco, asterisco, caixinha, nota.
-   Traço grosso = CANETA-PINCEL (borda irregular, ponta que seca em fios). Traço fino = caneta.
+   Traço grosso = CANETA-PINCEL, liso por padrão (m.limpo = false liga a borda irregular). Traço fino = caneta.
    Setas: estilo 'gancho' (PADRÃO, grossas e finas) | 'laco' | 'cheia' | 'rabiscada' | 'riscos'.
    Círculo: nunca fecha. abertura 'passa-por-fora' (PADRÃO) | 'para-dentro' (como um G) | 'curto'.
-   Estilo escolhido pelo dono: estilo-escolhido.json + marcas-a-mao.css (letras das notas).
+   Letras das notas: marcas-a-mao.css.
 */
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
@@ -188,7 +188,7 @@
       const alvo = m.alvo && achar(m.alvo);
       if (m.alvo && !alvo) { console.warn('Marca sem alvo:', m.alvo); continue; }
       const grosso = m.grosso ?? ['circulo', 'seta-grossa', 'rabisco', 'risco'].includes(m.tipo);
-      /* marcas GROSSAS (vermelhas) sao LISAS: sem tremor, sem borda irregular, sem fios secos (o dono reprovou o "torto").
+      /* marcas GROSSAS (vermelhas) sao LISAS: sem tremor, sem borda irregular, sem fios secos: torto parece descuido no que é destaque.
          So os comentarios finos mantem o jeito de mao. m.limpo = false volta o tremor. */
       const limpo = grosso && m.limpo !== false;
       const rnd = limpo ? () => 0.5 : sorteio(m.seed ?? seedDe(m.tipo + (m.alvo || '') + (m.texto || '') + (m.estilo || '')));
@@ -307,7 +307,7 @@
   }
 
   function seta(sx, sy, ex, ey, m, grosso, cor, rnd, riscar, pintar) {
-    const estilo = m.estilo || 'gancho';                 // escolha do dono do projeto (2026-12-02): gancho nas grossas e nas finas
+    const estilo = m.estilo || 'gancho';                 // gancho nas grossas e nas finas
     const curva = m.curva ?? (grosso ? 36 : 6);
     let pts = linhaTorta(sx, sy, ex, ey, rnd, curva, grosso ? 6 : 3);
     if (estilo === 'laco') {                               // um lacinho no meio do caminho
@@ -347,13 +347,13 @@
     d.className = 'nota-a-mao' + (m.estilo === 'cursiva' ? ' cursiva' : '') + (m.estilo === 'postit' ? ' postit' : '');
     if (m.id) d.dataset.marcaId = m.id;
     const postit = m.estilo === 'postit';
-    // nota comum: RETA (o dono reprovou texto descendo). Post-it: sobe a direita, de -2,5 a -6 graus, cada um diferente
+    // nota comum: RETA (texto descendo fica dificil de ler). Post-it: sobe a direita, de -2,5 a -6 graus, cada um diferente
     const giro = postit ? -(2.5 + (seedDe(m.id || m.texto) % 350) / 100) : Math.min(0, m.giro ?? 0);
     d.style.cssText = `position:absolute;left:${x}px;top:${y}px;transform:rotate(${giro}deg);transform-origin:left top;` +
       `font-size:${m.tamanho || 22}px;max-width:${m.largura || 260}px;color:${postit ? '#1C1C1C' : m.corTexto ? (cores[m.corTexto] || m.corTexto) : 'var(--caneta, #EDE6DA)'};pointer-events:none` + (postit ? `;width:${m.largura || 260}px` : '');
     if (m.papel === 'conclusao') { const r = document.createElement('div'); r.className = 'rotulo-conclusao'; r.textContent = 'Conclusão do caso'; d.appendChild(r); }
     String(texto).split(/(\*[^*]+\*)/).forEach((p) => { if (/^\*.*\*$/.test(p)) { const s = document.createElement('span'); s.className = 'aperta'; s.textContent = p.slice(1, -1); d.appendChild(s); } else d.appendChild(document.createTextNode(p)); });
-    /* nenhuma linha de "copie": o painel so aponta o fato (decisao do dono do projeto, 2026-12-02: nao sugerir copiar nada) */
+    /* nenhuma linha de "copie": o painel so aponta o fato, nunca sugere copiar */
     if (m.fonte) { const fo = document.createElement('div'); fo.className = 'fonte-da-nota'; fo.textContent = m.fonte; d.appendChild(fo); }
     container.appendChild(d);
     if (postit && window.BibliotecasDasMarcas) virarPostit(d);

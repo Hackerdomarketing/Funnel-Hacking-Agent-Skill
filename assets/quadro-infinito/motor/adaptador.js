@@ -123,15 +123,15 @@ function escolherOpcao(daUrl, guardada, doCaso) {
   return { ligado: doCaso === true, guardar: false };
 }
 
-/* ---------- ASCENSAO (regra do dono do projeto, 2026-12-03) ----------
+/* ---------- ASCENSAO ----------
    Uma ligacao de um funil para outro so e "Ascensao" quando sobe na escada de valor pelo PRECO (em reais):
      frontend -> backend, frontend -> highend, backend -> highend (uma SEGUNDA ascensao: o caminho pode ter duas pilulas)
      e produto MAIS CARO dentro do backend ou do highend ("Ascensão no backend" / "Ascensão no highend").
    Dentro do frontend, produto mais caro NAO e ascensao (e aumento de ticket); descendo ou mesmo preco: nunca. Quais niveis sobem "por dentro"
    (produto mais caro do mesmo nivel) fica em SOBE_DENTRO_DO_NIVEL (uma linha so).
    As fronteiras ficam so aqui (ajustaveis):
-     frontend = de R$ 0 (gratis conta como frontend) ate menos de R$ 697   (pedido: R$ 7 a R$ 397)
-     backend  = de R$ 697 ate menos de R$ 4.000                            (pedido: R$ 697 a R$ 2.997)
+     frontend = de R$ 0 (gratis conta como frontend) ate menos de R$ 697   (faixa tipica: R$ 7 a R$ 397)
+     backend  = de R$ 697 ate menos de R$ 4.000                            (faixa tipica: R$ 697 a R$ 2.997)
      highend  = R$ 4.000 ou mais
    Preco desconhecido (sem "R$", outra moeda, texto sem numero) = sem nivel = nunca ascensao (nao se adivinha). */
 const FRONTEIRAS_DE_PRECO = { inicioDoBackend: 697, inicioDoHighend: 4000 };

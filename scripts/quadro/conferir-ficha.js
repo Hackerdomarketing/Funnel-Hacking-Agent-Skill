@@ -228,7 +228,7 @@ function conferirPromessaQuebrada(ficha, erros) {
   for (const [peca, conteudo] of Object.entries(ficha)) percorrer(conteudo, '', peca);
 }
 
-// Regra do dono do projeto (2026-12-02): nunca guardar o NUMERO do pixel da Meta nem do container GTM.
+// Nunca guardar o NUMERO do pixel da Meta nem do container GTM: so se a ferramenta existe.
 const NUMERO_DE_GTM = /GTM-[A-Z0-9]{4,}/;
 const NUMERO_DE_PIXEL_PERTO_DA_PALAVRA = /pixels?[\s\S]{0,24}?(?<!\d)\d{12,17}(?!\d)/i;
 // o numero escrito ANTES da palavra ("1400595315390784 é o pixel da página")
@@ -297,7 +297,7 @@ function conferirRespostasDosProdutos(ficha, erros) {
   });
 }
 
-// ---------- 3c. Portas de entrada paralelas (regra do dono do projeto, 2026-12-03) ----------
+// ---------- 3c. Portas de entrada paralelas ----------
 // Varias pecas de venda da FRENTE (VSL, quiz, pagina de vendas, captura, webinar) que vendem o MESMO produto sao portas
 // de entrada PARALELAS: cada uma liga ao seu checkout (o mesmo ou outro checkout do mesmo produto). Ligar uma na outra
 // (VSL -> VSL, quiz -> VSL de outra variante) so vale quando a pesquisa VIU o lead ser mandado de uma para a outra
