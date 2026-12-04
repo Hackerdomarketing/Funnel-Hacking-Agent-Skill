@@ -135,7 +135,8 @@ The terminal prints `✅ Quadro montado:` followed by the path of the HTML file.
 | [`scripts/`](scripts/) | The funnel crawler, the screenshot tool, the video downloader, the search-query generator and the daily updater |
 | [`scripts/quadro/`](scripts/quadro/) | The board builder (`montar-quadro.js`) and its checker |
 | [`assets/quadro-infinito/`](assets/quadro-infinito/) | The board engine, fonts, icons and the fictional sample case |
-| [`tests/`](tests/) | Automated tests for the board, the installers and the updater |
+| [`tests/`](tests/) | Automated tests for the board, the installers and the updater (`npm install`, then `npm test`) |
+| [`ferramentas-de-desenvolvimento/`](ferramentas-de-desenvolvimento/) | Maintainer tools: rebuild the bundled UI library and the sample case media. Not installed with the skill |
 
 **Created by each research**, inside `Documents/Funnel Hacking/<target>/`
 
@@ -303,7 +304,8 @@ O terminal mostra `✅ Quadro montado:` seguido do caminho do arquivo HTML. Abra
 | [`scripts/`](scripts/) | O navegador de funis, a ferramenta de prints, o baixador de vídeo, o gerador de buscas e o atualizador diário |
 | [`scripts/quadro/`](scripts/quadro/) | O montador do quadro (`montar-quadro.js`) e o conferidor |
 | [`assets/quadro-infinito/`](assets/quadro-infinito/) | O motor do quadro, fontes, ícones e o caso fictício de exemplo |
-| [`tests/`](tests/) | Testes automáticos do quadro, dos instaladores e do atualizador |
+| [`tests/`](tests/) | Testes automáticos do quadro, dos instaladores e do atualizador (`npm install` e depois `npm test`) |
+| [`ferramentas-de-desenvolvimento/`](ferramentas-de-desenvolvimento/) | Ferramentas de quem mantém o projeto: refazem a biblioteca visual embutida e as mídias do caso de exemplo. Não são instaladas com a skill |
 
 **Criado por cada pesquisa**, dentro de `Documentos/Funnel Hacking/<alvo>/`
 
