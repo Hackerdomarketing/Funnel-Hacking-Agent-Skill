@@ -1,0 +1,5 @@
+# Pastas que ficam fora do pacote baixado pelo instalador e pela atualizacao automatica
+# (o pacote vem de codeload.github.com, que respeita export-ignore):
+# imagens do README e ferramentas de quem mantem a skill nao servem para quem usa.
+docs/ export-ignore
+ferramentas-de-desenvolvimento/ export-ignore
