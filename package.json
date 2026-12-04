@@ -1,16 +1,17 @@
 {
   "name": "funnel-hacking",
-  "version": "1.1.0",
-  "description": "Sistema autonomo de inteligencia de mercado (funnel hacking etico / benchmarking) com o quadro infinito de cada caso.",
+  "private": true,
+  "description": "Sistema autonomo de inteligencia de mercado (funnel hacking etico / benchmarking) com o quadro infinito de cada caso. A versao da skill fica no arquivo VERSAO.",
   "scripts": {
-    "quadro": "node scripts/quadro/montar-quadro.js"
+    "quadro": "node scripts/quadro/montar-quadro.js",
+    "test": "node --test \"tests/quadro/*.test.js\""
   },
   "keywords": [
     "funnel-hacking",
     "quadro-infinito",
     "benchmarking"
   ],
-  "author": "",
+  "author": "Hackers do Marketing",
   "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
     "playwright": "^1.58.2"
