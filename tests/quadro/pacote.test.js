@@ -28,7 +28,7 @@ test('todos os arquivos do pacote existem e nao estao vazios', () => {
 });
 
 test('o script de empacotamento (so para quem mantem a skill) existe', () => {
-  assert.ok(fs.existsSync(path.join(RAIZ, 'scripts', 'quadro', 'dev', 'empacotar-web-awesome.js')));
+  assert.ok(fs.existsSync(path.join(RAIZ, 'ferramentas-de-desenvolvimento', 'empacotar-web-awesome.js')));
 });
 
 test('web-awesome.min.js nao contem a versao Pro', () => {

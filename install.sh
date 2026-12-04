@@ -154,8 +154,6 @@ if [ -z "$PASTA_BAIXADA" ] || [ ! -f "$PASTA_BAIXADA/SKILL.md" ]; then
     exit 1
 fi
 echo -e "${VERDE}  ✓ Skill baixada${RESET}"
-# ferramentas de desenvolvimento do painel (scripts/quadro/dev/) nao vao para o computador de quem usa a skill
-rm -rf "$PASTA_BAIXADA/scripts/quadro/dev"
 
 # ── 2.2: Copiar para a pasta da skill ────────────────────
 echo -e "${AMARELO}▶ Copiando arquivos da skill...${RESET}"

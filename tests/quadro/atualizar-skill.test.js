@@ -52,7 +52,7 @@ function pacoteLocal(tmp, versao) {
   escrever(path.join(pacote, 'VERSAO'), `${versao}\n`);
   escrever(path.join(pacote, 'package.json'), fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8'));
   escrever(path.join(pacote, 'scripts', 'quadro', 'montar-quadro.js'), '// novo');
-  escrever(path.join(pacote, 'scripts', 'quadro', 'dev', 'ferramenta.js'), '// so do desenvolvimento');
+  escrever(path.join(pacote, 'ferramentas-de-desenvolvimento', 'ferramenta.js'), '// so do desenvolvimento');
   escrever(path.join(pacote, 'scripts', 'atualizar-skill.js'), '// novo');
   escrever(path.join(pacote, 'references', 'quadro-infinito.md'), 'guia novo');
   escrever(path.join(pacote, 'assets', 'quadro-infinito', 'motor', 'quadro.js'), '// novo');
@@ -227,7 +227,7 @@ test('versao nova: troca a skill como o instalador, preserva arquivos do usuario
   // pastas do painel trocadas inteiras: nada velho sobra
   assert.ok(!fs.existsSync(path.join(skill, 'scripts', 'quadro', 'sobra-velha.js')));
   assert.ok(!fs.existsSync(path.join(skill, 'assets', 'quadro-infinito', 'arquivo-velho.txt')));
-  assert.ok(!fs.existsSync(path.join(skill, 'scripts', 'quadro', 'dev')), 'scripts/quadro/dev nao vai para quem usa a skill');
+  assert.ok(!fs.existsSync(path.join(skill, 'ferramentas-de-desenvolvimento')), 'ferramentas-de-desenvolvimento/ nao vai para quem usa a skill');
   // arquivos do usuario fora das pastas trocadas inteiras continuam la
   for (const rel of ['scripts/meu-script.sh', 'references/minhas-notas.md', 'assets/meu-logo.txt', 'anotacoes-do-usuario.txt']) {
     assert.strictEqual(ler(rel), 'do usuario', `apagou ${rel}`);

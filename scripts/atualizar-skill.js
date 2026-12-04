@@ -104,7 +104,6 @@ function instalarDependenciasPadrao(pastaDaSkill) {
 
 // Copia a skill baixada para a pasta da skill, como o instalador faz.
 function aplicarPacote(pastaBaixada, pastaDaSkill) {
-  fs.rmSync(path.join(pastaBaixada, 'scripts', 'quadro', 'dev'), { recursive: true, force: true });
   for (const pasta of PASTAS_COPIADAS_POR_CIMA) fs.mkdirSync(path.join(pastaDaSkill, pasta), { recursive: true });
   for (const arquivo of ARQUIVOS_DA_RAIZ) {
     const origem = path.join(pastaBaixada, arquivo);
