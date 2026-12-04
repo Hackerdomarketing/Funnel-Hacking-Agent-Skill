@@ -18,14 +18,11 @@ __pycache__/
 # Logs
 *.log
 
-# Nomes de casos reais (so na maquina do dono; os testes leem para garantir que nao vazam no repositorio)
+# Lista local de nomes que nunca podem ir para o repositorio (lida por tests/quadro/nomes-proibidos.js)
 tests/quadro/.nomes-proibidos.local
 
-# Material local que nao vai para o repositorio publico
+# Arquivos temporarios do navegador automatizado
 .playwright-mcp/
-_legado-local/
-docs/superpowers/
-.superpowers/
 
 # Registro da ultima checagem de atualizacao (so existe na pasta instalada da skill)
 .ultima-checagem-de-atualizacao

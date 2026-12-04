@@ -146,9 +146,6 @@ if (-not $PASTA_BAIXADA -or -not (Test-Path (Join-Path $PASTA_BAIXADA "SKILL.md"
     return
 }
 Write-Host "  OK - Skill baixada" -ForegroundColor Green
-# ferramentas de desenvolvimento do painel (scripts\quadro\dev\) nao vao para o computador de quem usa a skill
-$PASTA_DEV = Join-Path $PASTA_BAIXADA "scripts\quadro\dev"
-if (Test-Path $PASTA_DEV) { Remove-Item -Recurse -Force $PASTA_DEV }
 
 # -- 2.2: Copiar para a pasta da skill --------------------------------
 Write-Host ">> Copiando arquivos da skill..." -ForegroundColor Yellow
@@ -243,7 +240,7 @@ Quando o usuario usar qualquer uma destas frases, ative a skill ``funnel-hacking
 **REGRA CRITICA:** SEMPRE usar a skill ``funnel-hacking`` quando o usuario pedir.
 "@
     Add-Content -Path $CLAUDE_MD -Value $triggerBlock
-    Write-Host "  OK - Triggers configurados" -ForegroundColor Green
+    Write-Host "  OK - Frases de ativacao gravadas em $CLAUDE_MD (secao ""## FUNNEL HACKING""; pode apagar quando quiser)" -ForegroundColor Green
 } else {
     Write-Host "  OK - Triggers ja estavam configurados" -ForegroundColor Green
 }

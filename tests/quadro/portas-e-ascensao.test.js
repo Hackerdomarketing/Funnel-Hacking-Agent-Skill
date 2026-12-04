@@ -1,5 +1,5 @@
 // Portas de entrada paralelas, ascensao pelo preco, criativos sem midia e titulos de funil que nao se sobrepoem.
-// Regra do dono do projeto (2026-12-03): varias pecas de venda da frente que vendem o MESMO produto sao portas paralelas
+// Regra: varias pecas de venda da frente que vendem o MESMO produto sao portas paralelas
 // (nunca uma ligada na outra sem fonte); checkout e pos-compra ficam no funil das portas; "Ascensao" so quando sobe na escada.
 const test = require('node:test');
 const assert = require('node:assert');

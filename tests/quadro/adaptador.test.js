@@ -198,7 +198,7 @@ test('atributos com caminho (chave do texto embutido) nao passam pelo esconderij
   assert.ok(/data-transcricao="\$\{attr\(/.test(js));
   const css = fs.readFileSync(path.join(MOTOR, 'quadro.css'), 'utf8');
   assert.ok(css.includes('html.dock-so-texto .item-dock wa-icon{display:none}'));
-  assert.ok(css.includes('html.modo-dock .dock{left:50%}'));
+  assert.match(css, /html\.modo-dock \.dock\{[^}]*left:50%/, 'dock centralizado');
   assert.ok(!css.includes('html.modo-dock .dock{left:calc('), 'regra antiga de posicao do dock');
   assert.ok(!css.includes('background:transparent;box-shadow:none;filter:none'), 'bloco de botoes lisos foi cancelado');
   assert.ok(js.includes('function posicionarDock()') && /function ligarDock[\s\S]{0,200}setTimeout\(posicionarDock, 600\)/.test(js));

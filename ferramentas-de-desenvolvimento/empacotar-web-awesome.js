@@ -13,8 +13,8 @@
  *      RECUSA (nada e copiado) se algum arquivo do motor/marcas do repositorio for mais novo que o do prototipo:
  *      as correcoes feitas aqui seriam apagadas.
  *
- * Como rodar:   node scripts/quadro/dev/empacotar-web-awesome.js --node-modules <pasta>
- *               node scripts/quadro/dev/empacotar-web-awesome.js --node-modules <pasta> --copiar-motor-do-prototipo --origem <pasta>
+ * Como rodar:   node ferramentas-de-desenvolvimento/empacotar-web-awesome.js --node-modules <pasta>
+ *               node ferramentas-de-desenvolvimento/empacotar-web-awesome.js --node-modules <pasta> --copiar-motor-do-prototipo --origem <pasta>
  * Caminhos SEMPRE informados (nenhum caminho de computador pessoal fica escrito aqui):
  *   --origem        pasta _prototipagem-do-painel-novo do prototipo aprovado (ou a variavel PASTA_PROTOTIPO)
  *   --node-modules  pasta com @awesome.me/webawesome e esbuild (ou a variavel PASTA_NODE_MODULES)
@@ -23,7 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const RAIZ = path.join(__dirname, '..', '..', '..');
+const RAIZ = path.join(__dirname, '..');
 const DESTINO = path.join(RAIZ, 'assets', 'quadro-infinito');
 // valor de "--nome <valor>" na linha de comando (ou da variavel de ambiente); sem os dois: vazio
 function argumento(nome, variavel) {
@@ -148,7 +148,7 @@ function main() {
   if (!PASTA_NODE_MODULES) faltando.push('--node-modules <pasta com @awesome.me/webawesome e esbuild>');
   if (copiarMotor && !PASTA_PROTOTIPO) faltando.push('--origem <pasta _prototipagem-do-painel-novo>');
   if (faltando.length) {
-    console.error('Informe: ' + faltando.join(' e ') + '\nUso: node scripts/quadro/dev/empacotar-web-awesome.js --node-modules <pasta> [--copiar-motor-do-prototipo --origem <pasta>]');
+    console.error('Informe: ' + faltando.join(' e ') + '\nUso: node ferramentas-de-desenvolvimento/empacotar-web-awesome.js --node-modules <pasta> [--copiar-motor-do-prototipo --origem <pasta>]');
     process.exitCode = 2;
     return;
   }

@@ -1,12 +1,12 @@
 # Ficha "Hackeando o produto" (uma por PRODUTO descoberto)
 
-Pedido do dono do projeto (2026-12-02): para CADA produto que se descobrir que existe — do caso principal e dos concorrentes
+Para CADA produto que se descobrir que existe — do caso principal e dos concorrentes
 desse concorrente — a skill responde esta ficha. Ela aparece na gaveta lateral do quadro quando a pessoa clica no produto.
 
 Regras:
 - Só o que está no material salvo (páginas, VSLs, anúncios, checkouts, prints). Cada resposta leva a FONTE.
   Sem material → `null` ("não encontrado"). Nada inventado.
-- NÃO há perguntas que comparam com "o seu" produto (removidas a pedido do dono do projeto).
+- NÃO há perguntas que comparam com "o seu" produto: a ficha descreve o produto encontrado, não o de quem pesquisa.
 - NÃO sugerir o que copiar (regra geral da skill).
 - Bônus: uma entrada por bônus encontrado (não um número fixo de campos).
 - Prints que mostram o mecanismo: guardar o caminho do arquivo em `comoDemonstraMetodo`.
