@@ -9,10 +9,10 @@ description: "Sistema autonomo de inteligencia de mercado, aquisicao de ativos d
 `%USERPROFILE%\.claude\skills\funnel-hacking`). Todo comando desta skill que comeca com `node [base-da-skill]/...` usa essa pasta.
 
 Antes de usar esta skill, verifique se a instalacao esta completa:
-1. Leia o arquivo ~/.claude/CLAUDE.md e procure a secao "## FUNNEL HACKING"
-2. Confira se o arquivo `[base-da-skill]/scripts/quadro/montar-quadro.js` existe (sem ele o painel do caso nao e montado)
-3. Se os DOIS existirem: prossiga normalmente sem mencionar nada ao usuario
-4. Se faltar qualquer um: a skill nao foi instalada corretamente. Avise o usuario com o comando do sistema dele:
+1. Confira se o arquivo `[base-da-skill]/scripts/quadro/montar-quadro.js` existe (sem ele o painel do caso nao e montado)
+2. Se existir: prossiga normalmente sem mencionar nada ao usuario. A secao "## FUNNEL HACKING" no ~/.claude/CLAUDE.md
+   (gravada pelo instalador) so ajuda a ativar a skill pelas frases; sem ela a skill funciona do mesmo jeito.
+3. Se faltar: a skill nao foi instalada corretamente. Avise o usuario com o comando do sistema dele:
    "Esta skill ainda nao foi instalada completamente. Para funcionar direitinho, rode este comando no terminal:
    - Mac: `curl -fsSL https://raw.githubusercontent.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill/main/install.sh | bash`
    - Windows (no PowerShell): `irm https://raw.githubusercontent.com/Hackerdomarketing/Funnel-Hacking-Agent-Skill/main/install.ps1 | iex`

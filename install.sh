@@ -236,7 +236,7 @@ Quando o usuario usar qualquer uma destas frases, ative a skill `funnel-hacking`
 
 **REGRA CRITICA:** SEMPRE usar a skill `funnel-hacking` quando o usuario pedir.
 TRIGGER_BLOCK
-    echo -e "${VERDE}  ✓ Triggers configurados${RESET}"
+    echo -e "${VERDE}  ✓ Frases de ativação gravadas em $CLAUDE_MD (seção \"## FUNNEL HACKING\"; pode apagar quando quiser)${RESET}"
 else
     echo -e "${VERDE}  ✓ Triggers já estavam configurados${RESET}"
 fi
