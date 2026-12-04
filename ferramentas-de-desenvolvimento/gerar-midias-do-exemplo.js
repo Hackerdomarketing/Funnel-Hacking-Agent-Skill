@@ -3,14 +3,14 @@
 // Gera as midias FICTICIAS do caso de exemplo (assets/quadro-infinito/exemplo/funnel-hacking/):
 // prints de paginas inventadas (PNG, desenhados pelo Playwright a partir de HTML simples) e dois videos curtos
 // (gravados pelo Playwright e convertidos para MP4 pelo ffmpeg, para ficarem iguais aos videos que a pesquisa salva).
-// Uso:  node scripts/quadro/dev/gerar-midias-do-exemplo.js
+// Uso:  node ferramentas-de-desenvolvimento/gerar-midias-do-exemplo.js
 // Refaz tudo do zero (sobrescreve as midias). Os textos da ficha (quadro/*.json, .md, .txt) sao escritos a mao.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const RAIZ = path.join(__dirname, '..', '..', '..', 'assets', 'quadro-infinito', 'exemplo', 'funnel-hacking');
+const RAIZ = path.join(__dirname, '..', 'assets', 'quadro-infinito', 'exemplo', 'funnel-hacking');
 const CASO = path.join(RAIZ, 'clinica-sorriso-exemplo');
 const PONTA = path.join(RAIZ, 'laboratorio-exemplo');
 
@@ -18,7 +18,7 @@ const CELULAR = { width: 390, height: 780 };
 const COMPUTADOR = { width: 1280, height: 760 };
 
 // ---------- fotos realistas (geradas por IA, pessoas e lugares ficticios) usadas nas paginas ----------
-// Ficam em scripts/quadro/dev/fotos-do-exemplo/ (JPEG leve). Cada pagina as recebe embutidas (data URI).
+// Ficam em ferramentas-de-desenvolvimento/fotos-do-exemplo/ (JPEG leve). Cada pagina as recebe embutidas (data URI).
 const PASTA_DAS_FOTOS = path.join(__dirname, 'fotos-do-exemplo');
 const cacheDeFotos = {};
 function foto(nome) {

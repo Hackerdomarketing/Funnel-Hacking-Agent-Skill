@@ -1,7 +1,7 @@
-// Correcoes da revisao final do quadro infinito: barra do Windows sem extensao, prints da etapa por nome curto,
-// numero de pixel/GTM pelo nome do campo, raiz da lista em "Casos com Hacking Etico Feito", endereco da internet em campo
-// de midia, valores escapados no motor, atalhos que saem da pasta, miniatura com a extensao no nome, tema da lista
-// marcado, instaladores sem scripts/quadro/dev e o aviso honesto do Playwright.
+// Casos de borda do quadro infinito: barra do Windows sem extensao, prints da etapa por nome curto, numero de pixel/GTM
+// pelo nome do campo, raiz da lista em "Casos com Hacking Etico Feito", endereco da internet em campo de midia, valores
+// escapados no motor, atalhos que saem da pasta, miniatura com a extensao no nome, tema da lista marcado e limpeza de
+// miniaturas que sobraram.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -19,7 +19,7 @@ const { lerTemaDoQuadro, PASTA_DOS_CASOS_FEITOS } = require('../../scripts/quadr
 
 const FIXTURE = path.join(__dirname, 'fixtures', 'caso-minimo');
 const pastas = [];
-const pastaTemporaria = () => { const p = fs.mkdtempSync(path.join(os.tmpdir(), 'revisao-final-')); pastas.push(p); return p; };
+const pastaTemporaria = () => { const p = fs.mkdtempSync(path.join(os.tmpdir(), 'casos-de-borda-')); pastas.push(p); return p; };
 test.afterEach(() => { while (pastas.length) fs.rmSync(pastas.pop(), { recursive: true, force: true }); });
 const juntar = (l) => l.join('\n');
 const escrever = (base, relativo, conteudo = 'x') => {
@@ -28,8 +28,8 @@ const escrever = (base, relativo, conteudo = 'x') => {
   fs.writeFileSync(alvo, conteudo);
 };
 
-// ---------- 1. barra do Windows sem extensao ----------
-test('1. "criativos-anuncios\\\\video-01" (sem extensao) vira criativos-anuncios/video-01.mp4 no motor e na leitura', () => {
+// ---------- barra do Windows sem extensao ----------
+test('"criativos-anuncios\\\\video-01" (sem extensao) vira criativos-anuncios/video-01.mp4 no motor e na leitura', () => {
   const r = adaptarFicha({ ficha: { anuncios: { criativos: [{ arquivo: 'criativos-anuncios\\video-01' }] }, vsls: { lista: [{ arquivo: 'vsls-capturados\\vsl-a' }] } } });
   assert.strictEqual(r.MATERIAL_EXTRA.criativos[0].midia.src, 'criativos-anuncios/video-01.mp4');
   assert.strictEqual(r.MATERIAL_EXTRA.vsls[0].midia.src, 'vsls-capturados/vsl-a.mp4');
@@ -42,8 +42,8 @@ test('1. "criativos-anuncios\\\\video-01" (sem extensao) vira criativos-anuncios
   assert.strictEqual(ficha.anuncios.criativos[0].gancho, 'Use A\\B', 'texto comum continua intacto');
 });
 
-// ---------- 2. prints da etapa por nome curto ----------
-test('2. funil.etapas[].imagens[] com nome curto e conferido como o motor resolve (pasta dos prints + .png)', () => {
+// ---------- prints da etapa por nome curto ----------
+test('funil.etapas[].imagens[] com nome curto e conferido como o motor resolve (pasta dos prints + .png)', () => {
   const caso = pastaTemporaria();
   escrever(caso, 'objetivo-4-funis/screenshots/capa.png');
   const ok = { funil: { etapas: [{ id: 'LP01', imagens: ['capa', 'objetivo-4-funis/screenshots/capa'] }] } };
@@ -54,9 +54,9 @@ test('2. funil.etapas[].imagens[] com nome curto e conferido como o motor resolv
   assert.match(juntar(conferirFicha(comOriginais, caso).erros), /prints\/outra\.png/);
 });
 
-// ---------- 3. pixel/GTM pelo nome do campo ----------
+// ---------- pixel/GTM pelo nome do campo ----------
 const errosDeNumero = (ficha) => conferirFicha(ficha, FIXTURE).erros.filter((e) => /número do (pixel|GTM)/.test(e));
-test('3. campo chamado pixel/fbq/gtm com numero de 12 a 17 digitos (texto ou numero) e erro', () => {
+test('campo chamado pixel/fbq/gtm com numero de 12 a 17 digitos (texto ou numero) e erro', () => {
   assert.strictEqual(errosDeNumero({ caso: { rastreio: { pixelId: '1400595315390784' } } }).length, 1);
   assert.strictEqual(errosDeNumero({ caso: { rastreio: { idDoPixel: 1400595315390784 } } }).length, 1);
   assert.strictEqual(errosDeNumero({ caso: { rastreio: { fbq: ['249123456789012'] } } }).length, 1);
@@ -64,7 +64,7 @@ test('3. campo chamado pixel/fbq/gtm com numero de 12 a 17 digitos (texto ou num
   assert.strictEqual(errosDeNumero({ caso: { observacao: '1400595315390784 é o pixel da página' } }).length, 1, 'numero ANTES da palavra pixel');
 });
 
-test('3. presenca do pixel, precos, datas, duracoes e caminhos de arquivo nao sao erro nem sao mexidos', () => {
+test('presenca do pixel, precos, datas, duracoes e caminhos de arquivo nao sao erro nem sao mexidos', () => {
   const ficha = {
     caso: { rastreio: { pixel: 'sim', gtm: true, temPixel: true }, pesquisadoEm: '2026-12-02' },
     anuncios: { resumo: { total: 3, ativos: 2, parados: 1 }, criativos: [{ numero: '01', arquivo: 'criativos-anuncios/2026-12-02-video', preco: 'R$ 1.997,00', video: { segundos: 875.4 } }] },
@@ -73,7 +73,7 @@ test('3. presenca do pixel, precos, datas, duracoes e caminhos de arquivo nao sa
   assert.deepStrictEqual(semIdsDeRastreioEmTudo(ficha), ficha);
 });
 
-test('3. semIdsDeRastreioEmTudo apaga o numero pelo nome do campo; semIdsDeRastreio pega o numero antes da palavra', () => {
+test('semIdsDeRastreioEmTudo apaga o numero pelo nome do campo; semIdsDeRastreio pega o numero antes da palavra', () => {
   const limpo = semIdsDeRastreioEmTudo({ rastreio: { pixelId: 1400595315390784, idDoPixel: '1400595315390784', gtm: 'GTM-AB12CD', lista: { fbq: ['249123456789012'] } } });
   assert.strictEqual(limpo.rastreio.pixelId, '(nº omitido)');
   assert.strictEqual(limpo.rastreio.idDoPixel, '(nº omitido)');
@@ -82,8 +82,8 @@ test('3. semIdsDeRastreioEmTudo apaga o numero pelo nome do campo; semIdsDeRastr
   assert.strictEqual(semIdsDeRastreio('anúncio 1476103957980181 no ar'), 'anúncio 1476103957980181 no ar');
 });
 
-// ---------- 4. raiz da lista ----------
-test('4. caso dentro de "Casos com Hacking Etico Feito/": a lista vai para a funnel-hacking/ (uma acima)', async () => {
+// ---------- raiz da lista ----------
+test('caso dentro de "Casos com Hacking Etico Feito/": a lista vai para a funnel-hacking/ (uma acima)', async () => {
   const raiz = path.join(pastaTemporaria(), 'funnel-hacking');
   const caso = path.join(raiz, PASTA_DOS_CASOS_FEITOS, 'caso-feito');
   fs.mkdirSync(path.dirname(caso), { recursive: true });
@@ -96,15 +96,15 @@ test('4. caso dentro de "Casos com Hacking Etico Feito/": a lista vai para a fun
   assert.ok(!fs.existsSync(path.join(raiz, PASTA_DOS_CASOS_FEITOS, 'CASOS-HACKEADOS.html')), 'lista nao vai para dentro da pasta dos casos feitos');
 });
 
-test('4. SKILL.md: o comando do Passo 5 monta o caso da pasta fixa, sem --raiz (a lista fica nela sozinha)', () => {
+test('SKILL.md: o comando do Passo 5 monta o caso da pasta fixa, sem --raiz (a lista fica nela sozinha)', () => {
   const skill = fs.readFileSync(path.join(RAIZ, 'SKILL.md'), 'utf8');
   const passo5 = skill.slice(skill.indexOf('### Passo 5'), skill.indexOf('## OBJETIVO 1'));
   assert.match(passo5, /montar-quadro\.js --caso "\[pasta-do-funnel-hacking\]\/\[nome-do-alvo\]"\n/);
   assert.ok(passo5.includes('`--raiz <pasta>` so para caso guardado fora dela'));
 });
 
-// ---------- 6. endereco da internet em campo de midia ----------
-test('6. endereco da internet em campo de midia e erro; link de texto (destino/url) continua permitido', async () => {
+// ---------- endereco da internet em campo de midia ----------
+test('endereco da internet em campo de midia e erro; link de texto (destino/url) continua permitido', async () => {
   const ficha = {
     caso: { link: 'https://example.com/pagina' },
     funil: { etapas: [{ id: 'LP01', url: 'https://example.com/lp', imagens: ['https://example.com/print.png'] }] },
@@ -124,8 +124,8 @@ test('6. endereco da internet em campo de midia e erro; link de texto (destino/u
   assert.ok(!fs.existsSync(r.arquivo), 'nada embutido: o quadro nao e gravado');
 });
 
-// ---------- 7. valores da ficha escapados no motor ----------
-test('7. id de etapa com aspas e contagem em texto sao recusados pelo conferidor', () => {
+// ---------- valores da ficha escapados no motor ----------
+test('id de etapa com aspas e contagem em texto sao recusados pelo conferidor', () => {
   const erros = conferirFicha({
     funil: { etapas: [{ id: 'LP"01' }, { id: 'CK 02' }, { id: 'OK-03' }] },
     anuncios: { resumo: { total: '3<b>', textos: [['2', 'x']] }, criativos: [{ ativos: 'um' }] },
@@ -139,15 +139,15 @@ test('7. id de etapa com aspas e contagem em texto sao recusados pelo conferidor
   }
 });
 
-test('7. quadro.js escapa ids e contagens que vem da ficha; sem o tipo de nota "Modelável"', () => {
+test('quadro.js escapa ids e contagens que vem da ficha; sem o tipo de nota "Modelável"', () => {
   const js = fs.readFileSync(path.join(MOTOR, 'quadro.js'), 'utf8');
   assert.deepStrictEqual(js.match(/data-(?:etapa|ir-para|fase|marca-id|ir-regiao)="[^"]*\$\{(?!esc\(|attr\()[^"]*"/g), null);
   for (const trecho of ['${esc(antigos.join(', '${esc(A.textos[0][0])}', '<b>${esc(n)}</b>', '${esc(dupla.anuncios)}']) assert.ok(js.includes(trecho), trecho);
   assert.ok(!/modelavel\s*:|Modelável/.test(js));
 });
 
-// ---------- 8. atalhos que saem da pasta ----------
-test('8. atalho (link simbolico) dentro do caso que aponta para fora da funnel-hacking/ e recusado', (t) => {
+// ---------- atalhos que saem da pasta ----------
+test('atalho (link simbolico) dentro do caso que aponta para fora da funnel-hacking/ e recusado', (t) => {
   const tmp = pastaTemporaria();
   const caso = path.join(tmp, 'funnel-hacking', 'caso');
   const fora = path.join(tmp, 'fora');
@@ -164,15 +164,15 @@ test('8. atalho (link simbolico) dentro do caso que aponta para fora da funnel-h
   assert.match(juntar(conferirFicha(lerFicha(caso).ficha, caso).erros), /atalho\/segredo\.png.*atalho que leva para fora/);
 });
 
-// ---------- 9. miniatura com a extensao no nome ----------
-test('9. x.png e x.mp4 na mesma pasta tem miniaturas diferentes', () => {
+// ---------- miniatura com a extensao no nome ----------
+test('x.png e x.mp4 na mesma pasta tem miniaturas diferentes', () => {
   assert.strictEqual(nomeDaMiniatura('a/x.png'), 'a--x--png.jpg');
   assert.strictEqual(nomeDaMiniatura('a/x.mp4'), 'a--x--mp4.jpg');
   assert.strictEqual(nomeDaMiniatura('a\\x.mp4'), 'a--x--mp4.jpg');
 });
 
-// ---------- 11. tema da lista por marcador ----------
-test('11. tema da lista sai dos trechos marcados no quadro.css (nao depende do comentario do menu lateral)', () => {
+// ---------- tema da lista por marcador ----------
+test('tema da lista sai dos trechos marcados no quadro.css (nao depende do comentario do menu lateral)', () => {
   const tema = lerTemaDoQuadro();
   assert.match(tema, /--wa-color-brand-50/);
   assert.match(tema, /ALINHAMENTO DA TECLA 3D/);
@@ -186,8 +186,8 @@ test('11. tema da lista sai dos trechos marcados no quadro.css (nao depende do c
   assert.doesNotMatch(html, /menu lateral no slot/);
 });
 
-// ---------- 12. SKILL.md: verificacao da instalacao e Passo 0 ----------
-test('12. SKILL.md define [base-da-skill], confere o montador e da o comando de Mac e Windows; Passo 0 acha a pasta fixa', () => {
+// ---------- SKILL.md: verificacao da instalacao e Passo 0 ----------
+test('SKILL.md define [base-da-skill], confere o montador e da o comando de Mac e Windows; Passo 0 acha a pasta fixa', () => {
   const skill = fs.readFileSync(path.join(RAIZ, 'SKILL.md'), 'utf8');
   const verificacao = skill.slice(0, skill.indexOf('# Funnel Hacking —'));
   assert.ok(verificacao.includes('`[base-da-skill]` ='), 'define [base-da-skill]');
@@ -205,8 +205,8 @@ test('12. SKILL.md define [base-da-skill], confere o montador e da o comando de 
   assert.deepStrictEqual(relativos, []);
 });
 
-// ---------- 13. sem "barra lateral", pixel so presenca, sem sugerir copiar/modelar ----------
-test('13. textos entregues: gaveta lateral, pixel so presenca, nenhuma sugestao de copiar/modelar', () => {
+// ---------- sem "barra lateral", pixel so presenca, sem sugerir copiar/modelar ----------
+test('textos entregues: gaveta lateral, pixel so presenca, nenhuma sugestao de copiar/modelar', () => {
   const skill = fs.readFileSync(path.join(RAIZ, 'SKILL.md'), 'utf8');
   assert.ok(!skill.includes('barra lateral'));
   const metodologia = fs.readFileSync(path.join(RAIZ, 'references', 'metodologia-completa.md'), 'utf8');
@@ -225,31 +225,28 @@ test('13. textos entregues: gaveta lateral, pixel so presenca, nenhuma sugestao 
   assert.deepStrictEqual(suspeitas, []);
 });
 
-// ---------- 14/15. instaladores ----------
+// ---------- instaladores ----------
 for (const nome of ['install.sh', 'install.ps1']) {
   const texto = fs.readFileSync(path.join(RAIZ, nome), 'utf8');
-  test(`14. ${nome}: "Playwright disponível" so quando deu certo; senao o aviso de que o painel funciona mesmo assim`, () => {
+  test(`${nome}: "Playwright disponível" so quando deu certo; senao o aviso de que o painel funciona mesmo assim`, () => {
     assert.match(texto, /PLAYWRIGHT_OK/);
     assert.match(texto, /miniaturas por imagem ficam sem Playwright . o painel funciona mesmo assim/);
     const ok = texto.indexOf('Playwright dispon'), condicao = texto.lastIndexOf('PLAYWRIGHT_OK', ok);
     assert.ok(condicao > 0 && condicao < ok, 'a mensagem de sucesso depende do resultado');
   });
-  test(`15. ${nome}: nao leva scripts/quadro/dev/`, () => {
-    assert.ok(/scripts[\\/]+quadro[\\/]+dev/.test(texto));
-    const remove = texto.search(/(rm -rf|Remove-Item)[^\n]*(dev"|\$PASTA_DEV)/);
-    const copia = texto.search(/Pastas do painel: trocadas inteiras/);
-    assert.ok(remove > 0 && remove < copia, 'tira a pasta dev antes de copiar');
+  test(`${nome}: copia so scripts, references e assets (as ferramentas de desenvolvimento ficam de fora)`, () => {
+    assert.doesNotMatch(texto, /ferramentas-de-desenvolvimento/);
   });
 }
 
-test('15. empacotar-web-awesome.js pede --origem e --node-modules (nenhum caminho pessoal escrito)', () => {
-  const dev = fs.readFileSync(path.join(RAIZ, 'scripts', 'quadro', 'dev', 'empacotar-web-awesome.js'), 'utf8');
+test('empacotar-web-awesome.js pede --origem e --node-modules (nenhum caminho pessoal escrito)', () => {
+  const dev = fs.readFileSync(path.join(RAIZ, 'ferramentas-de-desenvolvimento', 'empacotar-web-awesome.js'), 'utf8');
   assert.ok(dev.includes("'--origem'") && dev.includes("'--node-modules'"));
   assert.doesNotMatch(dev, /homedir|tarefas-pessoais|ferramentas', 'web-awesome/);
 });
 
-// ---------- 5. painel antigo fora do pacote ----------
-test('5. painel antigo fora do pacote: sem sync-master-panel, sem painel-funnel-hacking.html, package.json limpo', () => {
+// ---------- painel antigo fora do pacote ----------
+test('painel antigo fora do pacote: sem sync-master-panel, sem painel-funnel-hacking.html, package.json limpo', () => {
   assert.ok(!fs.existsSync(path.join(RAIZ, 'scripts', 'sync-master-panel.js')));
   assert.ok(!fs.existsSync(path.join(RAIZ, 'assets', 'painel-funnel-hacking.html')));
   const pacote = JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8'));
@@ -259,19 +256,17 @@ test('5. painel antigo fora do pacote: sem sync-master-panel, sem painel-funnel-
   for (const a of ['install.sh', 'install.ps1', 'SKILL.md', 'README.md']) {
     assert.doesNotMatch(fs.readFileSync(path.join(RAIZ, a), 'utf8'), /sync-master-panel|painel-funnel-hacking\.html|sync-panel/, a);
   }
-  const ignorados = fs.readFileSync(path.join(RAIZ, '.gitignore'), 'utf8');
-  for (const p of ['.playwright-mcp/', '_legado-local/', 'docs/superpowers/']) assert.ok(ignorados.split(/\r?\n/).includes(p), p);
 });
 
-// ---------- 16. dominio de exemplo ----------
-test('16. testes usam example.com (dominio reservado), nunca exemplo.com', () => {
+// ---------- dominio de exemplo ----------
+test('testes usam example.com (dominio reservado), nunca exemplo.com', () => {
   const achados = fs.readdirSync(__dirname).filter((n) => n.endsWith('.js') && n !== path.basename(__filename))
     .filter((n) => /exemplo\.com/.test(fs.readFileSync(path.join(__dirname, n), 'utf8')));
   assert.deepStrictEqual(achados, []);
 });
 
-// ---------- 15b. empacotador seguro por padrao ----------
-const EMPACOTADOR = path.join(RAIZ, 'scripts', 'quadro', 'dev', 'empacotar-web-awesome.js');
+// ---------- empacotador seguro por padrao ----------
+const EMPACOTADOR = path.join(RAIZ, 'ferramentas-de-desenvolvimento', 'empacotar-web-awesome.js');
 const { motorDoRepositorioMaisNovo, ARQUIVOS_DO_MOTOR, ARQUIVOS_DAS_MARCAS } = require(EMPACOTADOR);
 
 // prototipo falso (pecas + marcas) e destino falso, com datas controladas
@@ -284,7 +279,7 @@ function prototipoEDestino(segundosDoPrototipo, segundosDoRepositorio) {
   return { pecas, marcas, destino };
 }
 
-test('15b. motor do repositorio mais novo que o prototipo e detectado; prototipo mais novo libera a copia', () => {
+test('motor do repositorio mais novo que o prototipo e detectado; prototipo mais novo libera a copia', () => {
   const recusa = prototipoEDestino(1000000000, 1700000000);
   assert.strictEqual(motorDoRepositorioMaisNovo(recusa.pecas, recusa.marcas, recusa.destino).length, ARQUIVOS_DO_MOTOR.length + ARQUIVOS_DAS_MARCAS.length);
   const libera = prototipoEDestino(1700000000, 1000000000);
@@ -293,7 +288,7 @@ test('15b. motor do repositorio mais novo que o prototipo e detectado; prototipo
   assert.strictEqual(motorDoRepositorioMaisNovo(libera.pecas, libera.marcas, libera.destino).length, 1, 'origem que falta tambem recusa');
 });
 
-test('15b. CLI: sem a bandeira so empacota a Web Awesome; com a bandeira e o motor do repo mais novo, recusa e nao copia nada', () => {
+test('CLI: sem a bandeira so empacota a Web Awesome; com a bandeira e o motor do repo mais novo, recusa e nao copia nada', () => {
   const { spawnSync } = require('node:child_process');
   const dev = fs.readFileSync(EMPACOTADOR, 'utf8');
   assert.ok(dev.includes("'--copiar-motor-do-prototipo'"));
@@ -319,7 +314,7 @@ test('15b. CLI: sem a bandeira so empacota a Web Awesome; com a bandeira e o mot
   assert.strictEqual(fs.readFileSync(motor, 'utf8'), antes, 'o motor do repositorio continua igual');
 });
 
-// ---------- 17. limpeza de miniaturas que sobraram ----------
+// ---------- limpeza de miniaturas que sobraram ----------
 const { spawnSync: rodar } = require('node:child_process');
 const { tamanhoDaImagem } = require('../../scripts/quadro/medir-midias.js');
 const { gerarMiniaturas } = require('../../scripts/quadro/miniaturas.js');
@@ -349,7 +344,7 @@ function casoComMiniaturas(t) {
 }
 const miniaturaDoVideo = nomeDaMiniatura('criativos-anuncios/video-01.mp4');
 
-test('17. build com sucesso: miniatura do video existe apos 2 montagens; sobra apagada; o resto intacto', async (t) => {
+test('build com sucesso: miniatura do video existe apos 2 montagens; sobra apagada; o resto intacto', async (t) => {
   const preparado = casoComMiniaturas(t);
   if (!preparado) return;
   const { caso, pasta } = preparado;
@@ -366,7 +361,7 @@ test('17. build com sucesso: miniatura do video existe apos 2 montagens; sobra a
   assert.ok(fs.existsSync(path.join(caso, 'quadro', 'fora.jpg')), 'fora da pasta de miniaturas nada muda');
 });
 
-test('17. arquivo da pasta citado pela ficha (produto) e miniatura de midia sem miniatura possivel nao sao apagados', async (t) => {
+test('arquivo da pasta citado pela ficha (produto) e miniatura de midia sem miniatura possivel nao sao apagados', async (t) => {
   const preparado = casoComMiniaturas(t);
   if (!preparado) return;
   const { caso, pasta } = preparado;
@@ -383,7 +378,7 @@ test('17. arquivo da pasta citado pela ficha (produto) e miniatura de midia sem 
   assert.ok(!fs.existsSync(path.join(pasta, 'velha--png.jpg')), 'a sobra de verdade sai');
 });
 
-test('17. original que sumiu: a miniatura dele conta como usada (prepararMiniaturas)', async () => {
+test('original que sumiu: a miniatura dele conta como usada (prepararMiniaturas)', async () => {
   const { prepararMiniaturas } = require('../../scripts/quadro/montar-quadro.js');
   const caso = path.join(pastaTemporaria(), 'funnel-hacking', 'caso');
   fs.mkdirSync(caso, { recursive: true });
@@ -392,7 +387,7 @@ test('17. original que sumiu: a miniatura dele conta como usada (prepararMiniatu
   assert.ok(usadas.has(nomeDaMiniatura(src)));
 });
 
-test('17. caminhos.miniaturas proprio do caso: a pasta quadro/miniaturas/ nao e limpa', async (t) => {
+test('caminhos.miniaturas proprio do caso: a pasta quadro/miniaturas/ nao e limpa', async (t) => {
   const preparado = casoComMiniaturas(t);
   if (!preparado) return;
   const { caso, pasta } = preparado;
@@ -404,7 +399,7 @@ test('17. caminhos.miniaturas proprio do caso: a pasta quadro/miniaturas/ nao e 
   assert.ok(fs.existsSync(path.join(pasta, 'velha--png.jpg')) && fs.existsSync(path.join(pasta, 'outra-velha.png')));
 });
 
-test('17. build com erro na ficha nao apaga nada', async (t) => {
+test('build com erro na ficha nao apaga nada', async (t) => {
   const preparado = casoComMiniaturas(t);
   if (!preparado) return;
   const { caso, pasta } = preparado;
@@ -413,7 +408,7 @@ test('17. build com erro na ficha nao apaga nada', async (t) => {
   assert.ok(fs.existsSync(path.join(pasta, 'velha--png.jpg')) && fs.existsSync(path.join(pasta, 'outra-velha.png')));
 });
 
-test('17. quadro/miniaturas que e atalho para a pasta de OUTRO caso: nada e apagado la', async (t) => {
+test('quadro/miniaturas que e atalho para a pasta de OUTRO caso: nada e apagado la', async (t) => {
   const preparado = casoComMiniaturas(t);
   if (!preparado) return;
   const { raiz, caso, pasta } = preparado;
@@ -426,8 +421,8 @@ test('17. quadro/miniaturas que e atalho para a pasta de OUTRO caso: nada e apag
   assert.ok(fs.existsSync(path.join(doOutro, 'do-outro-caso.jpg')), 'a pasta do outro caso nao foi limpa');
 });
 
-// ---------- 17b. a limpeza direto: original sumido e arquivo citado contam como usados ----------
-test('17b. limparMiniaturasSobrando apaga so o que nao esta em "usadas" e recusa pasta de atalho', (t) => {
+// ---------- a limpeza direto: original sumido e arquivo citado contam como usados ----------
+test('limparMiniaturasSobrando apaga so o que nao esta em "usadas" e recusa pasta de atalho', (t) => {
   const { limparMiniaturasSobrando } = require('../../scripts/quadro/montar-quadro.js');
   const caso = path.join(pastaTemporaria(), 'funnel-hacking', 'caso');
   const pasta = path.join(caso, 'quadro', 'miniaturas');

@@ -44,7 +44,7 @@ function instalarDeVerdade(npxSai, verificar) {
   try {
     const pacote = path.join(tmp, 'pacote', 'Funnel-Hacking-Agent-Skill-main');
     fs.mkdirSync(pacote, { recursive: true });
-    for (const item of ['SKILL.md', 'README.md', 'package.json', 'VERSAO', 'references', 'scripts', 'assets']) {
+    for (const item of ['SKILL.md', 'README.md', 'package.json', 'VERSAO', 'references', 'scripts', 'assets', 'ferramentas-de-desenvolvimento']) {
       fs.cpSync(path.join(RAIZ, item), path.join(pacote, item), { recursive: true });
     }
     const arquivo = path.join(tmp, 'skill.tar.gz');
@@ -76,7 +76,7 @@ function instalarDeVerdade(npxSai, verificar) {
     assert.match(chamadas, /npm install/);
     assert.match(chamadas, /npx --yes playwright install chromium/);
     assert.ok(fs.readFileSync(path.join(home, '.claude', 'CLAUDE.md'), 'utf8').includes('## FUNNEL HACKING'));
-    assert.ok(!fs.existsSync(path.join(skill, 'scripts', 'quadro', 'dev')), 'scripts/quadro/dev nao pode ser instalado');
+    assert.ok(!fs.existsSync(path.join(skill, 'ferramentas-de-desenvolvimento')), 'ferramentas-de-desenvolvimento/ nao pode ser instalado');
     assert.ok(!fs.existsSync(path.join(skill, 'scripts', 'sync-master-panel.js')), 'painel antigo nao pode ser instalado');
     verificar(r.stdout);
   } finally {

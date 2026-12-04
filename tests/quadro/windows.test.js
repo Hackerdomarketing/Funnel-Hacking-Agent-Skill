@@ -96,11 +96,11 @@ test('ficha escrita com "\\" (estilo Windows), em pasta com espaco e acento, mon
   }
 });
 
-// Pecas do montador: todo .js dentro de scripts/quadro, em qualquer subpasta, EXCETO dev/ (ferramentas so de quem mantem a skill).
+// Pecas do montador: todo .js dentro de scripts/quadro, em qualquer subpasta.
 function arquivosDoMontador(pasta = path.join(RAIZ, 'scripts', 'quadro')) {
   return fs.readdirSync(pasta, { withFileTypes: true }).flatMap((d) => {
     const cheio = path.join(pasta, d.name);
-    if (d.isDirectory()) return d.name === 'dev' && pasta === path.join(RAIZ, 'scripts', 'quadro') ? [] : arquivosDoMontador(cheio);
+    if (d.isDirectory()) return arquivosDoMontador(cheio);
     return d.name.endsWith('.js') ? [cheio] : [];
   });
 }

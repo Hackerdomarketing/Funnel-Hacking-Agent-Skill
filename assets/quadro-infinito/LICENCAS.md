@@ -41,7 +41,7 @@ SOFTWARE.
 
 ## Como o pacote foi gerado
 
-`scripts/quadro/dev/empacotar-web-awesome.js` (so para quem mantem a skill) empacota a Web Awesome com o esbuild
+`ferramentas-de-desenvolvimento/empacotar-web-awesome.js` (so para quem mantem a skill) empacota a Web Awesome com o esbuild
 (MIT), junta os icones extras e copia as pecas aprovadas. Quem usa a skill nao precisa rodar nada disso.
 
 | Dependências embutidas na Web Awesome (Lit, Floating UI etc.) | — | BSD-3 / MIT | as licenças ficam no fim de `vendor/web-awesome.min.js` |
