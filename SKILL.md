@@ -130,13 +130,23 @@ Perguntar ao usuario:
 
 ### Passo 2: Criar Estrutura de Pastas
 
-Cada alvo/concorrente pesquisado recebe sua PROPRIA subpasta dentro de `[pasta-do-funnel-hacking]` (a pasta fixa do Passo 0).
-Normalizar o nome: letras minusculas, sem acentos, espacos viram hifens.
-Exemplos: "Maria Exemplo" → maria-exemplo | "João da Silva Teste" → joao-da-silva-teste
+UM CASO = UMA EMPRESA OU UM ESPECIALISTA (o dono dos funis), NUMA DATA. Cada caso recebe sua PROPRIA subpasta dentro
+de `[pasta-do-funnel-hacking]` (a pasta fixa do Passo 0), com o nome do dono + a data do inicio da pesquisa:
+`[nome-da-empresa-ou-especialista]-[AAAA-MM-DD]`. Normalizar o nome: letras minusculas, sem acentos, espacos viram hifens.
+Exemplos: "Maria Exemplo" em 07/12/2026 → maria-exemplo-2026-12-07 | "João da Silva Teste" → joao-da-silva-teste-2026-12-07
+- O dono pode ter varios funis e produtos: todos moram no MESMO caso (o quadro mostra os funis e a escada de valor inteira).
+- Pesquisa nova do mesmo dono meses depois = caso NOVO, com a data nova (o quadro antigo fica como registro daquela data).
+  Retomar uma pesquisa interrompida = a mesma pasta (nao criar outra data).
+- Nunca um caso por nicho nem por pesquisa: um caso que mistura funis de varias empresas nao se acha depois.
+
+PESQUISA DE MERCADO (Objetivos 1, 2 e 3 sobre um NICHO, sem um dono definido) mora fora da lista de casos, em
+`[pasta-do-funnel-hacking]/_pesquisas-de-mercado/[nicho]-[AAAA-MM-DD]/` (pasta com "_" na frente nao aparece no painel).
+Dela nascem os casos de cada empresa ou especialista escolhido (ver "Etapa 5" do Objetivo 2). Nesse caso, onde esta
+escrito `[nome-do-alvo]` nos Objetivos 1, 2 e 3, leia `_pesquisas-de-mercado/[nicho]-[AAAA-MM-DD]`.
 
 ```
 [pasta-do-funnel-hacking]/   ← Documentos/Funnel Hacking (pasta fixa)
-  [nome-do-alvo]/          ← SEMPRE criar esta subpasta primeiro
+  [nome-do-alvo]/          ← SEMPRE criar esta subpasta primeiro (caso: empresa-ou-especialista-AAAA-MM-DD)
     _estado.md
     _prompt-retomada.md
     objetivo-1-concorrentes/
@@ -197,6 +207,18 @@ Regras:
 - A ficha so APONTA para os arquivos que a pesquisa salvou (caminho relativo a pasta do caso); nunca copiar, mover ou editar midia
 - Se o conferidor recusar (linhas com ❌), corrigir a ficha e rodar de novo — o quadro so e gravado sem erros
 - Abrir sempre de dentro da pasta do caso (o HTML acha prints e videos por caminho relativo)
+- MOSTRAR o painel ao usuario (pedido "abra o painel", "quero ver os casos", fim de uma pesquisa): abrir SEMPRE pelo
+  ajudante do painel, que liga em segundo plano (so neste computador, endereco `http://127.0.0.1:47815/`) e abre a lista:
+  ```bash
+  node [base-da-skill]/scripts/quadro/ajudante-do-painel.js --abrir
+  ```
+  Pelo ajudante, os tres pontinhos de cada caso da lista tem "Excluir caso": a lista pergunta "tem certeza?" e, se sim,
+  a pasta do caso vai para a LIXEIRA do computador (da para recuperar). Aberta por dois cliques, a lista nao pode
+  excluir (trava do navegador) e explica como abrir pelo ajudante. O ajudante desliga sozinho depois de 8 horas sem uso.
+- Usuario pede no chat para excluir um caso: confirmar com ele o nome do caso ("Excluir X? A pasta vai para a
+  Lixeira.") e, so depois do sim, rodar `node [base-da-skill]/scripts/quadro/ajudante-do-painel.js --excluir "<pasta-do-caso>"`
+  (o nome da pasta dentro de `[pasta-do-funnel-hacking]`; casos antigos: `"Casos com Hacking Etico Feito/<pasta>"`).
+  Nunca apagar pasta de caso com `rm`.
 
 ---
 
@@ -605,7 +627,25 @@ Agente principal gera:
 - `_ofertas.md`: lista ranqueada com scores
 - `estruturas.md`: analise da estrutura de cada oferta validada
 - `padroes.md`: o que as top ofertas tem em comum (headlines, precos, garantias, mecanismos)
-- painel: se a pesquisa leu os anuncios de um caso, preencher `quadro/anuncios.json` (guia `references/quadro-infinito.md`) e rodar `scripts/quadro/montar-quadro.js` (Passo 5)
+- NAO montar quadro na pasta da pesquisa de mercado: o painel e por empresa ou especialista (Etapa 5)
+
+### Etapa 5: Escolha do usuario e um quadro por empresa ou especialista
+
+No fim, com o ranking pronto, PERGUNTAR ao usuario (uma pergunta so, com os numeros desta pesquisa):
+"Achei [N] ofertas validadas, de [M] empresas/especialistas. Quais vao para o painel visual do Funnel Hacking?
+(1) todas as [N]; (2) so as 3 mais escaladas; (3) so as 5 mais escaladas."
+Esperar a resposta. Nao escolher pelo usuario.
+
+Depois da resposta:
+1. Pegar as ofertas escolhidas (as mais escaladas = as do topo do ranking da Etapa 4) e agrupar por DONO (a empresa ou
+   o especialista que vende). Duas ofertas do mesmo dono = um caso so, com os dois funis.
+2. Para cada dono: criar o caso `[pasta-do-funnel-hacking]/[empresa-ou-especialista]-[AAAA-MM-DD]/` (Passo 2) com o
+   `_estado.md` (Passo 3), anotando a origem: `Origem: _pesquisas-de-mercado/[nicho]-[AAAA-MM-DD] (Objetivo 2)`.
+   Se ja existir caso desse dono com a data de hoje, usar o mesmo.
+3. Para cada caso: rodar o Objetivo 4 (funil completo + escada de valor inteira do dono), partindo do que esta pesquisa
+   ja achou (enderecos, precos, anuncios ativos, inicio do anuncio mais antigo) e salvando prints e capturas DENTRO da
+   pasta do caso. Preencher a ficha (`quadro/`, guia `references/quadro-infinito.md`) e rodar o montador (Passo 5).
+4. No fim: listar os casos criados (nome + quantos funis) e abrir o painel pelo ajudante (Passo 5).
 
 ---
 
@@ -849,7 +889,23 @@ Para CADA URL:
    → NN = numero da pagina na lista do alvo (01, 02...); [slug] = nome curto da pagina (ex: pagina-de-vendas, checkout).
    → Se sair "PARCIAL", anotar na linha da pagina. Se sair "NAO FOI POSSIVEL TIRAR OS PRINTS", devolver o aviso ao
      agente principal (ele avisa o usuario uma vez) e marcar "SEM PRINT — navegador ausente".
-6. SE tipo == CK (Checkout): executar EXTRACAO DE ORDER BUMPS em CASCATA.
+5c. POP-UPS (em TODA pagina ativa: vendas, captura, VSL, quiz, checkout, upsell): procurar janelas que abrem por cima.
+   Provocar os 4 jeitos comuns, um de cada vez, com o navegador (Playwright) na pagina:
+   ```js
+   await page.waitForTimeout(12000);                                     // 1) por tempo (5 a 15 s depois de abrir)
+   await page.mouse.wheel(0, 4000); await page.waitForTimeout(2000);     // 2) ao rolar (meio e fim da pagina)
+   await page.mouse.move(700, 300); await page.mouse.move(700, 0);       // 3) intencao de saida: o mouse sobe para fora
+   await page.evaluate(() => document.dispatchEvent(new MouseEvent('mouseout', { relatedTarget: null, clientY: -5, bubbles: true })));
+   await page.waitForTimeout(1500);                                      // 4) ao clicar num botao que abre janela (ver o HTML)
+   ```
+   Para CADA pop-up visto, guardar: o print recortado dele (screenshots/), o texto EXATO, os campos que pede (nome,
+   e-mail, WhatsApp...), o texto do botao, quando ele abre (gatilho) e PARA ONDE o botao leva (link do botao ou a pagina
+   que abre depois; em pop-up de captura, nao enviar dado de ninguem: anotar o destino pelo HTML/formulario ou marcar
+   como deduzido). No painel, pop-up e `forma: "popup"` preso a pagina onde abre (`dentroDe`), com `tipo` "saida"
+   (intencao de saida: texto e botao), "captura" (pede dados) ou "outro", e a ligacao SAINDO dele para o destino:
+   ver "Pop-up" em `references/quadro-infinito.md`.
+6. SE tipo == CK (Checkout, de QUALQUER nivel: frontend, backend ou highend) ou pagina de UPSELL/DOWNSELL depois do
+   pagamento (funis americanos usam bump ate no upsell): executar EXTRACAO DE ORDER BUMPS em CASCATA.
    Detectar a plataforma pela URL e comecar pelo metodo mais provavel.
    Se o metodo primario falhar (404, HTML vazio, campo ausente), testar TODOS os outros.
    So marcar "nao encontrado" apos esgotar todos os metodos abaixo.
@@ -997,6 +1053,11 @@ Para CADA URL:
    → Monetizze (app.monetizze.com.br): retorna 403 em WebFetch direto. Metodos A-G falham.
      Tentar Metodo I.1 (Jina AI) — pode funcionar mesmo com 403 no WebFetch direto.
      Se Jina falhar, usar Metodo J (Playwright).
+
+   PARA CADA BUMP ACHADO, guardar: o print RECORTADO da caixa do bump (screenshots/), o texto EXATO da caixa (o copy),
+   o nome e o preco. No painel, order bump e `forma: "bump"` preso a etapa ONDE A CAIXA APARECEU (`dentroDe`:
+   checkout de qualquer nivel ou pagina de upsell), sem ligacao, nunca um "checkout" ligado ao checkout: ver
+   "Order bump" em `references/quadro-infinito.md`.
 
    REGISTRAR resultado como:
    → CONFIRMADO: bump extraido por qualquer metodo com nome + preco
@@ -1469,7 +1530,7 @@ Classificacao de risco:
 | Duracao | Risco | Acao |
 |---------|-------|------|
 | < 180s (3 min) | 🔴 Alto risco de fake/teaser/upsell | Voltar ao Metodo 0 e investigar A/B test. Examinar players secundarios (YouTube embedded, iframes). So entregar apos esgotar busca. Se realmente nao houver alternativa, registrar a duracao suspeita no nome e avisar o usuario. |
-| 180-600s (3-10 min) | 🟡 Risco medio | Ler primeiras 20 linhas da transcricao. Sinais de upsell: "novos alunos que estao entrando hoje", "antes que essa pagina expire", "adicionar ao seu pedido", "12 vezes de R$". Se confirmar upsell, buscar VSL principal em outra URL. |
+| 180-600s (3-10 min) | 🟡 Risco medio | Transcrever (secao "TRANSCRICAO DE VIDEO E AUDIO") e ler as primeiras 20 linhas. Sinais de upsell: "novos alunos que estao entrando hoje", "antes que essa pagina expire", "adicionar ao seu pedido", "12 vezes de R$". Se confirmar upsell, buscar VSL principal em outra URL. |
 | > 600s (10 min) | 🟢 Risco baixo | Entregar. Duracao consistente com VSL de captura padrao BR. |
 
 CRITICAL: duracao curta NAO PROVA fake — existe VSL real curto (impulso baixo ticket, mini-VSL de webinar). Apenas eleva suspeita. A confirmacao de fake exige: (a) achar dispatcher A/B com variantes mais longas, OU (b) achar player secundario maior no HTML, OU (c) confirmar com usuario que aquela duracao faz sentido para o nicho/oferta.
@@ -1505,8 +1566,109 @@ Durante o mapeamento de funil (OBJ 4), ao encontrar pagina com VSL:
 1. Registrar URL da pagina no mapa do funil
 2. Executar OBJ 5 automaticamente para capturar a VSL
 3. Salvar em `vsls-capturados/vsl-[concorrente]-[tipo].mp4`
-4. Incluir no swipefile: duracao estimada, tipo de hook, angulo principal
-5. Painel: preencher `quadro/vsls.json` (arquivo, transcricao, etapa da VSL) seguindo `references/quadro-infinito.md` e rodar `scripts/quadro/montar-quadro.js` (Passo 5)
+4. Transcrever a VSL seguindo "TRANSCRICAO DE VIDEO E AUDIO" (logo abaixo): `vsl-[concorrente]-[tipo].txt` ao lado do video
+5. Incluir no swipefile: duracao estimada, tipo de hook, angulo principal
+6. Painel: preencher `quadro/vsls.json` (arquivo, transcricao, etapa da VSL) seguindo `references/quadro-infinito.md` e rodar `scripts/quadro/montar-quadro.js` (Passo 5)
+
+---
+
+## TRANSCRICAO DE VIDEO E AUDIO (ordem de prioridade)
+
+Vale para toda transcricao da skill: VSLs (`vsls-capturados/`), criativos em video (`criativos-anuncios/`), aulas,
+webinars e qualquer audio do caso. Saida: um `.txt` com o MESMO nome do video, na mesma pasta
+(`criativo-01.mp4` → `criativo-01.txt`). O quadro acha esse arquivo sozinho.
+
+Siga os 3 niveis NESTA ordem. So desca para o nivel seguinte quando o atual nao existir no computador ou falhar
+(chave sem credito, erro de autenticacao, ferramenta quebrada). Registre no `_estado.md` qual nivel e qual modelo
+transcreveram cada arquivo. Chave de API: so confira se ELA EXISTE; nunca mostre, imprima ou grave o valor.
+
+Idioma: `pt` por padrao. Video em outra lingua: use o codigo dela (`es`, `en`...) ou deixe detectar sozinho.
+
+### Nivel 1: chave de API do usuario (transcricao online)
+
+Primeiro a OpenAI; depois qualquer outra chave de transcricao que o usuario tenha.
+```bash
+# Mac / Linux: diz QUAIS chaves existem, sem mostrar nenhum valor
+for chave in OPENAI_API_KEY GROQ_API_KEY DEEPGRAM_API_KEY ASSEMBLYAI_API_KEY ELEVENLABS_API_KEY; do
+  [ -n "$(printenv "$chave")" ] && echo "tem: $chave"
+done
+```
+```powershell
+# Windows (PowerShell)
+"OPENAI_API_KEY","GROQ_API_KEY","DEEPGRAM_API_KEY","ASSEMBLYAI_API_KEY","ELEVENLABS_API_KEY" |
+  ForEach-Object { if ([Environment]::GetEnvironmentVariable($_)) { "tem: $_" } }
+```
+Se o usuario guarda chaves num cofre de segredos ou num `.env` que ele indicou, procure la tambem (sem mostrar o valor).
+
+1. Tirar o audio do video (a API aceita ate 25 MB por arquivo; mono 16 kHz a 48 kbps da cerca de 21 MB por hora):
+   ```bash
+   ffmpeg -y -i "VIDEO.mp4" -vn -ac 1 -ar 16000 -b:a 48k "VIDEO.audio.mp3"
+   ```
+   Passou de 25 MB (video de mais de 1 hora): corte em partes de 20 minutos, transcreva uma por uma e junte os textos na ordem:
+   ```bash
+   ffmpeg -y -i "VIDEO.audio.mp3" -f segment -segment_time 1200 -c copy "VIDEO.parte-%02d.mp3"
+   ```
+2. OpenAI (`gpt-transcribe` e o modelo recomendado na documentacao oficial; `whisper-1`, `gpt-4o-transcribe` e
+   `gpt-4o-mini-transcribe` desligam em 26/02/2027). A resposta vem em JSON; o texto fica no campo `text`:
+   ```bash
+   curl -sS https://api.openai.com/v1/audio/transcriptions \
+     -H "Authorization: Bearer $OPENAI_API_KEY" \
+     -F file=@"VIDEO.audio.mp3" -F model=gpt-transcribe -F "languages[]=pt" > "VIDEO.resposta.json"
+   node -e "const r=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); if(!r.text) { console.error(JSON.stringify(r.error||r)); process.exit(1) } require('fs').writeFileSync(process.argv[2], r.text+'\n')" "VIDEO.resposta.json" "VIDEO.txt"
+   ```
+   No Windows (PowerShell) troque `curl` por `curl.exe`, `$OPENAI_API_KEY` por `$env:OPENAI_API_KEY` e `\` por `` ` ``.
+   Se a API recusar o modelo, confira o nome atual em https://developers.openai.com/api/docs/guides/speech-to-text.
+3. Outra chave (Groq, Deepgram, AssemblyAI, ElevenLabs): use a transcricao do proprio servico, conforme a documentacao
+   oficial dele, com o mesmo audio e o mesmo `.txt` de saida.
+4. Apague `VIDEO.audio.mp3`, as partes e `VIDEO.resposta.json` depois de gravar o `.txt`.
+
+### Nivel 2: ferramenta de transcricao que o usuario ja tem instalada
+
+Sem chave (ou chave falhando), procure o que ja esta no computador antes de instalar qualquer coisa:
+```bash
+# Mac / Linux
+for f in whisper whisper-cli whisper-cpp mlx_whisper whisperx insanely-fast-whisper; do command -v "$f" >/dev/null && echo "tem: $f"; done
+python3 -c "import faster_whisper" 2>/dev/null && echo "tem: faster-whisper"
+ls ~/.cache/whisper ~/.cache/huggingface/hub 2>/dev/null | grep -i whisper   # modelos ja baixados
+```
+```powershell
+# Windows (PowerShell)
+"whisper","whisper-cli","whisperx" | ForEach-Object { if (Get-Command $_ -ErrorAction SilentlyContinue) { "tem: $_" } }
+python -c "import faster_whisper" 2>$null; if ($?) { "tem: faster-whisper" }
+```
+Use a ferramenta encontrada com um modelo que ela JA tem baixado, gravando o `.txt` com o nome do video. Exemplos:
+`whisper "VIDEO.mp4" --language pt --output_format txt --output_dir "PASTA-DO-VIDEO" --model MODELO` (o `.txt` sai com o
+nome do video) e `mlx_whisper "VIDEO.mp4" --language pt --output-format txt --output-dir "PASTA-DO-VIDEO"`.
+Se a ferramenta so tiver modelo para baixar, a escolha do modelo segue a regra do nivel 3 (o mais leve primeiro).
+
+### Nivel 3: baixar um modelo de transcricao para o computador (so quando os niveis 1 e 2 nao existirem)
+
+Instala o faster-whisper (roda no processador, em Mac, Windows e Linux) numa pasta so dele, com o Python 3.12, sem
+mexer no Python do sistema. Use o `uv`: ele baixa o Python 3.12 sozinho. (Com `python -m venv` direto, um Python novo
+demais, como o 3.15, falha ao instalar: uma peca do faster-whisper ainda nao tem versao pronta para ele.)
+```bash
+# Mac / Linux (uma vez)
+command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh   # depois abra um terminal novo se "uv" nao for achado
+uv venv --python 3.12 ~/.funnel-hacking-transcricao
+uv pip install --python ~/.funnel-hacking-transcricao faster-whisper
+# transcrever: primeiro com o modelo MAIS LEVE (tiny, cerca de 75 MB)
+~/.funnel-hacking-transcricao/bin/python [base-da-skill]/scripts/transcrever-local.py "VIDEO.mp4" tiny pt
+```
+```powershell
+# Windows (uma vez)
+if (-not (Get-Command uv -ErrorAction SilentlyContinue)) { powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex" }
+uv venv --python 3.12 "$env:USERPROFILE\.funnel-hacking-transcricao"
+uv pip install --python "$env:USERPROFILE\.funnel-hacking-transcricao" faster-whisper
+& "$env:USERPROFILE\.funnel-hacking-transcricao\Scripts\python" "[base-da-skill]\scripts\transcrever-local.py" "VIDEO.mp4" tiny pt
+```
+O script le o audio pelo `ffmpeg` (o mesmo das VSLs) e grava `VIDEO.txt` ao lado do video. Depois CONFIRA se a transcricao ficou boa. Ela ficou RUIM se qualquer um
+destes aparecer:
+- palavras sem sentido ou trocadas com frequencia (mais de 1 a cada 20 palavras num trecho de amostra);
+- a mesma frase repetida varias vezes seguidas, ou texto inventado onde ha so musica ou silencio;
+- preco, nome do produto, do expert ou da marca diferente do que aparece na pagina ou nos prints do caso;
+- texto curto demais para a duracao (menos de cerca de 80 palavras por minuto de fala).
+Ficou ruim: rode de novo com `large-v3` no lugar de `tiny` (baixa cerca de 3 GB na primeira vez e demora mais;
+avise o usuario). Ficou boa: siga com o `tiny`. Nao use modelos intermediarios entre os dois.
 
 ---
 

@@ -91,9 +91,11 @@ test('o HTML e autonomo: sem fetch proprio, sem internet, sem marcador solto, se
   try {
     const { arquivo } = montarListaDeCasos(raiz);
     const html = fs.readFileSync(arquivo, 'utf8');
-    // a propria Web Awesome tem um fetch( para ler icones; o do motor (casos.js) nao pode existir
+    // a propria Web Awesome tem um fetch( para ler icones; o do motor (casos.js) so pode chamar o ajudante do painel,
+    // no mesmo endereco da lista (127.0.0.1), para o "Excluir caso": nada sai para a internet
     const semBiblioteca = html.split(embutir.lerWebAwesomeJs()).join('');
-    assert.ok(!semBiblioteca.includes('fetch('), 'fetch( fora da biblioteca');
+    const chamadas = semBiblioteca.match(/fetch\([^,)]*/g) || [];
+    assert.deepStrictEqual(chamadas, ["fetch('/__ajudante/excluir-caso'"], 'fetch( fora da biblioteca: so o do ajudante');
     assert.ok(!html.includes('fonts.googleapis'));
     assert.ok(!/https?:\/\/[^\s"')]*cdn/i.test(html));
     assert.ok(!/<script[^>]*\ssrc=/i.test(html), 'script externo');
@@ -215,7 +217,8 @@ test('a Web Awesome embutida define todo componente wa-* que a lista de casos us
   const usado = fs.readFileSync(path.join(motor, 'casos-hackeados.html'), 'utf8') + fs.readFileSync(path.join(motor, 'casos.js'), 'utf8');
   const nomes = [...new Set([...usado.matchAll(/<(wa-[a-z-]+)/g)].map((m) => m[1]))];
   assert.ok(nomes.includes('wa-button') && nomes.includes('wa-input'));
-  assert.ok(!nomes.includes('wa-dropdown'), 'a lista nao tem mais menu de opcoes no botao');
+  // o unico menu e o dos tres pontinhos de cada cartao (Excluir caso); o botao "Entrar no quadro" nao tem menu
+  assert.deepStrictEqual([...usado.matchAll(/<wa-dropdown(?=[\s>])[^>]*>/g)].map((m) => m[0]), ['<wa-dropdown class="menu-do-caso" placement="bottom-end">']);
   const biblioteca = embutir.lerWebAwesomeJs();
   for (const nome of nomes) assert.ok(biblioteca.includes(`"${nome}"`), `Web Awesome sem ${nome}`);
 });
@@ -389,6 +392,20 @@ test('caso sem nenhum material de pesquisa (so _estado.md) nao vira cartao vazio
     const resultado = montarListaDeCasos(raiz);
     assert.deepStrictEqual(lerCasosDoHtml(resultado.arquivo).casos.map((c) => c.id).sort(), ['com-ficha', 'com-material']);
     assert.deepStrictEqual(resultado.semMaterial, ['vazio']);
+  } finally {
+    fs.rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('a pesquisa de mercado (_pesquisas-de-mercado/<nicho>-<data>) nao vira caso: o painel e por empresa ou especialista', () => {
+  const raiz = criarRaiz();
+  try {
+    escrever(raiz, '_pesquisas-de-mercado/renda-extra-2026-12-07/_estado.md', 'Alvo: renda extra\n[2026-12-07 10:00] INICIO\n');
+    escrever(raiz, 'maria-exemplo-2026-12-07/_estado.md', 'Alvo: Maria Exemplo\n[2026-12-07 11:00] INICIO\n');
+    escrever(raiz, 'maria-exemplo-2026-12-07/screenshots/01-pagina-desktop.png', 'x');
+    escrever(raiz, '_pesquisas-de-mercado/renda-extra-2026-12-07/screenshots/01-oferta-desktop.png', 'x');
+    const resultado = montarListaDeCasos(raiz);
+    assert.deepStrictEqual(lerCasosDoHtml(resultado.arquivo).casos.map((c) => c.id), ['maria-exemplo-2026-12-07']);
   } finally {
     fs.rmSync(raiz, { recursive: true, force: true });
   }

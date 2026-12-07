@@ -86,16 +86,16 @@ Pick one, or run 1 → 2 → 3 in a row: each one feeds the next.
 | # | You ask | You get |
 |---|---|---|
 | 1 | "Who are my competitors in this niche?" | The competitors of the niche, direct and indirect, each checked for signs of active advertising |
-| 2 | "Which offers are scaled in this niche?" | Offers scored on 7 signs of scale, with the structure of each one: headline, price, bonuses, guarantee |
+| 2 | "Which offers are scaled in this niche?" | Offers scored on 7 signs of scale, with the structure of each one: headline, price, bonuses, guarantee. You choose what goes to the boards (all, the top 3 or the top 5), and each company or expert gets its own dated board |
 | 3 | "Who is the most scaled, and how do they operate?" | A ranking by scale and a deep file on the top 5 to 10: domains, traffic, tools, funnel pages, social presence, ads |
 | 4 | "Map this competitor's complete funnel" | Every page found and classified, the flow with prices, the extra offers at checkout, and two screenshots per page |
-| 5 | "Download this sales video" | The MP4, captured from players such as Vturb, ConverteAI, Bunny, Wistia, Vimeo and Voomly, with 5 methods in sequence |
+| 5 | "Download this sales video" | The MP4, captured from players such as Vturb, ConverteAI, Bunny, Wistia, Vimeo and Voomly, with 5 methods in sequence, and its transcript: your API key first, then a tool you already have, then a local model |
 | 6 | "Find this PDF, book or lead magnet" | A search across 20+ sources, validated links and the downloaded file, for material you are entitled to access |
 | 7 | "Walk through this funnel" | A browser that goes page by page, fills forms with fictitious data, screenshots every step and stops at the checkout |
 
 ## What the board shows
 
-Every case becomes one page you open with a double click, with no internet needed. A dock at the bottom takes you to each area: the funnel, the value ladder, the entry doors, the ads, the sales videos, the page-by-page walkthrough, the competitors and the most scaled ones. Click a product and a side drawer opens with a 20-question product sheet, each answer with its source.
+Every case becomes one page you open with a double click, with no internet needed. A dock at the bottom takes you to each area: the funnel, the value ladder, the entry doors, the ads, the sales videos, the page-by-page walkthrough, the competitors and the most scaled ones. Click a product and a side drawer opens with a 20-question product sheet, each answer with its source. Order bumps sit under the step where they appear (any checkout, or an upsell page) as the checkbox the buyer sees, and one click opens all of them side by side. Pop-ups (exit intent or lead capture) hang under their page as a small window, with an arrow to where their button leads. In the case list, the ⋮ menu deletes a case after you confirm, sending its folder to the Trash.
 
 ![Board of the sample case: video ads lead to a link that splits visitors, 60% to a quiz and 40% to a sales video, and both routes meet at a R$ 97 checkout](docs/quadro-do-funil-en.jpg)
 
@@ -132,8 +132,8 @@ The terminal prints `✅ Quadro montado:` followed by the path of the HTML file.
 |---|---|
 | [`SKILL.md`](SKILL.md) | The instructions the agent follows, objective by objective |
 | [`references/`](references/) | The method guide, the board guide, the 20-question product sheet and the fallback routes |
-| [`scripts/`](scripts/) | The funnel crawler, the screenshot tool, the video downloader, the search-query generator and the daily updater |
-| [`scripts/quadro/`](scripts/quadro/) | The board builder (`montar-quadro.js`) and its checker |
+| [`scripts/`](scripts/) | The funnel crawler, the screenshot tool, the video downloader, the local transcriber, the search-query generator and the daily updater |
+| [`scripts/quadro/`](scripts/quadro/) | The board builder (`montar-quadro.js`), its checker and the panel helper that opens the case list and deletes cases |
 | [`assets/quadro-infinito/`](assets/quadro-infinito/) | The board engine, fonts, icons and the fictional sample case |
 | [`tests/`](tests/) | Automated tests for the board, the installers and the updater (`npm install`, then `npm test`) |
 | [`ferramentas-de-desenvolvimento/`](ferramentas-de-desenvolvimento/) | Maintainer tools: rebuild the bundled UI library and the sample case media. Not installed with the skill |
@@ -255,16 +255,16 @@ Escolha um, ou rode 1 → 2 → 3 em sequência: cada um alimenta o seguinte.
 | # | Você pede | Você recebe |
 |---|---|---|
 | 1 | "Quem são meus concorrentes neste nicho?" | Os concorrentes do nicho, diretos e indiretos, cada um conferido por sinais de anúncio ativo |
-| 2 | "Quais ofertas estão escaladas neste nicho?" | Ofertas pontuadas em 7 sinais de escala, com a estrutura de cada uma: headline, preço, bônus, garantia |
+| 2 | "Quais ofertas estão escaladas neste nicho?" | Ofertas pontuadas em 7 sinais de escala, com a estrutura de cada uma: headline, preço, bônus, garantia. Você escolhe o que vai para os quadros (todas, as 3 ou as 5 mais escaladas), e cada empresa ou especialista ganha um quadro próprio, com data |
 | 3 | "Quem está mais escalado e como opera?" | Um ranking por escala e um dossiê profundo dos 5 a 10 primeiros: domínios, tráfego, ferramentas, páginas do funil, redes sociais, anúncios |
 | 4 | "Mapeie o funil completo deste concorrente" | Cada página achada e classificada, o fluxo com os preços, as ofertas extras do checkout e dois prints por página |
-| 5 | "Baixe esta VSL" | O MP4, capturado de players como Vturb, ConverteAI, Bunny, Wistia, Vimeo e Voomly, com 5 métodos em sequência |
+| 5 | "Baixe esta VSL" | O MP4, capturado de players como Vturb, ConverteAI, Bunny, Wistia, Vimeo e Voomly, com 5 métodos em sequência, e a transcrição: primeiro pela sua chave de API, depois por uma ferramenta que você já tem, depois por um modelo baixado |
 | 6 | "Busque este PDF, livro ou isca" | Uma busca em mais de 20 fontes, links validados e o arquivo baixado, para material que você tem direito de acessar |
 | 7 | "Infiltre este funil" | Um navegador que anda página por página, preenche formulários com dados fictícios, tira print de cada etapa e para no checkout |
 
 ## O que o quadro mostra
 
-Cada caso vira uma página que abre com dois cliques, sem precisar de internet. Uma barra embaixo leva a cada área: o funil, a escada de valor, as portas de entrada, os anúncios, as VSLs, a infiltração com prints, os concorrentes e os mais escalados. Clique num produto e abre uma gaveta lateral com a ficha de 20 perguntas daquele produto, cada resposta com a fonte.
+Cada caso vira uma página que abre com dois cliques, sem precisar de internet. Uma barra embaixo leva a cada área: o funil, a escada de valor, as portas de entrada, os anúncios, as VSLs, a infiltração com prints, os concorrentes e os mais escalados. Clique num produto e abre uma gaveta lateral com a ficha de 20 perguntas daquele produto, cada resposta com a fonte. Os order bumps ficam embaixo da etapa onde aparecem (qualquer checkout ou uma página de upsell), como a caixa de marcar que o comprador vê, e um clique abre todos eles juntos. Os pop-ups (de intenção de saída ou de captura) ficam embaixo da página, como uma janelinha, com a seta para onde o botão deles leva. Na lista de casos, o menu ⋮ exclui um caso depois de você confirmar, mandando a pasta para a Lixeira.
 
 ![Quadro do caso de exemplo: anúncios em vídeo levam a um link que divide os visitantes, 60% para um quiz e 40% para um vídeo de vendas, e os dois caminhos se encontram num checkout de R$ 97](docs/quadro-do-funil-pt.jpg)
 
@@ -301,8 +301,8 @@ O terminal mostra `✅ Quadro montado:` seguido do caminho do arquivo HTML. Abra
 |---|---|
 | [`SKILL.md`](SKILL.md) | As instruções que o agente segue, objetivo por objetivo |
 | [`references/`](references/) | O guia do método, o guia do quadro, a ficha de 20 perguntas do produto e as rotas alternativas |
-| [`scripts/`](scripts/) | O navegador de funis, a ferramenta de prints, o baixador de vídeo, o gerador de buscas e o atualizador diário |
-| [`scripts/quadro/`](scripts/quadro/) | O montador do quadro (`montar-quadro.js`) e o conferidor |
+| [`scripts/`](scripts/) | O navegador de funis, a ferramenta de prints, o baixador de vídeo, o transcritor local, o gerador de buscas e o atualizador diário |
+| [`scripts/quadro/`](scripts/quadro/) | O montador do quadro (`montar-quadro.js`), o conferidor e o ajudante do painel, que abre a lista de casos e exclui casos |
 | [`assets/quadro-infinito/`](assets/quadro-infinito/) | O motor do quadro, fontes, ícones e o caso fictício de exemplo |
 | [`tests/`](tests/) | Testes automáticos do quadro, dos instaladores e do atualizador (`npm install` e depois `npm test`) |
 | [`ferramentas-de-desenvolvimento/`](ferramentas-de-desenvolvimento/) | Ferramentas de quem mantém o projeto: refazem a biblioteca visual embutida e as mídias do caso de exemplo. Não são instaladas com a skill |

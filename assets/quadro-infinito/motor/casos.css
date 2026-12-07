@@ -73,6 +73,13 @@ wa-button.botao-entrar{flex:none}
 wa-callout.nada{margin-top:var(--wa-space-l)}
 .rodape{margin:var(--wa-space-3xl) 0 0;font-size:var(--wa-font-size-xs);color:var(--wa-color-text-quiet)}
 
+/* janela estreita (painel ao lado de outro programa): o titulo da barra encolhe antes de encostar no botao do tema */
+@media (max-width: 960px){
+  .barra-topo .nome-marca,.barra-topo wa-divider{display:none}
+  .barra-topo .nome-do-caso{flex:1 1 auto;min-width:0;overflow:hidden}
+  .barra-topo .pessoa-do-caso{font-size:var(--wa-font-size-xl)}
+}
+
 @media (max-width: 640px){
   .pagina-casos{padding:var(--wa-space-l) var(--wa-space-m) var(--wa-space-3xl)}
   wa-card.cartao-caso.destaque{--spacing:var(--wa-space-l)}
@@ -86,3 +93,15 @@ wa-callout.nada{margin-top:var(--wa-space-l)}
   .barra-topo .nome-do-caso{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   .barra-topo .pessoa-do-caso{font-size:var(--wa-font-size-l)}
 }
+
+/* tres pontinhos de cada cartao (Excluir caso) e a janela "tem certeza?" */
+.cartao-caso{position:relative}
+.canto-do-caso{position:absolute;top:var(--wa-space-xs);right:var(--wa-space-xs);z-index:2}   /* o wa-dropdown nao aceita posicao: a caixa em volta e que vai para o canto */
+.cartao-caso .nomes{padding-right:var(--wa-space-2xl)}
+.janela-excluir{max-width:min(520px, calc(100vw - 32px));padding:var(--wa-space-xl);border:var(--wa-border-width-s) solid var(--wa-color-surface-border);border-radius:var(--wa-border-radius-l);background:var(--wa-color-surface-raised);color:var(--wa-color-text-normal)}
+.janela-excluir::backdrop{background:rgba(0,0,0,.6)}
+.titulo-janela{margin:0 0 var(--wa-space-s);font-size:var(--wa-font-size-xl);line-height:1.25}
+.texto-janela{margin:0 0 var(--wa-space-l);line-height:1.55;color:var(--wa-color-text-quiet)}
+.texto-janela b{color:var(--wa-color-text-normal)}
+.erro-janela{margin:0 0 var(--wa-space-m);padding:var(--wa-space-s) var(--wa-space-m);border-radius:var(--wa-border-radius-m);border:var(--wa-border-width-s) solid var(--wa-color-danger-border-loud);color:var(--wa-color-text-normal)}
+.botoes-janela{display:flex;justify-content:flex-end;gap:var(--wa-space-s);flex-wrap:wrap}
