@@ -84,6 +84,8 @@ anúncios pode ter só `caso.json` + `anuncios.json`. Nunca invente dado para "e
 5. **Dentro de uma ponta**, `prints`, `mapa` e `estado` são relativos à **pasta da ponta** (`lista[].pasta`), não à do caso.
 6. `vsls.json` → `videoDaEtapa` e `marcaDaVsl` usam **exatamente a mesma string** de `lista[].arquivo`.
 7. Transcrição: se omitida, o motor procura o `.txt` com o mesmo nome do vídeo (`criativo-01.mp4` → `criativo-01.txt`).
+   Todo vídeo do caso (criativo, VSL, aula) é transcrito pela ordem de prioridade da seção "TRANSCRICAO DE VIDEO E AUDIO"
+   do SKILL.md: chave de API → ferramenta já instalada → modelo baixado (o mais leve primeiro, `large-v3` só se ficar ruim).
 8. **Medidas nunca**: duração de vídeo, largura e altura de print são medidas pelo montador. Não escreva.
 9. O conferidor verifica que cada arquivo citado existe; arquivo renomeado = erro com o campo e o nome.
 10. Campo de mídia (`arquivo`, `imagem`, `imagens`, `prints`, `poster`, `video`, `transcricao`, `mapa`, `estado`) nunca
@@ -201,7 +203,7 @@ Fonte: `objetivo-4-funis/funil-<alvo>.md` (mapa com [CONFIRMADO]/[INFERIDO]), `p
   - `id` (texto curto único) — `"CK1"`. Use o código do mapa do funil (A1, R1, Q1, V1, CK1, OB1, W1...).
   - `faixa` (letra) — `"A"`.
   - `forma` (texto) — tipo da etapa; valores: `anuncio`, `link`, `rotador` (sorteio de página), `quiz`, `pagina`,
-    `video` (VSL), `checkout`, `whatsapp`, `aula`, `formulario`, `consultor`, `cota` (produto final), `perfil`,
+    `video` (VSL), `checkout`, `bump` (order bump: caixa de adicionar dentro da etapa), `popup` (janela que abre por cima de uma página), `whatsapp`, `aula`, `formulario`, `consultor`, `cota` (produto final), `perfil`,
     `instagram`, `obrigado`, `zoom` (evento ao vivo).
   - `nome` (texto) — `"PagaFácil R$ 97 — Avaliação com escaneamento 3D"`. Preço no nome vira preço se não houver `preco`.
   - `nomeCurto` (texto, `\n` quebra linha) — o que se lê de longe: `"PagaFácil\nR$ 97"`.
@@ -249,10 +251,35 @@ Fonte: `objetivo-4-funis/funil-<alvo>.md` (mapa com [CONFIRMADO]/[INFERIDO]), `p
     se ela não foi aberta, `"inferido"`. Ex. de checkout morto: `{ "id": "CKM", "forma": "checkout", "status": "quebrado",
     "promessa": { ..., "quebra": "Checkout fora do ar: o link devolve \"Produto indisponível\" (404) desde 20/11." } }`
     + `"quebrasTecnicas": { "CKM": "checkout fora do ar (404)" }`.
-  - **Order bump / adicional / upsell**: uma oferta extra dentro do checkout (ex.: "kit R$ 147 como adicional") vira uma
-    etapa PRÓPRIA (`forma: "checkout"`, com `preco`), ligada ao checkout (`ligacoes`, ex.: `rotulo: "1 clique"`), para a
-    escada poder citá-la como degrau. No exemplo: `CK2` "Kit de clareamento caseiro R$ 147 (1 clique)", `status: "inferido"`
-    porque a página de 1 clique não foi aberta. No checkout principal, cite o adicional só em `fichas`.
+  - **Anexos de uma etapa: order bump e pop-up.** Os dois aparecem DENTRO de uma página e NÃO são um passo seguinte:
+    cada um é uma etapa própria com `dentroDe: "<id da etapa onde a pesquisa o viu>"`, no MESMO funil dela. O quadro os
+    desenha menores, embaixo do cartão dessa etapa, na mesma coluna e na mesma fase.
+  - **Order bump** (caixa "adicionar ao pedido": o comprador marca e paga tudo junto) — `forma: "bump"`. Vale para a
+    etapa onde a caixa APARECEU, qualquer que seja: checkout de frontend, de backend ou de highend, ou a página de um
+    upsell (funis americanos usam bump até no upsell). Campos: `preco`, `imagens` (o print recortado da caixa),
+    `promessa.fraseLiteral` (o texto exato da caixa: é o "copy" do bump), `resumo` (a oferta: o que é, de quanto por
+    quanto) e `descricao`. **Sem ligação** (nem até ele, nem dele para outra etapa). O quadro o mostra como a caixa de
+    marcar; clicar em qualquer bump abre a gaveta com todos os bumps daquela etapa. A escada pode citá-lo como degrau
+    pelo id. O mesmo bump em 2 etapas = uma etapa de bump para cada uma (ids diferentes), e os dois ids no `etapas`
+    da ficha do produto em `produtos.json`. Ex.: `{ "id": "OB1", "forma": "bump", "dentroDe": "CK1", "nome": "Kit de
+    Paletas R$ 17", "preco": "R$ 17", "imagens": ["screenshots/08-adicional-1.png"], "promessa": { "fraseLiteral":
+    "Com a paleta, sai sabendo também em que cor.", "fonte": "screenshots/02-checkout-desktop.png" } }`.
+    Na etapa, as `fichas` podem dizer quantos são (`["2 order bumps"]`).
+  - **Pop-up** (janela que abre por cima de uma página) — `forma: "popup"`, `dentroDe: "<id da página>"`. Campos:
+    `tipo` = `"saida"` (intenção de saída: abre quando o mouse sai da página; costuma ter só texto e botão),
+    `"captura"` (pede nome, e-mail, WhatsApp...) ou `"outro"`; `titulo` (o texto principal EXATO); `campos` (só na
+    captura, na ordem: `["Nome", "E-mail"]`); `botao` (o texto do botão); `gatilho` (quando abre: `"ao tentar sair da
+    página"`, `"10 s depois de abrir"`, `"ao rolar até a metade"`); `imagens` (print do pop-up); `descricao`.
+    Ligação: nenhuma CHEGA nele (ele abre na página); a que SAI dele vai para onde o botão leva (página de desconto,
+    obrigado da captura, WhatsApp...) e o quadro a desenha partindo do próprio pop-up. Ex.: `{ "id": "PP1", "forma":
+    "popup", "dentroDe": "PV1", "tipo": "saida", "nome": "Pop-up de saída da página de vendas", "titulo": "Espere!
+    Leve com 20% de desconto.", "botao": "Quero o desconto", "gatilho": "ao tentar sair da página" }` +
+    `{ "de": "PP1", "para": "DS1", "rotulo": "botão do pop-up" }`.
+  - **Upsell de 1 clique** (página que aparece DEPOIS do pagamento oferecendo outro produto) é outra coisa: etapa
+    própria (`forma: "pagina"`, `"video"` ou `"checkout"`, com `preco`), ligada ao checkout com `rotulo: "1 clique"`.
+    No exemplo: `CK2` "Kit de clareamento caseiro R$ 147 (1 clique)", `status: "inferido"` porque a página de 1 clique
+    não foi aberta. O conferidor recusa checkout ligado a checkout com cara de order bump ("adicional", "order bump",
+    "no checkout" no rótulo ou no nome): ou é `bump`, ou o rótulo da ligação diz `"1 clique"`.
 - `ligacoes` (lista) — setas entre etapas: `de` (id), `para` (id), `rotulo` (opcional, `"60%"`, `"1 clique"`),
   `tracejada` (`true` = caminho deduzido), `fonte` (de onde a pesquisa VIU o lead passar de uma etapa para a outra:
   `"objetivo-4-funis/funil-x.md, botão \"Assistir agora\" da página"`).
@@ -408,7 +435,7 @@ Fonte: tudo o que a pesquisa salvou. Uma ficha por PRODUTO descoberto (do caso e
 concorrentes dele). Só o que está no material salvo; nada inventado; nenhum conselho.
 
 - `lista` (lista) — **uma ficha por OFERTA que o lead pode comprar ou pegar** (cada degrau pago ou grátis da escada:
-  avaliação, kit, tratamento, mentoria...), não uma por funil. Um order bump com preço próprio também é uma oferta.
+  avaliação, kit, tratamento, mentoria...), não uma por funil. Um order bump (`forma: "bump"`) com preço próprio também é uma oferta.
   Itens:
   - `produto` (texto) — `"Avaliação com escaneamento 3D"`.
   - `etapas` (ids) — onde a ficha aparece (cartões de checkout/cota/consultor/aula/zoom e degraus com essas etapas ganham o selo "Ficha hackeada · N respostas").
