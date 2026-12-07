@@ -28,7 +28,8 @@ const ETAPA = {}; D.etapas.forEach(e => { ETAPA[e.id] = e; });
    - ORDER BUMP (forma "bump"): a caixa "adicionar ao pedido". Mora onde apareceu: checkout de qualquer nivel
      (frontend, backend, highend) ou a pagina de um upsell. Sem seta.
    - POP-UP (forma "popup"): janela que abre por cima da pagina. tipo "saida" (intencao de saida: texto e botao),
-     "captura" (pede nome, e-mail...) ou "outro". A seta de SAIDA dele (para onde o botao leva) parte do proprio pop-up. */
+     "captura" (pede nome, e-mail...) ou "outro". O de saida fica ACIMA da pagina; os outros, abaixo. A seta de SAIDA
+     dele (para onde o botao leva) parte do proprio pop-up. */
 const ehBump = e => !!(e && e.forma === 'bump');
 const ehPopup = e => !!(e && e.forma === 'popup');
 const ehAnexo = e => ehBump(e) || ehPopup(e);
@@ -273,8 +274,12 @@ const ROTULO_CURTO_DO_POPUP = { saida: 'pop-up de saída', captura: 'pop-up de c
 const tipoDoPopup = e => ROTULO_DO_POPUP[e.tipo] ? e.tipo : 'outro';
 const ondeOsBumpsAparecem = id => ETAPA[id].forma === 'checkout' ? 'no mesmo checkout' : 'na mesma página';
 const nomeDoBump = e => { const p = precoDa(e); return (p ? e.nome.replace(p.valor, '') : e.nome).replace(/\(\s*adicional\s*\)/i, '').replace(/^\s*(order bump|adicional no checkout)\s*[:—-]\s*/i, '').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').replace(/[\s—-]+$/, '').trim(); };
-function htmlBlocoDeAnexos(idDaEtapa, fase) {
-  const etapa = ETAPA[idDaEtapa], bumps = bumpsDa(idDaEtapa), popups = popupsDa(idDaEtapa);
+/* pop-up de intencao de saida fica ACIMA da pagina (ele abre quando o mouse sobe para sair); o resto fica abaixo */
+const popupDeSaida = e => tipoDoPopup(e) === 'saida';
+const temAnexosEm = (id, lugar) => lugar === 'acima' ? popupsDa(id).some(popupDeSaida) : popupsDa(id).some(e => !popupDeSaida(e)) || bumpsDa(id).length > 0;
+function htmlBlocoDeAnexos(idDaEtapa, fase, lugar) {
+  const etapa = ETAPA[idDaEtapa], bumps = lugar === 'acima' ? [] : bumpsDa(idDaEtapa);
+  const popups = popupsDa(idDaEtapa).filter(e => (lugar === 'acima') === popupDeSaida(e));
   /* sem print guardado, o bump nao reserva lugar para miniatura (o nome ganha a largura toda) */
   const miniatura = e => {
     const midias = midiasDa(e);
@@ -293,13 +298,14 @@ function htmlBlocoDeAnexos(idDaEtapa, fase) {
         <div class="botao-popup">${esc(e.botao || 'Botão')}</div>${selo(e)}</div></div>`; };
   const itemBump = e => `<div class="item-bump${quebraDa(e) ? ' quebrada' : ''}${midiasDa(e).length ? '' : ' sem-print'}" data-etapa="${esc(e.id)}" data-fase="${esc(fase)}" tabindex="0" role="button" aria-label="${esc(`Order bump: ${e.nome}${precoDa(e) ? ', ' + precoDa(e).valor : ''}. Aparece em ${etapa.nome}. Enter ou espaço abre os order bumps desta etapa.`)}"><div class="caixa-de-marcar" aria-hidden="true"></div>${miniatura(e)}<div class="texto-bump"><small>Adicionar</small><h4 class="nome-bump">${esc(nomeDoBump(e))}</h4><div class="linha-preco-bump">${preco(e)}${selo(e)}</div></div></div>`;
   const partes = [];
-  if (popups.length) partes.push(`<div class="cabeca-bumps">${popups.length === 1 ? 'Pop-up nesta página' : popups.length + ' pop-ups nesta página'}</div><div class="lista-bumps lista-popups">${popups.map(itemPopup).join('')}</div>`);
+  const nomeDosPopups = lugar === 'acima' ? (popups.length === 1 ? 'Pop-up ao tentar sair' : popups.length + ' pop-ups ao tentar sair') : (popups.length === 1 ? 'Pop-up nesta página' : popups.length + ' pop-ups nesta página');
+  if (popups.length) partes.push(`<div class="cabeca-bumps cabeca-popups">${nomeDosPopups}</div><div class="lista-bumps lista-popups">${popups.map(itemPopup).join('')}</div>`);
   if (bumps.length) partes.push(`<div class="cabeca-bumps">${contaBumps} ${ondeOsBumpsAparecem(idDaEtapa)}</div><div class="lista-bumps">${bumps.map(itemBump).join('')}</div>`);
   const meio = `<div class="camada camada-meio">${partes.join('<div class="entre-anexos"></div>')}</div>`;
   const linhasDeLonge = [...popups.map(e => `<span>+ ${esc(ROTULO_CURTO_DO_POPUP[tipoDoPopup(e)])}</span>`),
     ...(bumps.length ? [`<span>+ ${esc(contaBumps)}</span><b>${bumps.map(e => precoDa(e) ? precoDa(e).valor : '?').join(' · ')}</b>`] : [])];
   const longe = `<div class="camada camada-longe" aria-hidden="true"><div class="bumps-de-longe">${linhasDeLonge.join('')}</div></div>`;
-  return `<div class="bloco-bumps" data-etapa-dona="${esc(idDaEtapa)}" style="--vao:${VAO_DO_BLOCO_DE_ANEXOS}px">${meio}${longe}</div>`;
+  return `<div class="bloco-bumps ${lugar}" data-etapa-dona="${esc(idDaEtapa)}" data-lugar="${lugar}" style="--vao:${VAO_DO_BLOCO_DE_ANEXOS}px">${meio}${longe}</div>`;
 }
 
 /* =====================================================================
@@ -415,7 +421,10 @@ async function montarRegiaoDosFunis() {
         elementos[id] = el(`<div class="cartao-pagina${quebraDa(e) ? ' quebrada' : ''}${paginaFalsa(e) ? ' falsa' : ''}${e.status === 'parado' ? ' parada' : ''}" data-etapa="${esc(id)}" data-fase="${esc(faseDoId[id])}" tabindex="0" role="button" aria-label="${esc(tipoDa(e).rotulo + ': ' + e.nome + (precoDa(e) ? ', ' + precoDa(e).valor : '') + (quebraDa(e) ? '. Quebrado.' : '') + ' Fase: ' + fase + '. Enter ou espaço abre a ficha.')}">${htmlCartao(e)}</div>`);
       }
       palco.appendChild(elementos[id]);
-      if (ANEXOS_DA_ETAPA[id]) { blocosDeAnexos[id] = el(htmlBlocoDeAnexos(id, faseDoId[id])); palco.appendChild(blocosDeAnexos[id]); }
+      ['acima', 'abaixo'].filter(lugar => temAnexosEm(id, lugar)).forEach(lugar => {
+        const bloco = el(htmlBlocoDeAnexos(id, faseDoId[id], lugar));
+        (blocosDeAnexos[id] = blocosDeAnexos[id] || {})[lugar] = bloco; palco.appendChild(bloco);
+      });
     });
   });
   /* LIGACAO ENTRE FUNIS: "Ascensão" so quando sobe de nivel na escada pelo PRECO (adaptador.js: ehAscensao / nivelDaAscensao):
@@ -470,18 +479,18 @@ async function montarRegiaoDosFunis() {
       c.classList.remove('medindo');
       const altura = Math.ceil(Math.max(...alturas));
       c.style.height = altura + 'px';
-      /* etapa com anexos (order bumps, pop-ups): o no ocupa o cartao + o bloco dos anexos (nada encosta nele), mas as
-         linhas continuam entrando e saindo no meio do CARTAO (ancora = so o cartao) */
-      const bloco = blocosDeAnexos[id];
-      let alturaDoBloco = 0, vao = 0;
-      if (bloco) {
+      /* etapa com anexos: o no ocupa [bloco de cima] + cartao + [bloco de baixo] (nada encosta neles), mas as linhas
+         continuam entrando e saindo no meio do CARTAO (ancora = so o cartao; acima = quanto o cartao desce) */
+      const blocos = blocosDeAnexos[id] || {}, alturaDe = {};
+      Object.entries(blocos).forEach(([lugar, bloco]) => {
         bloco.classList.add('medindo');
-        alturaDoBloco = Math.ceil(Math.max(...[...bloco.querySelectorAll(':scope > .camada')].map(cam => cam.offsetHeight)));
+        alturaDe[lugar] = Math.ceil(Math.max(...[...bloco.querySelectorAll(':scope > .camada')].map(cam => cam.offsetHeight)));
         bloco.classList.remove('medindo');
-        bloco.style.height = alturaDoBloco + 'px';
-        vao = VAO_DO_BLOCO_DE_ANEXOS;
-      }
-      novoNo(id, { tipo: 'cartao', el: c, funil: f.numero, fase: faseDoId[id], ordem, w: LARGURA_CARTAO, ancora: altura, h: altura + (bloco ? vao + alturaDoBloco : 0), bloco, vao });
+        bloco.style.height = alturaDe[lugar] + 'px';
+      });
+      const vao = VAO_DO_BLOCO_DE_ANEXOS;
+      const acima = blocos.acima ? alturaDe.acima + vao : 0, abaixo = blocos.abaixo ? vao + alturaDe.abaixo : 0;
+      novoNo(id, { tipo: 'cartao', el: c, funil: f.numero, fase: faseDoId[id], ordem, w: LARGURA_CARTAO, ancora: altura, h: acima + altura + abaixo, blocos, acima, vao });
     }));
     /* --- ligacoes (as que cruzam de um funil para o seguinte viram a pilula de ascensao) --- */
     const arestas = [], ascensoes = {};
@@ -564,12 +573,12 @@ async function montarRegiaoDosFunis() {
       x += largura + ESPACO_COLUNA;
     });
     /* --- posicao vertical: baricentro dos vizinhos, sem sobrepor (varias passadas) --- */
-    const centro = n => n.topo + n.ancora / 2;
+    const centro = n => n.topo + (n.acima || 0) + n.ancora / 2;
     function arrumar(col, desejado) {
       const itens = col.map((n, i) => ({ n, alvo: desejado(n), i })).sort((a, b) => (a.alvo - b.alvo) || (a.i - b.i));
       let fim = -Infinity;
       itens.forEach(it => {
-        let topo = it.alvo - it.n.ancora / 2;
+        let topo = it.alvo - (it.n.acima || 0) - it.n.ancora / 2;
         if (topo < fim) topo = fim;
         it.n.topo = topo; fim = topo + it.n.h + (it.n.tipo === 'fantasma' ? 18 : ESPACO_VERTICAL);
       });
@@ -603,9 +612,12 @@ async function montarRegiaoDosFunis() {
       n.topo += desloc;
       if (!n.el) return;
       n.el.style.left = (n.x - n.w / 2) + 'px';
-      n.el.style.top = n.topo + 'px';
+      n.el.style.top = (n.topo + (n.acima || 0)) + 'px';
       if (n.tipo === 'ascensao') n.el.style.width = n.w + 'px';
-      if (n.bloco) { n.bloco.style.left = (n.x - n.w / 2) + 'px'; n.bloco.style.top = (n.topo + n.ancora + n.vao) + 'px'; }
+      Object.entries(n.blocos || {}).forEach(([lugar, bloco]) => {
+        bloco.style.left = (n.x - n.w / 2) + 'px';
+        bloco.style.top = (lugar === 'acima' ? n.topo : n.topo + n.acima + n.ancora + n.vao) + 'px';
+      });
     });
     const fundo = Math.max(...lista.map(n => n.topo + n.h));
     /* --- funil como LINHA DO TEMPO DE FASES: um trilho no alto com um marcador numerado por fase;
@@ -662,17 +674,17 @@ async function montarRegiaoDosFunis() {
       palco.insertBefore(sep, svg);
     });
     /* cada anexo (order bump, pop-up) tambem e um no (ir para a etapa, anotacoes a mao, ficha, ponto de saida da seta), medido dentro do bloco */
-    lista.filter(n => n.bloco).forEach(n => {
-      const xDoBloco = n.x - n.w / 2, yDoBloco = n.topo + n.ancora + n.vao;
-      n.bloco.classList.add('medindo');   /* mede com a camada do meio sempre visivel (de longe ela some) */
-      n.bloco.querySelectorAll('.camada-meio [data-etapa]').forEach(item => {
+    lista.filter(n => n.blocos).forEach(n => Object.values(n.blocos).forEach(bloco => {
+      const xDoBloco = parseFloat(bloco.style.left), yDoBloco = parseFloat(bloco.style.top);
+      bloco.classList.add('medindo');   /* mede com a camada do meio sempre visivel (de longe ela some) */
+      bloco.querySelectorAll('.camada-meio [data-etapa]').forEach(item => {
         let dx = 0, dy = 0;
-        for (let p = item; p && p !== n.bloco; p = p.offsetParent) { dx += p.offsetLeft; dy += p.offsetTop; }
+        for (let p = item; p && p !== bloco; p = p.offsetParent) { dx += p.offsetLeft; dy += p.offsetTop; }
         item.dataset.marcaId = 'etapa-' + item.dataset.etapa;
         nosDoQuadro[item.dataset.etapa] = { el: item, x: xDoBloco + dx, y: yDoBloco + dy, w: item.offsetWidth, h: item.offsetHeight, local: true, alerta: !!quebraDa(ETAPA[item.dataset.etapa]) };
       });
-      n.bloco.classList.remove('medindo');
-    });
+      bloco.classList.remove('medindo');
+    }));
     /* --- linhas: curvas suaves entre colunas; reto dentro do espaco reservado --- */
     const lado = (n, saida) => n.tipo === 'fantasma' ? (saida ? direitaDaColuna[n.rank] : esquerdaDaColuna[n.rank]) : n.x + (saida ? n.w / 2 : -n.w / 2);
     segmentos.forEach(s => {
@@ -694,7 +706,7 @@ async function montarRegiaoDosFunis() {
       ligacoesDesenhadas.push({ de: s.saidaDe || s.de, para: s.para, rotulo: s.rotulo });
     });
     lista.forEach(n => { if (n.el && n.id) n.el.dataset.marcaId = 'etapa-' + n.id; });   /* codigo para as anotacoes a mao */
-    lista.filter(n => n.tipo === 'cartao' || n.tipo === 'pilula').forEach(n => { nosDoQuadro[n.id] = { el: n.el, x: n.x - n.w / 2, y: n.topo, w: n.w, h: n.ancora, local: true, alerta: !!quebraDa(ETAPA[n.id]) }; });
+    lista.filter(n => n.tipo === 'cartao' || n.tipo === 'pilula').forEach(n => { nosDoQuadro[n.id] = { el: n.el, x: n.x - n.w / 2, y: n.topo + (n.acima || 0), w: n.w, h: n.ancora, local: true, alerta: !!quebraDa(ETAPA[n.id]) }; });
     lista.filter(n => n.tipo === 'ascensao').forEach(n => { nosDoQuadro[n.id] = { el: n.el, x: n.x - n.w / 2, y: n.topo, w: n.w, h: n.ancora, local: true, ascensao: true }; });
     larguraMaxima = Math.max(larguraMaxima, x - metade);
     topoDaLinha = fundo + FUNDO_DAS_FAIXAS + ESPACO_ENTRE_LINHAS_DE_FUNIS;

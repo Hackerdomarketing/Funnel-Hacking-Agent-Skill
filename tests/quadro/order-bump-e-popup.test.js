@@ -1,7 +1,7 @@
 // Anexos de uma etapa: order bump e pop-up. Aparecem DENTRO de uma pagina (etapas[].dentroDe) e nao sao passo seguinte.
 // - Order bump: em qualquer etapa onde se compra (checkout de frontend, backend, highend, pagina de upsell); sem ligacao.
 // - Pop-up: tipo saida / captura / outro; nenhuma ligacao chega nele; a que sai (para onde o botao leva) parte dele.
-// O quadro desenha os dois menores, embaixo da etapa, na mesma fase e coluna.
+// O quadro desenha os dois menores, na mesma fase e coluna da etapa: embaixo dela, menos o pop-up de intencao de saida, que fica acima.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -147,12 +147,14 @@ test('no navegador: bumps e pop-ups embaixo da etapa onde aparecem (checkout e u
   for (const [id, [idDaEtapa, cx]] of Object.entries(dono)) {
     const a = porId[id];
     assert.strictEqual(a.fase, r.fases[idDaEtapa], `${id} fica na fase de ${idDaEtapa}`);
-    assert.ok(a.top >= cx.bottom, `${id} fica embaixo de ${idDaEtapa}`);
+    if (id === 'PS') assert.ok(a.bottom <= cx.top, 'o pop-up de intencao de saida fica ACIMA da pagina');
+    else assert.ok(a.top >= cx.bottom, `${id} fica embaixo de ${idDaEtapa}`);
+    if (id === 'PS' || id === 'PC') assert.ok(a.width < cx.width * 0.75, `${id} e mais estreito que a pagina (uma janelinha por cima dela)`);
     assert.ok(a.left >= cx.left - 1 && a.right <= cx.right + 1, `${id} fica na coluna de ${idDaEtapa}`);
     assert.ok(a.height < cx.height, `${id} e menor que o cartao de ${idDaEtapa}`);
   }
   assert.strictEqual(r.fases.UP, 'aumento', 'a pagina do upsell e "Aumento de ticket"');
-  assert.ok(porId.OB2.top >= porId.OB1.bottom && porId.PC.top >= porId.PS.bottom, 'um embaixo do outro, sem se cobrir');
+  assert.ok(porId.OB2.top >= porId.OB1.bottom, 'um bump embaixo do outro, sem se cobrir');
   assert.match(porId.PS.texto, /Pop-up de intenção de saída/); assert.match(porId.PS.texto, /Espere! Leve o curso com 20% de desconto\./);
   assert.match(porId.PS.texto, /Quero o desconto/); assert.match(porId.PS.texto, /ao tentar sair da página/);
   assert.match(porId.PC.texto, /Pop-up de captura/); assert.match(porId.PC.texto, /Nome/); assert.match(porId.PC.texto, /E-mail/);

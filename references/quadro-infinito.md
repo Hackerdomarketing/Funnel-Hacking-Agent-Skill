@@ -253,7 +253,8 @@ Fonte: `objetivo-4-funis/funil-<alvo>.md` (mapa com [CONFIRMADO]/[INFERIDO]), `p
     + `"quebrasTecnicas": { "CKM": "checkout fora do ar (404)" }`.
   - **Anexos de uma etapa: order bump e pop-up.** Os dois aparecem DENTRO de uma página e NÃO são um passo seguinte:
     cada um é uma etapa própria com `dentroDe: "<id da etapa onde a pesquisa o viu>"`, no MESMO funil dela. O quadro os
-    desenha menores, embaixo do cartão dessa etapa, na mesma coluna e na mesma fase.
+    desenha menores, embaixo do cartão dessa etapa (o pop-up de intenção de saída fica ACIMA dela), na mesma coluna e
+    na mesma fase.
   - **Order bump** (caixa "adicionar ao pedido": o comprador marca e paga tudo junto) — `forma: "bump"`. Vale para a
     etapa onde a caixa APARECEU, qualquer que seja: checkout de frontend, de backend ou de highend, ou a página de um
     upsell (funis americanos usam bump até no upsell). Campos: `preco`, `imagens` (o print recortado da caixa),

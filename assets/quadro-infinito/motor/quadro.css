@@ -1190,6 +1190,12 @@ html:not([data-pronto="1"]) .mundo, html:not([data-pronto="1"]) .camada-leads{op
 /* POP-UP: mini janela por cima da pagina (barra com o tipo e o "x", quando abre, texto, campos da captura, botao).
    A seta de saida parte da borda direita dela. Mesmas cores neutras do quadro; o botao e claro, como um botao de verdade. */
 .entre-anexos{height:var(--wa-space-m)}
+/* pop-up menor que a pagina (uma janelinha por cima dela), centralizado na coluna */
+.lista-popups{margin-left:0;align-items:center}
+.lista-popups .item-popup{width:236px}
+.cabeca-popups{margin-left:0;text-align:center}
+/* bloco de CIMA (pop-up de intencao de saida): a linha pontilhada desce do bloco ate a pagina */
+.bloco-bumps.acima::before{left:50%;top:100%;height:var(--vao)}
 .item-popup{position:relative;cursor:pointer;border:2px solid var(--wa-color-neutral-border-loud);border-radius:var(--wa-border-radius-l);
   background:var(--wa-color-surface-raised);box-shadow:0 12px 28px rgba(0,0,0,.45);overflow:hidden;transition:border-color var(--wa-transition-normal)}
 .item-popup:hover{border-color:var(--wa-color-text-quiet)}
