@@ -188,6 +188,18 @@ test('motor: pagina/VSL depois do checkout vira "Aumento de ticket" (upsell) ou 
   assert.deepStrictEqual({ ...fases }, { P: 'captura', V: 'oferta', CK: 'oferta', UP: 'aumento', DS: 'aumento', CK2: 'aumento', MB: 'entrega' });
 });
 
+test('motor: pagina de oferta de 1 clique depois do checkout e "Aumento de ticket" mesmo levando so ao obrigado; obrigado e area de membros sao "Entrega"', () => {
+  const js = fs.readFileSync(path.join(MOTOR, 'quadro.js'), 'utf8');
+  const inicio = js.indexOf('const FASES = [');
+  const fim = js.indexOf('\n', js.indexOf('const ROTULO_DA_FALSA')) + 1;
+  const ETAPA = { PV: { forma: 'pagina' }, CK: { forma: 'checkout' }, UP: { forma: 'pagina' }, TY: { forma: 'obrigado' }, MB: { forma: 'pagina' }, UP2: { forma: 'video', preco: 'R$ 97' } };
+  const D = { ligacoes: [{ de: 'PV', para: 'CK' }, { de: 'CK', para: 'UP', rotulo: '1 clique' }, { de: 'UP', para: 'TY' }, { de: 'TY', para: 'MB' }, { de: 'CK', para: 'UP2' }] };
+  const contexto = vm.createContext({ ETAPA, D });
+  vm.runInContext(js.slice(inicio, fim) + '\nthis.classificarFases = classificarFases;', contexto);
+  const fases = contexto.classificarFases(Object.keys(ETAPA));
+  assert.deepStrictEqual({ ...fases }, { PV: 'oferta', CK: 'oferta', UP: 'aumento', TY: 'entrega', MB: 'entrega', UP2: 'aumento' });
+});
+
 // ---------- 4. no navegador: pilulas, criativo sem midia e titulos ----------
 
 const TITULO_COMPRIDO = 'Mentoria de implementação com segundo checkout e página antiga do mesmo grupo';

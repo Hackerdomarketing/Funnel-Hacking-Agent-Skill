@@ -23,6 +23,26 @@ const rotuloDoCaso = (grupo, chave, padrao) => { const g = ROTULOS[grupo]; retur
 })(R.trocasDeNome);
 const BASE = R.pastaDoCaso;
 const ETAPA = {}; D.etapas.forEach(e => { ETAPA[e.id] = e; });
+/* ANEXOS DE UMA ETAPA: o que aparece DENTRO de uma pagina e nao e um passo seguinte. Ficam pendurados embaixo do
+   cartao da etapa onde a pesquisa os viu, na mesma coluna e na mesma fase. etapas[].dentroDe = "<id dessa etapa>".
+   - ORDER BUMP (forma "bump"): a caixa "adicionar ao pedido". Mora onde apareceu: checkout de qualquer nivel
+     (frontend, backend, highend) ou a pagina de um upsell. Sem seta.
+   - POP-UP (forma "popup"): janela que abre por cima da pagina. tipo "saida" (intencao de saida: texto e botao),
+     "captura" (pede nome, e-mail...) ou "outro". O de saida fica ACIMA da pagina; os outros, abaixo. A seta de SAIDA
+     dele (para onde o botao leva) parte do proprio pop-up. */
+const ehBump = e => !!(e && e.forma === 'bump');
+const ehPopup = e => !!(e && e.forma === 'popup');
+const ehAnexo = e => ehBump(e) || ehPopup(e);
+const ANEXOS_DA_ETAPA = {};   // id da etapa -> { bumps: [], popups: [] }
+D.etapas.forEach(e => {
+  if (!ehAnexo(e) || !ETAPA[e.dentroDe] || ehAnexo(ETAPA[e.dentroDe])) return;
+  const anexos = ANEXOS_DA_ETAPA[e.dentroDe] = ANEXOS_DA_ETAPA[e.dentroDe] || { bumps: [], popups: [] };
+  (ehBump(e) ? anexos.bumps : anexos.popups).push(e);
+});
+const bumpsDa = id => (ANEXOS_DA_ETAPA[id] || {}).bumps || [];
+const popupsDa = id => (ANEXOS_DA_ETAPA[id] || {}).popups || [];
+/* na arrumacao das colunas, a seta que sai de um anexo conta como saindo da etapa onde ele aparece */
+const etapaDona = id => ehAnexo(ETAPA[id]) && ETAPA[ETAPA[id].dentroDe] ? ETAPA[id].dentroDe : id;
 const LARGURA_CARTAO = 360, ESPACO_COLUNA = 170, ESPACO_VERTICAL = 56;
 /* NIVEIS DE ZOOM (dois relogios separados: os blocos do mosaico e os funis trocam de camada em pontos diferentes)
    - blocos (todas as regioes menos os funis): abaixo de 15% so o titulo GRANDE + numero-chave (placa de longe);
@@ -72,6 +92,8 @@ const TIPOS = {
   pagina: { rotulo: 'Página', icone: 'file-lines', desenho: 'video' },
   video: { rotulo: 'VSL', icone: 'circle-play', desenho: 'video' },
   checkout: { rotulo: 'Checkout', icone: 'cart-shopping', desenho: 'checkout' },
+  bump: { rotulo: 'Order bump', icone: 'cart-shopping', desenho: 'checkout' },
+  popup: { rotulo: 'Pop-up', icone: 'expand', desenho: 'inscricao' },
   whatsapp: { rotulo: 'WhatsApp', icone: 'whatsapp', desenho: 'conversa' },
   aula: { rotulo: 'Aula ao vivo', icone: 'chalkboard-user', desenho: 'webinar' },
   formulario: { rotulo: 'Formulário', icone: 'clipboard-list', desenho: 'formulario' },
@@ -205,7 +227,7 @@ function htmlCartao(e) {
   /* cada camada e um wa-card nativo: miniatura no slot "media", tipo no "header", numeros no "footer" */
   const meio = `<div class="camada camada-meio"><wa-card appearance="outlined">${miniatura.replace(/^<div class="miniatura/, '<div slot="media" class="miniatura')}
       <div slot="header">${cabecalho('meio')}</div>
-      ${blocoCloaker}<h3 class="nome-cartao">${esc(e.nome)}</h3>${fichaDoProduto(e.id) && ['checkout','cota','consultor','aula','zoom'].includes(e.forma) ? `<div class="linha-selo-ficha">${seloFichaHackeada(fichaDoProduto(e.id))}</div>` : ''}
+      ${blocoCloaker}<h3 class="nome-cartao">${esc(e.nome)}</h3>${fichaDoProduto(e.id) && ['checkout','bump','cota','consultor','aula','zoom'].includes(e.forma) ? `<div class="linha-selo-ficha">${seloFichaHackeada(fichaDoProduto(e.id))}</div>` : ''}
       ${e.endereco || e.dominio ? `<div class="endereco-cartao">${icone('link')}<span>${esc(e.dominio || e.endereco)}</span></div>` : ''}
       ${barra}
       ${numeros.length ? `<div slot="footer" class="grade-numeros um">${numeros.join('')}</div>` : ''}</wa-card></div>`;
@@ -241,6 +263,51 @@ function htmlPilhaSorteio(e) {
   return meio + longe;
 }
 
+/* ---------- ANEXOS DE UMA ETAPA: um bloco so, pendurado embaixo do cartao dela ----------
+   Pop-up: mini janela (barra com o tipo e o "x", quando aparece, o texto, os campos se for de captura, o botao).
+   Order bump: imita a caixa real (quadradinho de marcar, "Adicionar", print da caixa, nome e preco, borda tracejada);
+   clicar em qualquer bump abre a gaveta com TODOS os bumps daquela etapa.
+   De longe o bloco vira linhas curtas: "+ pop-up de saida", "+ N order bumps" e os precos. */
+const VAO_DO_BLOCO_DE_ANEXOS = 30;
+const ROTULO_DO_POPUP = { saida: 'Pop-up de intenção de saída', captura: 'Pop-up de captura', outro: 'Pop-up' };
+const ROTULO_CURTO_DO_POPUP = { saida: 'pop-up de saída', captura: 'pop-up de captura', outro: 'pop-up' };
+const tipoDoPopup = e => ROTULO_DO_POPUP[e.tipo] ? e.tipo : 'outro';
+const ondeOsBumpsAparecem = id => ETAPA[id].forma === 'checkout' ? 'no mesmo checkout' : 'na mesma página';
+const nomeDoBump = e => { const p = precoDa(e); return (p ? e.nome.replace(p.valor, '') : e.nome).replace(/\(\s*adicional\s*\)/i, '').replace(/^\s*(order bump|adicional no checkout)\s*[:—-]\s*/i, '').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').replace(/[\s—-]+$/, '').trim(); };
+/* pop-up de intencao de saida fica ACIMA da pagina (ele abre quando o mouse sobe para sair); o resto fica abaixo */
+const popupDeSaida = e => tipoDoPopup(e) === 'saida';
+const temAnexosEm = (id, lugar) => lugar === 'acima' ? popupsDa(id).some(popupDeSaida) : popupsDa(id).some(e => !popupDeSaida(e)) || bumpsDa(id).length > 0;
+function htmlBlocoDeAnexos(idDaEtapa, fase, lugar) {
+  const etapa = ETAPA[idDaEtapa], bumps = lugar === 'acima' ? [] : bumpsDa(idDaEtapa);
+  const popups = popupsDa(idDaEtapa).filter(e => (lugar === 'acima') === popupDeSaida(e));
+  /* sem print guardado, o bump nao reserva lugar para miniatura (o nome ganha a largura toda) */
+  const miniatura = e => {
+    const midias = midiasDa(e);
+    return midias.length ? `<div class="miniatura miniatura-bump"><wa-lightbox label="${esc('Order bump: ' + e.nome)}">${midias.map((it, i) => htmlItem(it, i === 0)).join('')}</wa-lightbox></div>` : '';
+  };
+  const selo = e => e.status === 'inferido' ? '<wa-badge class="selo" variant="neutral" appearance="outlined" pill>Deduzido</wa-badge>'
+    : quebraDa(e) || e.status === 'quebrado' ? '<wa-badge class="selo" variant="danger" appearance="accent" pill>Quebrado</wa-badge>' : '';
+  const preco = e => { const p = precoDa(e); return p ? `<span class="preco-bump">${esc(p.valor)}</span>` : '<span class="preco-bump quieto">Preço não visto</span>'; };
+  const contaBumps = `${bumps.length} order ${bumps.length === 1 ? 'bump' : 'bumps'}`;
+  const itemPopup = e => { const tipo = tipoDoPopup(e);
+    return `<div class="item-popup tipo-${tipo}${quebraDa(e) ? ' quebrada' : ''}" data-etapa="${esc(e.id)}" data-fase="${esc(fase)}" tabindex="0" role="button" aria-label="${esc(`${ROTULO_DO_POPUP[tipo]}: ${e.titulo || e.nome}. Aparece em ${etapa.nome}. Enter ou espaço abre a ficha.`)}">
+      <div class="barra-popup"><span>${esc(ROTULO_DO_POPUP[tipo])}</span><span class="fechar-popup" aria-hidden="true">×</span></div>
+      <div class="corpo-popup">${e.gatilho ? `<div class="gatilho-popup">${icone('clock')}<span>${esc(e.gatilho)}</span></div>` : ''}
+        <div class="titulo-popup">${esc(e.titulo || e.nome)}</div>
+        ${(e.campos || []).map(c => `<div class="campo-popup">${esc(c)}</div>`).join('')}
+        <div class="botao-popup">${esc(e.botao || 'Botão')}</div>${selo(e)}</div></div>`; };
+  const itemBump = e => `<div class="item-bump${quebraDa(e) ? ' quebrada' : ''}${midiasDa(e).length ? '' : ' sem-print'}" data-etapa="${esc(e.id)}" data-fase="${esc(fase)}" tabindex="0" role="button" aria-label="${esc(`Order bump: ${e.nome}${precoDa(e) ? ', ' + precoDa(e).valor : ''}. Aparece em ${etapa.nome}. Enter ou espaço abre os order bumps desta etapa.`)}"><div class="caixa-de-marcar" aria-hidden="true"></div>${miniatura(e)}<div class="texto-bump"><small>Adicionar</small><h4 class="nome-bump">${esc(nomeDoBump(e))}</h4><div class="linha-preco-bump">${preco(e)}${selo(e)}</div></div></div>`;
+  const partes = [];
+  const nomeDosPopups = lugar === 'acima' ? (popups.length === 1 ? 'Pop-up ao tentar sair' : popups.length + ' pop-ups ao tentar sair') : (popups.length === 1 ? 'Pop-up nesta página' : popups.length + ' pop-ups nesta página');
+  if (popups.length) partes.push(`<div class="cabeca-bumps cabeca-popups">${nomeDosPopups}</div><div class="lista-bumps lista-popups">${popups.map(itemPopup).join('')}</div>`);
+  if (bumps.length) partes.push(`<div class="cabeca-bumps">${contaBumps} ${ondeOsBumpsAparecem(idDaEtapa)}</div><div class="lista-bumps">${bumps.map(itemBump).join('')}</div>`);
+  const meio = `<div class="camada camada-meio">${partes.join('<div class="entre-anexos"></div>')}</div>`;
+  const linhasDeLonge = [...popups.map(e => `<span>+ ${esc(ROTULO_CURTO_DO_POPUP[tipoDoPopup(e)])}</span>`),
+    ...(bumps.length ? [`<span>+ ${esc(contaBumps)}</span><b>${bumps.map(e => precoDa(e) ? precoDa(e).valor : '?').join(' · ')}</b>`] : [])];
+  const longe = `<div class="camada camada-longe" aria-hidden="true"><div class="bumps-de-longe">${linhasDeLonge.join('')}</div></div>`;
+  return `<div class="bloco-bumps ${lugar}" data-etapa-dona="${esc(idDaEtapa)}" data-lugar="${lugar}" style="--vao:${VAO_DO_BLOCO_DE_ANEXOS}px">${meio}${longe}</div>`;
+}
+
 /* =====================================================================
    1. FUNIS: camadas da esquerda para a direita (rank = coluna)
    ===================================================================== */
@@ -254,12 +321,13 @@ const quadros = [];          // enquadramentos: { nome, caixa:{x,y,w,h} } (preen
 /* ---------- FASES: cada etapa cai numa faixa vertical, calculada pela classificacao da etapa ----------
    Regra (le so os dados: a forma da etapa e as ligacoes dentro do proprio funil):
      AQUISICAO          anuncio, link direto, perfil, Instagram organico, sorteio de pagina (distribui o trafego)
-     CAPTURA            quiz, formulario, e pagina ou VSL que NAO leva direto a um checkout (pede o contato)
+     CAPTURA            quiz, formulario, e pagina ou VSL que NAO leva direto a um checkout e nao tem preco (pede o contato)
      NUTRICAO           conversa, obrigado, aula ou evento que vem ANTES de qualquer checkout do funil
-     OFERTA PRINCIPAL   primeiro checkout do caminho, pagina ou VSL que leva direto a um checkout,
+     OFERTA PRINCIPAL   primeiro checkout do caminho, pagina ou VSL que leva direto a um checkout ou tem preco proprio,
                         consultor e conversa que leva direto a um checkout ou a cota (venda conversada)
      AUMENTO DE TICKET  checkout que vem DEPOIS de outro checkout no mesmo caminho (upsell, downsell), e a pagina
-                        ou VSL depois de um checkout que leva a outra oferta (pagina do upsell/downsell)
+                        ou VSL depois de um checkout que leva a outra oferta, que tem preco proprio ou a que se chega
+                        por uma ligacao "1 clique" / upsell / downsell / recusa (pagina do upsell/downsell)
      ASCENSAO           produto final de alto valor (cota)
      ENTREGA            conversa, obrigado, aula ou evento que vem DEPOIS de um checkout (o que o comprador recebe)
    So aparecem as faixas que tem etapa naquele funil. */
@@ -273,10 +341,14 @@ function classificarFases(idsDoFunil) {
   const dentro = new Set(idsDoFunil);
   const succs = {}, preds = {};
   idsDoFunil.forEach(id => { succs[id] = []; preds[id] = []; });
-  D.ligacoes.forEach(l => { if (dentro.has(l.de) && dentro.has(l.para)) { succs[l.de].push(l.para); preds[l.para].push(l.de); } });
+  /* a seta que sai de um pop-up conta como saindo da pagina onde ele aparece */
+  const dona = id => (ETAPA[id] && (ETAPA[id].forma === 'bump' || ETAPA[id].forma === 'popup') && ETAPA[ETAPA[id].dentroDe]) ? ETAPA[id].dentroDe : id;
+  D.ligacoes.forEach(l => { const de = dona(l.de); if (dentro.has(de) && dentro.has(l.para)) { succs[de].push(l.para); preds[l.para].push(de); } });
   const temCheckoutAntes = id => { const vistos = new Set(); const fila = [...preds[id]];
     while (fila.length) { const p = fila.shift(); if (vistos.has(p)) continue; vistos.add(p); if (ETAPA[p].forma === 'checkout') return true; fila.push(...preds[p]); } return false; };
   const levaA = (id, formas) => succs[id].some(s => formas.includes(ETAPA[s].forma));
+  /* oferta depois do pagamento: a seta que chega diz "1 clique", upsell, downsell ou recusa */
+  const chegaComoOferta = id => D.ligacoes.some(l => l.para === id && dentro.has(dona(l.de)) && /clique|upsell|downsell|recusa/i.test(l.rotulo || ''));
   const fase = {};
   idsDoFunil.forEach(id => {
     const f = ETAPA[id].forma;
@@ -284,8 +356,8 @@ function classificarFases(idsDoFunil) {
     else if (['quiz', 'formulario'].includes(f)) fase[id] = 'captura';
     else if (f === 'checkout') fase[id] = temCheckoutAntes(id) ? 'aumento' : 'oferta';
     /* pagina ou VSL DEPOIS de um checkout: oferta seguinte (upsell/downsell) se leva a outra oferta; senao, entrega */
-    else if ((f === 'pagina' || f === 'video') && temCheckoutAntes(id)) fase[id] = levaA(id, ['checkout', 'pagina', 'video']) ? 'aumento' : 'entrega';
-    else if (f === 'pagina' || f === 'video') fase[id] = levaA(id, ['checkout']) ? 'oferta' : 'captura';
+    else if ((f === 'pagina' || f === 'video') && temCheckoutAntes(id)) fase[id] = levaA(id, ['checkout', 'pagina', 'video']) || ETAPA[id].preco || chegaComoOferta(id) ? 'aumento' : 'entrega';
+    else if (f === 'pagina' || f === 'video') fase[id] = levaA(id, ['checkout']) || ETAPA[id].preco ? 'oferta' : 'captura';   /* com preco proprio = pagina de oferta */
     else if (f === 'consultor') fase[id] = 'oferta';
     else if (f === 'cota') fase[id] = 'ascensao';
     else if (f === 'whatsapp' && levaA(id, ['checkout', 'cota'])) fase[id] = 'oferta';
@@ -293,6 +365,8 @@ function classificarFases(idsDoFunil) {
   });
   /* CLOAKER: a pagina falsa fica na MESMA fase (coluna) da pagina real, ao lado dela, como ramo lateral */
   idsDoFunil.forEach(id => { const cloaker = ETAPA[id].cloaker; if (paginaFalsa(ETAPA[id]) && dentro.has(cloaker.real) && fase[cloaker.real]) fase[id] = fase[cloaker.real]; });
+  /* ORDER BUMP e POP-UP: fazem parte da etapa onde aparecem, entao ficam na fase dela */
+  idsDoFunil.forEach(id => { if (dona(id) !== id && fase[dona(id)]) fase[id] = fase[dona(id)]; });
   return fase;
 }
 /* CLOAKER: etapas[].cloaker = { papel: 'falsa' | 'real', real: '<id da real>' (so na falsa),
@@ -335,11 +409,11 @@ async function montarRegiaoDosFunis() {
   /* 1) cria tudo (cartoes e pilhas de sorteio) e espera a biblioteca desenhar; so depois mede.
      Sem post-it preso no funil: a quebra virou selo no cartao e entra na lista de alertas do Diagnostico;
      o detalhe (bumps, cota sem preco) fica na ficha da etapa. */
-  const elementos = {};
+  const elementos = {}, blocosDeAnexos = {};
   R.funis.forEach(f => {
     f.etapas.forEach(id => {
       const e = ETAPA[id];
-      if (!e) return;
+      if (!e || ehAnexo(e)) return;   /* order bump e pop-up entram no bloco da etapa onde aparecem (logo abaixo) */
       const fase = FASES[ORDEM_DA_FASE[faseDoId[id]]].nome;
       if (e.forma === 'rotador') {
         elementos[id] = el(`<div class="cartao-pagina cartao-pilha${e.status === 'parado' ? ' parada' : ''}" data-etapa="${esc(id)}" data-fase="${esc(faseDoId[id])}" tabindex="0" role="button" aria-label="${esc(`Sorteio de página ${e.nome}${e.status === 'parado' ? ', parado' : ''}: ${(e.rotador || []).map(v => v[0] + ' ' + v[1] + '%').join(', ')}. Fase: ${fase}. Enter ou espaço abre a ficha.`)}">${htmlPilhaSorteio(e)}</div>`);
@@ -347,6 +421,10 @@ async function montarRegiaoDosFunis() {
         elementos[id] = el(`<div class="cartao-pagina${quebraDa(e) ? ' quebrada' : ''}${paginaFalsa(e) ? ' falsa' : ''}${e.status === 'parado' ? ' parada' : ''}" data-etapa="${esc(id)}" data-fase="${esc(faseDoId[id])}" tabindex="0" role="button" aria-label="${esc(tipoDa(e).rotulo + ': ' + e.nome + (precoDa(e) ? ', ' + precoDa(e).valor : '') + (quebraDa(e) ? '. Quebrado.' : '') + ' Fase: ' + fase + '. Enter ou espaço abre a ficha.')}">${htmlCartao(e)}</div>`);
       }
       palco.appendChild(elementos[id]);
+      ['acima', 'abaixo'].filter(lugar => temAnexosEm(id, lugar)).forEach(lugar => {
+        const bloco = el(htmlBlocoDeAnexos(id, faseDoId[id], lugar));
+        (blocosDeAnexos[id] = blocosDeAnexos[id] || {})[lugar] = bloco; palco.appendChild(bloco);
+      });
     });
   });
   /* LIGACAO ENTRE FUNIS: "Ascensão" so quando sobe de nivel na escada pelo PRECO (adaptador.js: ehAscensao / nivelDaAscensao):
@@ -369,9 +447,9 @@ async function montarRegiaoDosFunis() {
   };
   const pilulasDeAscensao = {};
   D.ligacoes.forEach(l => {
-    const funilDeOrigem = funilDoId[l.de], funilDeDestino = funilDoId[l.para];
+    const funilDeOrigem = funilDoId[etapaDona(l.de)], funilDeDestino = funilDoId[l.para];
     if (!funilDeOrigem || !funilDeDestino || funilDeOrigem === funilDeDestino) return;
-    const nivel = nivelDaAscensao(precoDoProduto(l.de, 'antes'), precoDoProduto(l.para, 'depois'));
+    const nivel = nivelDaAscensao(precoDoProduto(etapaDona(l.de), 'antes'), precoDoProduto(l.para, 'depois'));
     /* varias ligacoes para o mesmo funil: so e ascensao se TODAS sobem (e para o mesmo nivel) */
     nivelDaPilula[funilDeDestino] = funilDeDestino in nivelDaPilula ? (nivelDaPilula[funilDeDestino] === nivel ? nivel : null) : nivel;
   });
@@ -401,16 +479,29 @@ async function montarRegiaoDosFunis() {
       c.classList.remove('medindo');
       const altura = Math.ceil(Math.max(...alturas));
       c.style.height = altura + 'px';
-      novoNo(id, { tipo: 'cartao', el: c, funil: f.numero, fase: faseDoId[id], ordem, w: LARGURA_CARTAO, ancora: altura, h: altura });
+      /* etapa com anexos: o no ocupa [bloco de cima] + cartao + [bloco de baixo] (nada encosta neles), mas as linhas
+         continuam entrando e saindo no meio do CARTAO (ancora = so o cartao; acima = quanto o cartao desce) */
+      const blocos = blocosDeAnexos[id] || {}, alturaDe = {};
+      Object.entries(blocos).forEach(([lugar, bloco]) => {
+        bloco.classList.add('medindo');
+        alturaDe[lugar] = Math.ceil(Math.max(...[...bloco.querySelectorAll(':scope > .camada')].map(cam => cam.offsetHeight)));
+        bloco.classList.remove('medindo');
+        bloco.style.height = alturaDe[lugar] + 'px';
+      });
+      const vao = VAO_DO_BLOCO_DE_ANEXOS;
+      const acima = blocos.acima ? alturaDe.acima + vao : 0, abaixo = blocos.abaixo ? vao + alturaDe.abaixo : 0;
+      novoNo(id, { tipo: 'cartao', el: c, funil: f.numero, fase: faseDoId[id], ordem, w: LARGURA_CARTAO, ancora: altura, h: acima + altura + abaixo, blocos, acima, vao });
     }));
     /* --- ligacoes (as que cruzam de um funil para o seguinte viram a pilula de ascensao) --- */
     const arestas = [], ascensoes = {};
-    D.ligacoes.forEach(l => {
+    D.ligacoes.forEach(ligacao => {
+      /* seta que sai de um pop-up: na arrumacao conta como saindo da pagina dele; o desenho parte do pop-up (saidaDe) */
+      const l = Object.assign({}, ligacao, { de: etapaDona(ligacao.de) }), saidaDe = l.de !== ligacao.de ? ligacao.de : null;
       if (!nos[l.de] || !nos[l.para]) return;
       const funilDeOrigem = funilDoId[l.de], funilDeDestino = funilDoId[l.para];
       if (funilDeOrigem === funilDeDestino) {
         const falsa = paginaFalsa(ETAPA[l.para]);
-        arestas.push({ de: l.de, para: l.para, rotulo: l.rotulo || (falsa ? ROTULO_DA_FALSA : ''), inferida: falsa || !!l.tracejada, falsa });
+        arestas.push({ de: l.de, para: l.para, rotulo: l.rotulo || (falsa ? ROTULO_DA_FALSA : ''), inferida: falsa || !!l.tracejada, falsa, saidaDe });
         return;
       }
       const destino = R.funis.find(f => f.numero === funilDeDestino);
@@ -422,7 +513,7 @@ async function montarRegiaoDosFunis() {
         ascensoes[funilDeDestino] = idPilula;
       }
       const sobe = !!nivelDaPilula[funilDeDestino];   /* linha vermelha so na ascensao de verdade */
-      arestas.push({ de: l.de, para: idPilula, vermelha: sobe, inferida: !sobe && !!l.tracejada });
+      arestas.push({ de: l.de, para: idPilula, vermelha: sobe, inferida: !sobe && !!l.tracejada, saidaDe });
       arestas.push({ de: idPilula, para: l.para, vermelha: sobe, inferida: !sobe && !!l.tracejada, rotulo: l.rotulo });
     });
     arestas.forEach(a => { nos[a.de].succs.push(a.para); nos[a.para].preds.push(a.de); });
@@ -482,12 +573,12 @@ async function montarRegiaoDosFunis() {
       x += largura + ESPACO_COLUNA;
     });
     /* --- posicao vertical: baricentro dos vizinhos, sem sobrepor (varias passadas) --- */
-    const centro = n => n.topo + n.ancora / 2;
+    const centro = n => n.topo + (n.acima || 0) + n.ancora / 2;
     function arrumar(col, desejado) {
       const itens = col.map((n, i) => ({ n, alvo: desejado(n), i })).sort((a, b) => (a.alvo - b.alvo) || (a.i - b.i));
       let fim = -Infinity;
       itens.forEach(it => {
-        let topo = it.alvo - it.n.ancora / 2;
+        let topo = it.alvo - (it.n.acima || 0) - it.n.ancora / 2;
         if (topo < fim) topo = fim;
         it.n.topo = topo; fim = topo + it.n.h + (it.n.tipo === 'fantasma' ? 18 : ESPACO_VERTICAL);
       });
@@ -521,8 +612,12 @@ async function montarRegiaoDosFunis() {
       n.topo += desloc;
       if (!n.el) return;
       n.el.style.left = (n.x - n.w / 2) + 'px';
-      n.el.style.top = n.topo + 'px';
+      n.el.style.top = (n.topo + (n.acima || 0)) + 'px';
       if (n.tipo === 'ascensao') n.el.style.width = n.w + 'px';
+      Object.entries(n.blocos || {}).forEach(([lugar, bloco]) => {
+        bloco.style.left = (n.x - n.w / 2) + 'px';
+        bloco.style.top = (lugar === 'acima' ? n.topo : n.topo + n.acima + n.ancora + n.vao) + 'px';
+      });
     });
     const fundo = Math.max(...lista.map(n => n.topo + n.h));
     /* --- funil como LINHA DO TEMPO DE FASES: um trilho no alto com um marcador numerado por fase;
@@ -539,7 +634,8 @@ async function montarRegiaoDosFunis() {
       dasFases.forEach((c, i) => {
         const esquerda = esquerdaDaColuna[c.de] - metade + FOLGA_PAINEL, direita = direitaDaColuna[c.ate] + metade - FOLGA_PAINEL;
         const nome = FASES[ORDEM_DA_FASE[c.fase]].nome;
-        const quebradas = lista.filter(n => n.tipo === 'cartao' && funilDaColuna[n.rank] === f.numero && n.fase === c.fase && quebraDa(ETAPA[n.id])).length;
+        const quebradas = lista.filter(n => n.tipo === 'cartao' && funilDaColuna[n.rank] === f.numero && n.fase === c.fase)
+          .flatMap(n => [ETAPA[n.id], ...bumpsDa(n.id), ...popupsDa(n.id)]).filter(quebraDa).length;
         const marcador = quebradas
           ? `<wa-badge class="marcador-fase" variant="danger" appearance="accent" pill>${icone('triangle-exclamation', '', 'start')}${i + 1}</wa-badge>`
           : `<wa-badge class="marcador-fase" variant="neutral" appearance="filled-outlined" pill>${i + 1}</wa-badge>`;
@@ -577,26 +673,40 @@ async function montarRegiaoDosFunis() {
       sep.style.left = n.x + 'px'; sep.style.top = (topoDaLinha + TOPO_DAS_FAIXAS) + 'px'; sep.style.height = (fundo + FUNDO_DAS_FAIXAS - topoDaLinha - TOPO_DAS_FAIXAS) + 'px';
       palco.insertBefore(sep, svg);
     });
+    /* cada anexo (order bump, pop-up) tambem e um no (ir para a etapa, anotacoes a mao, ficha, ponto de saida da seta), medido dentro do bloco */
+    lista.filter(n => n.blocos).forEach(n => Object.values(n.blocos).forEach(bloco => {
+      const xDoBloco = parseFloat(bloco.style.left), yDoBloco = parseFloat(bloco.style.top);
+      bloco.classList.add('medindo');   /* mede com a camada do meio sempre visivel (de longe ela some) */
+      bloco.querySelectorAll('.camada-meio [data-etapa]').forEach(item => {
+        let dx = 0, dy = 0;
+        for (let p = item; p && p !== bloco; p = p.offsetParent) { dx += p.offsetLeft; dy += p.offsetTop; }
+        item.dataset.marcaId = 'etapa-' + item.dataset.etapa;
+        nosDoQuadro[item.dataset.etapa] = { el: item, x: xDoBloco + dx, y: yDoBloco + dy, w: item.offsetWidth, h: item.offsetHeight, local: true, alerta: !!quebraDa(ETAPA[item.dataset.etapa]) };
+      });
+      bloco.classList.remove('medindo');
+    }));
     /* --- linhas: curvas suaves entre colunas; reto dentro do espaco reservado --- */
     const lado = (n, saida) => n.tipo === 'fantasma' ? (saida ? direitaDaColuna[n.rank] : esquerdaDaColuna[n.rank]) : n.x + (saida ? n.w / 2 : -n.w / 2);
     segmentos.forEach(s => {
       let d = '';
       for (let i = 0; i < s.cadeia.length - 1; i++) {
         const a = nos[s.cadeia[i]], b = nos[s.cadeia[i + 1]];
-        const x1 = lado(a, true), y1 = centro(a), x2 = lado(b, false), y2 = centro(b), dx = (x2 - x1) / 2;
+        const pontoDoPopup = i === 0 && s.saidaDe && nosDoQuadro[s.saidaDe];   /* seta que sai do pop-up: parte da borda direita dele */
+        const x1 = pontoDoPopup ? pontoDoPopup.x + pontoDoPopup.w : lado(a, true), y1 = pontoDoPopup ? pontoDoPopup.y + pontoDoPopup.h / 2 : centro(a);
+        const x2 = lado(b, false), y2 = centro(b), dx = (x2 - x1) / 2;
         if (i === 0) d += `M${x1} ${y1}`;
         if (a.tipo === 'fantasma') d += ` L${x1} ${y1}`;
         d += ` C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}`;
         if (i === s.cadeia.length - 2 && s.rotulo && !s.vermelha) rotulos.push({ x: (x1 + x2) / 2, y: (y1 + y2) / 2, texto: s.rotulo });
         if (i === s.cadeia.length - 2 && s.rotulo && s.vermelha) rotulos.push({ x: x1 + (x2 - x1) * 0.55, y: y1 + (y2 - y1) * 0.55, texto: s.rotulo });
       }
-      const a = nos[s.de], b = nos[s.para];
+      const a = nos[s.de], b = nos[s.para], popup = s.saidaDe && nosDoQuadro[s.saidaDe];
       const classe = (s.vermelha ? 'vermelha' : s.inferida ? 'inferida' : '') + (s.falsa ? ' falsa' : '');
-      caminhos += `<path class="${classe}" d="${d}"/><circle class="${s.vermelha ? 'vermelha' : ''}" cx="${lado(a, true)}" cy="${centro(a)}" r="3.6"/><circle class="${s.vermelha ? 'vermelha' : ''}" cx="${lado(b, false)}" cy="${centro(b)}" r="3.6"/>`;
-      ligacoesDesenhadas.push({ de: s.de, para: s.para, rotulo: s.rotulo });
+      caminhos += `<path class="${classe}" d="${d}"/><circle class="${s.vermelha ? 'vermelha' : ''}" cx="${popup ? popup.x + popup.w : lado(a, true)}" cy="${popup ? popup.y + popup.h / 2 : centro(a)}" r="3.6"/><circle class="${s.vermelha ? 'vermelha' : ''}" cx="${lado(b, false)}" cy="${centro(b)}" r="3.6"/>`;
+      ligacoesDesenhadas.push({ de: s.saidaDe || s.de, para: s.para, rotulo: s.rotulo });
     });
     lista.forEach(n => { if (n.el && n.id) n.el.dataset.marcaId = 'etapa-' + n.id; });   /* codigo para as anotacoes a mao */
-    lista.filter(n => n.tipo === 'cartao' || n.tipo === 'pilula').forEach(n => { nosDoQuadro[n.id] = { el: n.el, x: n.x - n.w / 2, y: n.topo, w: n.w, h: n.ancora, local: true, alerta: !!quebraDa(ETAPA[n.id]) }; });
+    lista.filter(n => n.tipo === 'cartao' || n.tipo === 'pilula').forEach(n => { nosDoQuadro[n.id] = { el: n.el, x: n.x - n.w / 2, y: n.topo + (n.acima || 0), w: n.w, h: n.ancora, local: true, alerta: !!quebraDa(ETAPA[n.id]) }; });
     lista.filter(n => n.tipo === 'ascensao').forEach(n => { nosDoQuadro[n.id] = { el: n.el, x: n.x - n.w / 2, y: n.topo, w: n.w, h: n.ancora, local: true, ascensao: true }; });
     larguraMaxima = Math.max(larguraMaxima, x - metade);
     topoDaLinha = fundo + FUNDO_DAS_FAIXAS + ESPACO_ENTRE_LINHAS_DE_FUNIS;
@@ -1397,7 +1507,7 @@ function montarDock() {
     const curto = NOME_CURTO_DO_DOCK[item.regiao] || item.nome;
     html += `<button class="item-dock ${st.chave}" data-regiao="${item.regiao}" data-dica="${esc(item.nome)}" aria-label="${esc(item.nome)}">${icone(item.icone)}<span class="nome-dock">${esc(curto)}</span>${st.chave === 'novo' ? '<i class="ponto-novo" aria-hidden="true"></i>' : ''}</button>`;
   });
-  area.insertAdjacentHTML('beforeend', `<nav class="dock" aria-label="Regiões do caso"><span class="titulo-dock" aria-hidden="true">Veja o que eles estão fazendo e você não sabia...</span><div class="itens-dock">${html}</div></nav>`);
+  area.insertAdjacentHTML('beforeend', `<nav class="dock" aria-label="Regiões do caso"><div class="itens-dock">${html}</div></nav>`);
   document.querySelector('.dock').addEventListener('click', e => { const b = e.target.closest('[data-regiao]'); if (b) irParaRegiao(b.dataset.regiao); });
   ligarDicaDoDock(area);
 }
@@ -1729,9 +1839,10 @@ const gaveta = document.getElementById('gaveta');
 function abrirGaveta(id) {
   const e = ETAPA[id];
   if (!e) return;
-  const t = tipoDa(e), p = e.promessa || {}, preco = precoDa(e), conf = confiancaDa(e);
+  if (ehBump(e) && ETAPA[e.dentroDe]) { abrirGavetaDosBumps(e.dentroDe, id); return; }
+  const t = ehPopup(e) ? { rotulo: ROTULO_DO_POPUP[tipoDoPopup(e)], icone: 'expand' } : tipoDa(e), p = e.promessa || {}, preco = precoDa(e), conf = confiancaDa(e);
   document.querySelectorAll('.selecionado').forEach(c => c.classList.remove('selecionado'));
-  if (nosDoQuadro[id] && nosDoQuadro[id].el.classList.contains('cartao-pagina')) nosDoQuadro[id].el.classList.add('selecionado');
+  if (nosDoQuadro[id] && nosDoQuadro[id].el.matches('.cartao-pagina, .item-bump, .item-popup')) nosDoQuadro[id].el.classList.add('selecionado');
   gaveta.label = t.rotulo + ': ' + e.nome;
   document.getElementById('gaveta-tipo').innerHTML = icone(t.icone) + `<span>${esc(t.rotulo)}</span><span class="wa-visually-hidden">: ${esc(e.nome)}</span>`;
   const secoes = [];
@@ -1739,20 +1850,35 @@ function abrirGaveta(id) {
   if (fichaP) secoes.push(`<div class="secao-gaveta">${htmlFichaHackeada(fichaP)}</div>`);
   const fase = nosDoQuadro[id] && nosDoQuadro[id].el.dataset.fase;
   if (e.forma === 'anuncio') secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('bullhorn')}Anúncios</div><div class="preco-grande neutro">${esc(e.selo || '—')}</div></div>`);
+  else if (ehPopup(e)) {
+    /* POP-UP: onde aparece, quando abre, o texto exato, os campos e o botao (o "Leva para" mostra para onde o botao manda) */
+    secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('expand')}Aparece em</div><div class="lista-leva-para">${botaoVerNoFunil(e.dentroDe, tipoDa(ETAPA[e.dentroDe]).rotulo)}</div>${e.gatilho ? `<div class="texto"><b>Quando abre:</b> ${esc(e.gatilho)}</div>` : ''}</div>`);
+    secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('quote-left')}Texto do pop-up</div><blockquote class="frase-literal"><p>“${esc(e.titulo || e.nome)}”</p>${p.fonte ? `<cite>Fonte: ${esc(p.fonte)}</cite>` : ''}</blockquote>
+      ${(e.campos || []).length ? `<div class="texto"><b>Campos:</b> ${esc(e.campos.join(', '))}</div>` : ''}${e.botao ? `<div class="texto"><b>Botão:</b> “${esc(e.botao)}”</div>` : ''}</div>`);
+  }
   else if (e.forma !== 'rotador') secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('tag')}Preço</div><div class="preco-grande${preco ? '' : ' vazio'}">${esc(preco ? preco.valor : 'Sem preço nesta etapa')}</div>${preco && preco.origem !== 'preço da etapa' ? `<div class="texto quieto">${esc(preco.origem)}</div>` : ''}</div>`);
   if (quebraDa(e)) secoes.push(`<div class="secao-gaveta"><wa-callout variant="danger">${icone('triangle-exclamation', '', 'icon')}<b>Quebrado.</b> ${esc(quebraDa(e))}</wa-callout></div>`);
-  secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('bullhorn')}Promessa</div><div class="tabela-promessa"><div class="chave">Promete</div><div>${esc(p.promete || '—')}</div><div class="chave">Pede em troca</div><div>${esc(p.emTroca || '—')}</div><div class="chave">Entrega</div><div>${esc(p.entrega || '—')}</div></div></div>`);
-  if (p.fraseLiteral) secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('quote-left')}Frase literal</div><blockquote class="frase-literal"><p>“${esc(p.fraseLiteral)}”</p>${p.fonte ? `<cite>Fonte: ${esc(p.fonte)}</cite>` : ''}</blockquote></div>`);
+  if (!ehPopup(e) || p.promete || p.emTroca || p.entrega) secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('bullhorn')}Promessa</div><div class="tabela-promessa"><div class="chave">Promete</div><div>${esc(p.promete || '—')}</div><div class="chave">Pede em troca</div><div>${esc(p.emTroca || '—')}</div><div class="chave">Entrega</div><div>${esc(p.entrega || '—')}</div></div></div>`);
+  if (p.fraseLiteral && !ehPopup(e)) secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('quote-left')}Frase literal</div><blockquote class="frase-literal"><p>“${esc(p.fraseLiteral)}”</p>${p.fonte ? `<cite>Fonte: ${esc(p.fonte)}</cite>` : ''}</blockquote></div>`);
   if (e.rotador) secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('code-branch')}Como o sorteio divide</div><div class="tabela-pesos">${e.rotador.map(([n, pct]) => `<div><span>${esc(n)}<i style="--largura:${pct}%"></i></span><b>${pct}%</b></div>`).join('')}</div></div>`);
   if (e.descricao) secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('circle-info')}O que a pesquisa viu</div><div class="texto">${esc(e.descricao)}</div></div>`);
   const midias = midiasDa(e);
   if (midias.length) secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('image')}Prints e vídeos (${midias.length})</div><wa-lightbox class="galeria-gaveta" label="${esc('Mídia: ' + e.nome)}">${midias.map(it => htmlItem(it, true)).join('')}</wa-lightbox></div>`);
+  /* etapa com anexos: lista os pop-ups e os order bumps dela (cada botao do bump abre a gaveta com todos eles) */
+  if (popupsDa(id).length) secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('expand')}Pop-ups nesta página (${popupsDa(id).length})</div><div class="lista-leva-para">${popupsDa(id).map(pp => botaoVerNoFunil(pp.id, ROTULO_DO_POPUP[tipoDoPopup(pp)])).join('')}</div></div>`);
+  if (bumpsDa(id).length) {
+    secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('cart-shopping')}Order bumps ${ondeOsBumpsAparecem(id)} (${bumpsDa(id).length})</div><div class="lista-leva-para">${bumpsDa(id).map(b => botaoVerNoFunil(b.id, 'Order bump' + (precoDa(b) ? ' · ' + precoDa(b).valor : ''))).join('')}</div></div>`);
+  }
   const destinos = ligacoesDesenhadas.filter(l => l.de === id).flatMap(l => /^ascensao-/.test(l.para) ? ligacoesDesenhadas.filter(l2 => l2.de === l.para).map(l2 => ({ id: l2.para, prefixo: (nivelDaPilula[l.para.replace(/^ascensao-/, '')] ? textoDaAscensao(nivelDaPilula[l.para.replace(/^ascensao-/, '')]) : 'Segue no Funil ' + l.para.replace(/^ascensao-/, '')) + (l2.rotulo ? ' · ' + l2.rotulo : '') })) : [{ id: l.para, prefixo: l.rotulo || 'Próxima etapa' }]);
   secoes.push(`<div class="secao-gaveta"><div class="rotulo">${icone('arrow-right')}Leva para</div><div class="lista-leva-para">${destinos.length ? destinos.map(d => `<wa-button size="s" variant="neutral" appearance="outlined" data-ir-para="${esc(d.id)}">${icone('arrow-right', '', 'start')}<span class="duas-linhas"><small>${esc(d.prefixo)}</small><span>${esc(ETAPA[d.id] ? ETAPA[d.id].nome : d.id)}</span></span></wa-button>`).join('') : '<div class="texto quieto">Última etapa mapeada</div>'}</div></div>`);
   document.getElementById('gaveta-conteudo').innerHTML = `<h2 id="gaveta-titulo">${esc(e.nome)}</h2>
     ${e.endereco ? `<div class="endereco-cartao">${icone('link')}<span>${esc(e.endereco)}</span></div>` : ''}
     <div class="linha-selo">${conf.classe === 'confirmado' ? '' : `<wa-badge class="selo" variant="${conf.classe === 'alerta' ? 'danger' : 'neutral'}" appearance="${conf.classe === 'alerta' ? 'accent' : 'outlined'}" pill>${esc(conf.texto)}</wa-badge>`}${fase ? `<wa-badge class="selo" variant="neutral" appearance="filled" pill>Fase: ${esc(FASES[ORDEM_DA_FASE[fase]].nome)}</wa-badge>` : ''}${(e.fichas || []).map(f => `<wa-tag class="ficha" size="s">${esc(textoFicha(f))}</wa-tag>`).join('')}</div>${secoes.map(s => '<wa-divider></wa-divider>' + s).join('')}`;
   gaveta.open = true;
+  deixarVisivelAoLadoDaGaveta(id);
+}
+/* a gaveta cobre a direita da tela: desliza a vista para a etapa aberta continuar a vista */
+function deixarVisivelAoLadoDaGaveta(id) {
   const n = nosDoQuadro[id];
   if (n) {
     let mudou = false;
@@ -1763,6 +1889,40 @@ function abrirGaveta(id) {
     if (topo < 16) { estado.y += 16 - topo; mudou = true; }
     if (mudou) aplicarVista(true);
   }
+}
+/* ORDER BUMPS: clicar em QUALQUER bump abre uma gaveta so com TODOS os bumps daquele checkout, um embaixo do outro
+   (o clicado ganha destaque e a gaveta rola ate ele): print da caixa, texto da caixa (copy), preco, a oferta,
+   a promessa, o que a pesquisa viu e a ficha hackeada do produto. */
+function abrirGavetaDosBumps(idDoCheckout, idEmFoco) {   /* idDoCheckout: a etapa onde os bumps aparecem (checkout de qualquer nivel ou pagina de upsell) */
+  const bumps = bumpsDa(idDoCheckout), checkout = ETAPA[idDoCheckout];
+  document.querySelectorAll('.selecionado').forEach(c => c.classList.remove('selecionado'));
+  bumps.forEach(b => { if (nosDoQuadro[b.id]) nosDoQuadro[b.id].el.classList.add('selecionado'); });
+  const titulo = `${bumps.length} order ${bumps.length === 1 ? 'bump' : 'bumps'} ${ondeOsBumpsAparecem(idDoCheckout)}`;
+  gaveta.label = titulo + ': ' + checkout.nome;
+  document.getElementById('gaveta-tipo').innerHTML = icone('cart-shopping') + `<span>Order bumps</span><span class="wa-visually-hidden">: ${esc(checkout.nome)}</span>`;
+  const blocoDoBump = (b, i) => {
+    const p = b.promessa || {}, preco = precoDa(b), midias = midiasDa(b), ficha = fichaDoProduto(b.id);
+    const temPromessa = p.promete || p.emTroca || p.entrega;
+    return `<section class="secao-gaveta bump-na-gaveta${b.id === idEmFoco ? ' em-foco' : ''}" id="gaveta-bump-${esc(b.id)}">
+      <div class="cabeca-bump-gaveta"><span class="numero-bump">${i + 1}</span><h3>${esc(nomeDoBump(b))}</h3><span class="preco-grande${preco ? '' : ' vazio'}">${esc(preco ? preco.valor : 'Preço não visto')}</span></div>
+      ${b.status === 'inferido' ? '<div class="linha-selo"><wa-badge class="selo" variant="neutral" appearance="outlined" pill>Deduzido</wa-badge></div>' : ''}
+      ${quebraDa(b) ? `<wa-callout variant="danger">${icone('triangle-exclamation', '', 'icon')}<b>Quebrado.</b> ${esc(quebraDa(b))}</wa-callout>` : ''}
+      <div class="rotulo">${icone('image')}Print da caixa no checkout</div>
+      ${midias.length ? `<wa-lightbox class="galeria-gaveta print-do-bump" label="${esc('Order bump: ' + b.nome)}">${midias.map(it => htmlItem(it, true)).join('')}</wa-lightbox>` : '<div class="texto quieto">Sem print da caixa deste bump no material salvo.</div>'}
+      ${p.fraseLiteral ? `<div class="rotulo">${icone('quote-left')}Texto da caixa (copy)</div><blockquote class="frase-literal"><p>“${esc(p.fraseLiteral)}”</p>${p.fonte ? `<cite>Fonte: ${esc(p.fonte)}</cite>` : ''}</blockquote>` : ''}
+      ${b.resumo ? `<div class="rotulo">${icone('tag')}A oferta</div><div class="texto">${esc(b.resumo)}</div>` : ''}
+      ${temPromessa ? `<div class="rotulo">${icone('bullhorn')}Promessa</div><div class="tabela-promessa"><div class="chave">Promete</div><div>${esc(p.promete || '—')}</div><div class="chave">Pede em troca</div><div>${esc(p.emTroca || '—')}</div><div class="chave">Entrega</div><div>${esc(p.entrega || '—')}</div></div>` : ''}
+      ${b.descricao ? `<div class="rotulo">${icone('circle-info')}O que a pesquisa viu</div><div class="texto">${esc(b.descricao)}</div>` : ''}
+      ${ficha ? htmlFichaHackeada(ficha) : ''}
+    </section>`;
+  };
+  document.getElementById('gaveta-conteudo').innerHTML = `<h2 id="gaveta-titulo">${esc(titulo)}</h2>
+    <div class="texto quieto">Caixas de “adicionar ao pedido” dentro desta etapa: o comprador marca e paga tudo junto, sem passar para outra página.</div>
+    <div class="lista-leva-para">${botaoVerNoFunil(idDoCheckout, tipoDa(checkout).rotulo)}</div>${bumps.map((b, i) => '<wa-divider></wa-divider>' + blocoDoBump(b, i)).join('')}`;
+  gaveta.open = true;
+  deixarVisivelAoLadoDaGaveta(idEmFoco);
+  const emFoco = document.getElementById('gaveta-bump-' + idEmFoco);
+  if (emFoco && bumps.length > 1 && bumps[0].id !== idEmFoco) setTimeout(() => emFoco.scrollIntoView({ block: 'start', behavior: MOVIMENTO_REDUZIDO ? 'auto' : 'smooth' }), 250);
 }
 function fecharGaveta() { gaveta.open = false; }
 gaveta.addEventListener('wa-after-hide', e => { if (e.target === gaveta) document.querySelectorAll('.selecionado').forEach(c => c.classList.remove('selecionado')); });
@@ -1781,7 +1941,7 @@ mundo.addEventListener('click', e => {
   if (ficha) { abrirFicha(ficha.dataset.ficha); return; }
   const ir = e.target.closest('[data-ir-para]');
   if (ir) { irParaEtapa(ir.dataset.irPara); return; }
-  const alvo = e.target.closest('.cartao-pagina, .no-pilula[data-etapa]');
+  const alvo = e.target.closest('.item-bump, .item-popup, .cartao-pagina, .no-pilula[data-etapa]');
   if (alvo) abrirGaveta(alvo.dataset.etapa);
 });
 document.getElementById('gaveta-conteudo').addEventListener('click', e => {
@@ -1912,7 +2072,7 @@ document.addEventListener('wa-hide', e => { if (e.target.matches && e.target.mat
 document.addEventListener('keydown', e => {
   if (telaCheiaAberta() || gaveta.open) return;   // a tela cheia e a ficha cuidam das proprias teclas (setas, Esc, Tab)
   const ativo = document.activeElement;
-  const noAtivo = ativo && ativo.closest && ativo.closest('.cartao-pagina');
+  const noAtivo = ativo && ativo.closest && ativo.closest('.item-bump, .item-popup, .cartao-pagina');
   if ((e.key === 'Enter' || e.key === ' ') && noAtivo) { e.preventDefault(); abrirGaveta(noAtivo.closest('[data-etapa]').dataset.etapa); return; }
   if (ativo && (/^(BUTTON|A|INPUT|WA-BUTTON|SUMMARY)$/.test(ativo.tagName) || ativo.closest('wa-details, nav, wa-card')) && !vista.contains(ativo)) return;
   const passo = e.shiftKey ? 320 : 90;

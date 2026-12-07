@@ -165,16 +165,18 @@ test('1440, 1024 e 390: nada rola de lado e nenhum cartao sai da tela; no celula
   }
 });
 
-test('o botao so faz uma coisa: "Entrar no quadro" (link direto, sem menu nem seta); caso sem quadro nao tem botao', async () => {
+test('o botao so faz uma coisa: "Entrar no quadro" (link direto, sem menu nem seta); caso sem quadro nao tem botao; o unico menu e o dos tres pontinhos (Excluir caso)', async () => {
   const { pagina, fechar } = await abrir(1440, 900);
   try {
     const cartoes = await pagina.evaluate(() => [...document.querySelectorAll('wa-card.cartao-caso')].map((c) => ({
       nome: c.querySelector('.nome-caso').textContent.trim(),
-      botoes: [...c.querySelectorAll('wa-button')].map((b) => ({ texto: b.textContent.trim(), href: b.getAttribute('href') || '', seta: b.hasAttribute('with-caret') })),
-      menus: c.querySelectorAll('wa-dropdown, wa-dropdown-item').length,
+      botoes: [...c.querySelectorAll('wa-button')].filter((b) => !b.closest('.menu-do-caso')).map((b) => ({ texto: b.textContent.trim(), href: b.getAttribute('href') || '', seta: b.hasAttribute('with-caret') })),
+      menus: c.querySelectorAll('wa-dropdown:not(.menu-do-caso)').length,
+      opcoes: [...c.querySelectorAll('.menu-do-caso wa-dropdown-item')].map((i) => i.textContent.trim()),
       nota: (c.textContent.match(/quadro novo ainda não montado/) || [''])[0],
     })));
     assert.ok(cartoes.every((c) => c.menus === 0), 'sobrou menu de opcoes');
+    assert.ok(cartoes.every((c) => c.opcoes.length === 1 && c.opcoes[0] === 'Excluir caso'), 'tres pontinhos com uma opcao so: Excluir caso');
     const comQuadro = cartoes.find((c) => c.nome === 'site-example.com.br');
     assert.deepStrictEqual(comQuadro.botoes, [{ texto: 'Entrar no quadro', href: 'dominio/QUADRO-INFINITO-D.html', seta: false }]);
     const semQuadro = cartoes.find((c) => c.nome === 'Caso Mais Novo');

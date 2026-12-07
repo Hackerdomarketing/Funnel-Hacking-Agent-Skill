@@ -46,8 +46,15 @@ function estadoDoQuadro(c) {
 const textoDeBusca = c => esc(semAcento([c.nome, c.empresa, c.descricao].join(' ')));
 
 // "Último quadro montado": o caso mais recente COM quadro novo (marcado pelo montador em c.destaque). O unico cartao grande.
+// Tres pontinhos no canto de cada cartao: "Excluir caso" (pergunta antes; a pasta vai para a Lixeira pelo ajudante)
+function menuDoCaso(c) {
+  return `<div class="canto-do-caso"><wa-dropdown class="menu-do-caso" placement="bottom-end">
+    <wa-button slot="trigger" class="botao-menu-caso" size="s" variant="neutral" appearance="plain" aria-label="${esc('Mais opções do caso ' + c.nome)}"><wa-icon name="ellipsis-vertical"></wa-icon></wa-button>
+    <wa-dropdown-item value="excluir" variant="danger" data-caso="${esc(c.id)}"><wa-icon slot="icon" name="xmark"></wa-icon>Excluir caso</wa-dropdown-item>
+  </wa-dropdown></div>`;
+}
 function cartaoDestaque(c) {
-  return `<wa-card class="cartao-caso destaque" data-busca="${textoDeBusca(c)}">
+  return `<wa-card class="cartao-caso destaque" data-busca="${textoDeBusca(c)}">${menuDoCaso(c)}
     <div class="linha-destaque">
       <div class="texto-destaque">
         <div class="selos"><wa-badge variant="neutral" appearance="outlined" pill>Último quadro montado</wa-badge>${c.quadroNovo ? '<wa-badge variant="neutral" appearance="filled" pill><wa-icon name="layer-group"></wa-icon> Quadro novo</wa-badge>' : ''}</div>
@@ -61,7 +68,7 @@ function cartaoDestaque(c) {
   </wa-card>`;
 }
 function cartaoCaso(c) {
-  return `<wa-card class="cartao-caso" data-busca="${textoDeBusca(c)}">
+  return `<wa-card class="cartao-caso" data-busca="${textoDeBusca(c)}">${menuDoCaso(c)}
     <div class="nomes">${nomeDoCaso(c, false)}${empresaDoCaso(c)}</div>
     ${c.descricao ? `<p class="descricao-caso">${esc(c.descricao)}</p>` : ''}
     ${numeros(c)}
@@ -118,6 +125,53 @@ function filtrar(texto) {
   document.getElementById('nada').hidden = visiveis > 0;
   document.getElementById('contagem').innerHTML = busca ? `<b>${visiveis} de ${CASOS.length} casos</b> · busca: “${esc(texto.trim())}”` : `<b>${CASOS.length} ${CASOS.length === 1 ? 'caso' : 'casos'}</b> · do mais recente ao mais antigo`;
 }
+
+/* ---------- EXCLUIR CASO: tres pontinhos -> "Excluir caso" -> "tem certeza?" -> a pasta do caso vai para a Lixeira ----------
+   Quem apaga e o ajudante do painel (scripts/quadro/ajudante-do-painel.js), que serve esta lista em http://127.0.0.1 e
+   poe aqui a senha dele (window.AJUDANTE_DO_PAINEL). Aberta por dois cliques, a lista nao pode mexer em pastas:
+   a janela explica como abrir pelo ajudante. */
+const janela = document.getElementById('janela-excluir');
+function mostrarJanela(titulo, texto, botoes) {
+  janela.querySelector('.titulo-janela').textContent = titulo;
+  janela.querySelector('.texto-janela').innerHTML = texto;
+  janela.querySelector('.erro-janela').hidden = true;
+  janela.querySelector('.botoes-janela').innerHTML = botoes;
+  if (!janela.open) janela.showModal();
+}
+function pedirConfirmacao(caso) {
+  if (!window.AJUDANTE_DO_PAINEL) {
+    mostrarJanela('Excluir pelo painel', `Para excluir um caso por aqui, a lista precisa estar aberta pelo ajudante do Funnel Hacking (aberta com dois cliques, o navegador não deixa a página mexer em pastas).<br><br>Peça ao Claude: <b>“abra o painel do Funnel Hacking”</b> e clique em Excluir de novo.`,
+      '<wa-button data-acao="fechar" variant="neutral" appearance="filled-outlined">Entendi</wa-button>');
+    return;
+  }
+  mostrarJanela(`Excluir o caso “${caso.nome}”?`, `A pasta <b>${esc(caso.id)}</b> vai para a <b>Lixeira</b> do computador com toda a pesquisa: prints, vídeos, transcrições e o quadro. Se mudar de ideia, dá para recuperar pela Lixeira.`,
+    `<wa-button data-acao="fechar" variant="neutral" appearance="filled-outlined">Cancelar</wa-button><wa-button data-acao="excluir" data-caso="${esc(caso.id)}" variant="danger" appearance="accent">Sim, excluir</wa-button>`);
+}
+async function excluirCaso(botao) {
+  const erro = janela.querySelector('.erro-janela');
+  botao.loading = true; erro.hidden = true;
+  try {
+    const resposta = await fetch('/__ajudante/excluir-caso', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Senha-Do-Ajudante': window.AJUDANTE_DO_PAINEL.senha }, body: JSON.stringify({ id: botao.dataset.caso }) });
+    const corpo = await resposta.json().catch(() => ({}));
+    if (!resposta.ok || !corpo.ok) throw new Error(corpo.erro || `o ajudante respondeu ${resposta.status}`);
+    location.reload();
+  } catch (e) {
+    erro.textContent = /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? 'O ajudante do painel está desligado. Peça ao Claude: “abra o painel do Funnel Hacking”.' : e.message;
+    erro.hidden = false; botao.loading = false;
+  }
+}
+document.getElementById('lista').addEventListener('wa-select', e => {
+  const item = e.detail && e.detail.item;
+  if (!item || item.value !== 'excluir') return;
+  const caso = CASOS.find(c => c.id === item.dataset.caso);
+  if (caso) pedirConfirmacao(caso);
+});
+janela.addEventListener('click', e => {
+  const botao = e.target.closest('[data-acao]');
+  if (!botao) { if (e.target === janela) janela.close(); return; }   /* clique fora da caixa fecha */
+  if (botao.dataset.acao === 'fechar') janela.close();
+  else if (botao.dataset.acao === 'excluir' && !botao.loading) excluirCaso(botao);
+});
 
 montarLista();
 const busca = document.getElementById('busca');

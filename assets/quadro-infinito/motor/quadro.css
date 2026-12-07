@@ -1062,10 +1062,6 @@ html.modo-dock .dock{display:flex;left:50%}
   border-color:rgba(255,255,255,.45);box-shadow:0 .5px 4px 1px rgba(0,0,0,.08), 0 14px 34px -14px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.8)}
 .wa-dark:not(.modo-claro) .dock{border-color:rgba(0,0,0,.55)}
 .itens-dock{display:flex;align-items:flex-end;gap:6px}
-/* titulo do dock na mesma letra do HACKEADO, deitada para a DIREITA
-   (a Covered By Your Grace pende um pouco para a esquerda; o skew corrige sem girar a linha) */
-.titulo-dock{font-family:'Covered By Your Grace',cursive;font-weight:400;text-transform:uppercase;letter-spacing:.02em;color:#E0312B;font-size:24px;
-  line-height:1;text-align:center;user-select:none;transform:skewX(-12deg);display:block}
 
 /* botao do dock: icone + nome curto, com a "tecla" dos botoes do quadro (cantos, sombras e cores de cada tema abaixo) */
 .item-dock{all:unset;box-sizing:border-box;position:relative;width:auto;min-width:68px;height:62px;padding:8px 8px 6px;display:grid;
@@ -1115,7 +1111,7 @@ html.dock-so-texto .item-dock{height:40px;grid-template-rows:1fr;padding:0 14px;
 html.dock-so-texto .item-dock .nome-dock{font-size:13px}
 
 /* telas menores: botoes do dock mais estreitos para caber ao lado do mapa; no celular o dock rola de lado */
-@media (max-width:1500px){ .itens-dock{gap:4px} .item-dock{min-width:56px;padding:7px 6px 6px} .item-dock .nome-dock{font-size:10px} .titulo-dock{font-size:20px} }
+@media (max-width:1500px){ .itens-dock{gap:4px} .item-dock{min-width:56px;padding:7px 6px 6px} .item-dock .nome-dock{font-size:10px} }
 @media (max-width:760px){ .dock{max-width:calc(100% - 16px);overflow-x:auto;justify-content:flex-start} }
 
 /* ---------- VIDRO do cartao do MAPA e do painel "RESPOSTA DESTA PESQUISA" (o mesmo do dock) ---------- */
@@ -1156,3 +1152,73 @@ html:not([data-pronto="1"]) .mundo, html:not([data-pronto="1"]) .camada-leads{op
 .modo-claro .dica-do-dock{background:#1C1C1C;color:#fff}
 @media (min-width:1280px){ .dica-do-dock{display:none} }
 @media (max-width:1279px){ .item-dock::after{display:none} }
+
+/* ---------- 15. ORDER BUMPS: bloco pendurado embaixo do checkout (mesma etapa, menor que o cartao) ----------
+   O programa posiciona o bloco logo abaixo do cartao do checkout, na mesma coluna. Nao ha seta: a linha pontilhada
+   so mostra que o bump mora dentro do checkout. Cada bump imita a caixa real do checkout (quadradinho de marcar,
+   "Adicionar", print, nome e preco numa borda tracejada). De longe o bloco vira "+ N order bumps" e os precos. */
+.bloco-bumps{position:absolute;width:360px}
+.bloco-bumps::before{content:"";position:absolute;left:28px;top:calc(-1 * var(--vao));height:var(--vao);border-left:2px dotted var(--wa-color-neutral-border-loud)}
+.bloco-bumps .camada{position:absolute;inset:0;display:flex;flex-direction:column}
+.bloco-bumps .camada-meio{opacity:clamp(0, 1 - var(--t,0) / .6, 1)}
+.mundo.mostra-longe .bloco-bumps .camada-longe{display:flex}
+.mundo.so-longe .bloco-bumps .camada-meio{display:none}
+.bloco-bumps.medindo .camada{position:static}
+.bloco-bumps.medindo .camada-meio{display:flex}
+.cabeca-bumps{margin:0 0 var(--wa-space-s) 14px;font-size:var(--wa-font-size-l);color:var(--wa-color-text-quiet);white-space:nowrap}
+.lista-bumps{display:flex;flex-direction:column;gap:var(--wa-space-s);margin-left:14px}
+.item-bump{position:relative;cursor:pointer;display:grid;grid-template-columns:auto 72px minmax(0,1fr);gap:var(--wa-space-s);align-items:center;
+  padding:var(--wa-space-s);border:2px dashed var(--wa-color-neutral-border-normal);border-radius:var(--wa-border-radius-m);background:var(--wa-color-surface-default);transition:border-color var(--wa-transition-normal)}
+.item-bump:hover{border-color:var(--wa-color-neutral-border-loud)}
+.item-bump.selecionado{border-color:var(--wa-color-brand-border-loud)}
+.item-bump.quebrada{border-color:var(--wa-color-danger-border-loud)}
+.item-bump:focus-visible{outline:var(--wa-focus-ring);outline-offset:var(--wa-space-2xs)}
+.caixa-de-marcar{width:22px;height:22px;border:2px solid var(--wa-color-neutral-border-loud);border-radius:var(--wa-border-radius-s)}
+.item-bump.sem-print{grid-template-columns:auto minmax(0,1fr)}
+.miniatura-bump{min-height:0;height:56px;border-radius:var(--wa-border-radius-s)}
+.miniatura-bump.vazia{display:flex;align-items:center;justify-content:center;color:var(--wa-color-neutral-border-normal)}
+.texto-bump{min-width:0}
+.texto-bump small{display:block;font-size:var(--wa-font-size-m);text-transform:uppercase;letter-spacing:.06em;color:var(--wa-color-text-quiet);margin-bottom:var(--wa-space-3xs)}
+.nome-bump{margin:0;font-size:var(--wa-font-size-l);font-weight:700;line-height:1.2;color:var(--wa-color-text-normal);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.preco-bump{font-family:var(--wa-font-family-heading);font-weight:700;font-size:var(--wa-font-size-xl);line-height:1;color:var(--wa-color-text-normal);white-space:nowrap}
+.preco-bump.quieto{font-size:var(--wa-font-size-m);color:var(--wa-color-text-quiet);white-space:normal}
+.linha-preco-bump{display:flex;flex-wrap:wrap;align-items:center;gap:var(--wa-space-xs);margin-top:var(--wa-space-2xs)}
+.item-bump wa-badge.selo{font-size:var(--wa-font-size-l)}
+.bumps-de-longe{display:flex;flex-direction:column;justify-content:flex-start;gap:var(--wa-space-s);width:100%;padding:var(--wa-space-s) 0 0 28px;font-family:var(--wa-font-family-heading);text-transform:uppercase;line-height:1}
+.bumps-de-longe span{font-size:calc(var(--tamanho-nome-longe) * .8);color:var(--wa-color-text-quiet)}
+.bumps-de-longe b{font-size:var(--tamanho-preco-longe);font-weight:400;color:var(--wa-color-text-normal)}
+/* POP-UP: mini janela por cima da pagina (barra com o tipo e o "x", quando abre, texto, campos da captura, botao).
+   A seta de saida parte da borda direita dela. Mesmas cores neutras do quadro; o botao e claro, como um botao de verdade. */
+.entre-anexos{height:var(--wa-space-m)}
+/* pop-up menor que a pagina (uma janelinha por cima dela), centralizado na coluna */
+.lista-popups{margin-left:0;align-items:center}
+.lista-popups .item-popup{width:236px}
+.cabeca-popups{margin-left:0;text-align:center}
+/* bloco de CIMA (pop-up de intencao de saida): a linha pontilhada desce do bloco ate a pagina */
+.bloco-bumps.acima::before{left:50%;top:100%;height:var(--vao)}
+.item-popup{position:relative;cursor:pointer;border:2px solid var(--wa-color-neutral-border-loud);border-radius:var(--wa-border-radius-l);
+  background:var(--wa-color-surface-raised);box-shadow:0 12px 28px rgba(0,0,0,.45);overflow:hidden;transition:border-color var(--wa-transition-normal)}
+.item-popup:hover{border-color:var(--wa-color-text-quiet)}
+.item-popup.selecionado{border-color:var(--wa-color-brand-border-loud)}
+.item-popup.quebrada{border-color:var(--wa-color-danger-border-loud)}
+.item-popup:focus-visible{outline:var(--wa-focus-ring);outline-offset:var(--wa-space-2xs)}
+.barra-popup{display:flex;justify-content:space-between;align-items:center;gap:var(--wa-space-s);padding:var(--wa-space-2xs) var(--wa-space-s);
+  background:var(--wa-color-surface-lowered);border-bottom:var(--wa-border-width-s) solid var(--wa-color-surface-border);
+  font-size:var(--wa-font-size-m);text-transform:uppercase;letter-spacing:.06em;color:var(--wa-color-text-quiet)}
+.fechar-popup{font-size:var(--wa-font-size-xl);line-height:1}
+.corpo-popup{display:flex;flex-direction:column;gap:var(--wa-space-xs);padding:var(--wa-space-s) var(--wa-space-m) var(--wa-space-m);text-align:center}
+.gatilho-popup{display:flex;justify-content:center;align-items:center;gap:var(--wa-space-2xs);font-size:var(--wa-font-size-m);color:var(--wa-color-text-quiet)}
+.titulo-popup{font-size:var(--wa-font-size-l);font-weight:700;line-height:1.25;color:var(--wa-color-text-normal);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.campo-popup{padding:var(--wa-space-2xs) var(--wa-space-s);text-align:left;font-size:var(--wa-font-size-m);color:var(--wa-color-text-quiet);
+  background:var(--wa-color-surface-default);border:var(--wa-border-width-s) solid var(--wa-color-neutral-border-normal);border-radius:var(--wa-border-radius-s)}
+.botao-popup{padding:var(--wa-space-xs) var(--wa-space-s);border-radius:var(--wa-border-radius-m);font-size:var(--wa-font-size-l);font-weight:700;line-height:1.2;
+  background:var(--wa-color-text-normal);color:var(--wa-color-surface-default)}
+.corpo-popup wa-badge.selo{align-self:center;font-size:var(--wa-font-size-l)}
+/* gaveta dos order bumps: todos os bumps do checkout, um embaixo do outro; o clicado ganha uma barra a esquerda */
+.bump-na-gaveta{display:flex;flex-direction:column;gap:var(--wa-space-s);scroll-margin-top:var(--wa-space-m)}
+.bump-na-gaveta.em-foco{border-left:3px solid var(--wa-color-brand-border-loud);padding-left:var(--wa-space-s)}
+.cabeca-bump-gaveta{display:grid;grid-template-columns:auto 1fr auto;gap:var(--wa-space-s);align-items:center}
+.cabeca-bump-gaveta h3{margin:0;font-size:var(--wa-font-size-l);line-height:1.25}
+.cabeca-bump-gaveta .preco-grande{font-size:var(--wa-font-size-2xl)}
+.numero-bump{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--wa-color-surface-raised);border:var(--wa-border-width-s) solid var(--wa-color-surface-border)}
+.galeria-gaveta.print-do-bump wa-lightbox-item img{width:100%;height:auto;object-fit:contain;border-radius:var(--wa-border-radius-m);border:var(--wa-border-width-s) solid var(--wa-color-surface-border)}

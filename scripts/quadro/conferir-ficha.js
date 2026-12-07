@@ -390,6 +390,57 @@ function conferirCloaker(ficha, erros) {
   });
 }
 
+// ---------- 3f. Anexos de uma etapa: order bump e pop-up ----------
+// Aparecem DENTRO de uma pagina e nao sao passo seguinte: etapas[].dentroDe = "<id da etapa onde a pesquisa os viu>",
+// no mesmo funil dela. O quadro os desenha menores, embaixo dessa etapa.
+// - Order bump (forma "bump"): a caixa "adicionar ao pedido". Pode estar em QUALQUER etapa onde se compra: checkout
+//   de frontend, backend ou highend, ou a pagina de um upsell. Tem preco e nenhuma ligacao (nem de ida nem de saida).
+//   Erro comum: cadastrar o bump como "checkout" ligado ao checkout ("adicional"): o quadro o empurraria para a fase
+//   seguinte, como se fosse um passo depois da compra (isso e o upsell de 1 clique, outra coisa).
+// - Pop-up (forma "popup"): janela por cima da pagina. tipo "saida" (intencao de saida: texto e botao), "captura"
+//   (pede nome, e-mail...: "campos" obrigatorio) ou "outro"; "titulo" = o texto exato. Ligacao so de SAIDA (para onde
+//   o botao leva); nenhuma chega nele (ele abre na pagina, nao e um destino).
+const PARECE_ORDER_BUMP = /order ?bump|adicional|no checkout|add-?on/i;
+const FORMAS_QUE_NAO_RECEBEM_ANEXO = ['bump', 'popup', 'anuncio', 'rotador', 'link'];
+const TIPOS_DE_POPUP = ['saida', 'captura', 'outro'];
+function conferirAnexos(ficha, erros) {
+  const funil = ehObjeto(ficha.funil) ? ficha.funil : {};
+  const etapas = comoLista(funil.etapas).filter(e => ehObjeto(e) && typeof e.id === 'string');
+  const porId = Object.fromEntries(etapas.map(e => [e.id, e]));
+  const funilDe = {};
+  comoLista(funil.funis).forEach(f => comoLista(f && f.etapas).forEach(id => { funilDe[id] = f.numero; }));
+  const formatoDoBump = 'Order bump é { "id": "OB1", "forma": "bump", "dentroDe": "<id da etapa onde a caixa aparece>", "nome": "...", "preco": "R$ 17", "imagens": ["<print da caixa>"], "promessa": { "fraseLiteral": "<texto da caixa>" } }, sem ligação';
+  etapas.filter(e => e.forma === 'bump' || e.forma === 'popup').forEach(anexo => {
+    const qual = anexo.forma === 'bump' ? 'order bump' : 'pop-up';
+    const onde = `funil.json: etapa ${anexo.id} (${qual})`;
+    if (anexo.dentroDe === undefined && anexo.checkout !== undefined) { erros.push(`${onde}: o campo agora se chama "dentroDe" (a etapa onde ${qual === 'order bump' ? 'a caixa' : 'ele'} aparece). Troque "checkout": "${anexo.checkout}" por "dentroDe": "${anexo.checkout}".`); return; }
+    const dona = porId[anexo.dentroDe];
+    if (!dona || FORMAS_QUE_NAO_RECEBEM_ANEXO.includes(dona.forma)) {
+      erros.push(`${onde}: "dentroDe" ("${anexo.dentroDe || ''}") tem que ser o id da etapa onde ${qual === 'order bump' ? 'a caixa do bump aparece (checkout de qualquer nível ou página de upsell)' : 'o pop-up abre (a página)'}. Não pode ser anúncio, sorteio, link nem outro bump ou pop-up. Mesmo ${qual} em 2 etapas = um para cada etapa.`);
+    } else if (funilDe[anexo.id] !== undefined && funilDe[anexo.id] !== funilDe[anexo.dentroDe]) {
+      erros.push(`${onde}: está no Funil ${funilDe[anexo.id]}, mas a etapa ${anexo.dentroDe} está no Funil ${funilDe[anexo.dentroDe]}. Ponha ${qual === 'order bump' ? 'o bump' : 'o pop-up'} no mesmo funil da etapa onde aparece.`);
+    }
+    if (anexo.forma === 'bump' && !temTexto(anexo.preco)) erros.push(`${onde}: sem "preco". O preço da caixa ("R$ 17") é o que o quadro mostra.`);
+    if (anexo.forma === 'popup') {
+      if (!TIPOS_DE_POPUP.includes(anexo.tipo)) erros.push(`${onde}: "tipo" tem que ser "saida" (intenção de saída: texto e botão), "captura" (pede nome, e-mail...) ou "outro".`);
+      if (!temTexto(anexo.titulo)) erros.push(`${onde}: sem "titulo". Copie o texto principal do pop-up, exatamente como aparece.`);
+      if (anexo.tipo === 'captura' && !comoLista(anexo.campos).some(temTexto)) erros.push(`${onde}: pop-up de captura sem "campos". Liste o que ele pede, na ordem: ["Nome", "E-mail"].`);
+    }
+  });
+  comoLista(funil.ligacoes).forEach((ligacao, i) => {
+    if (!ehObjeto(ligacao)) return;
+    const de = porId[ligacao.de], para = porId[ligacao.para];
+    if ((de && de.forma === 'bump') || (para && para.forma === 'bump')) {
+      erros.push(`funil.json: ligacoes[${i}] (${ligacao.de} → ${ligacao.para}): order bump não tem ligação. Ele mora dentro da etapa onde aparece (campo "dentroDe") e o quadro o desenha embaixo dela. Apague esta ligação.`);
+    } else if (para && para.forma === 'popup') {
+      erros.push(`funil.json: ligacoes[${i}] (${ligacao.de} → ${ligacao.para}): nenhuma ligação chega num pop-up: ele abre dentro da página (campo "dentroDe"). Apague esta ligação; a ligação que SAI do pop-up (para onde o botão leva) pode ficar.`);
+    } else if (de && para && de.forma === 'checkout' && para.forma === 'checkout' && (PARECE_ORDER_BUMP.test(ligacao.rotulo || '')
+      || (!/clique|recusa|upsell|downsell/i.test(ligacao.rotulo || '') && PARECE_ORDER_BUMP.test(para.nome || '')))) {
+      erros.push(`funil.json: ligacoes[${i}] (${ligacao.de} → ${ligacao.para}): ${ligacao.para} parece um ORDER BUMP (caixa de adicionar dentro do checkout), não um passo depois do checkout. ${formatoDoBump}. Se for mesmo uma oferta de 1 clique DEPOIS do pagamento (upsell), troque o rótulo para "1 clique".`);
+    }
+  });
+}
+
 // ---------- 3d. Criativos sem midia guardada (video apagado, nunca baixado) ----------
 // Valem: o cartao compacto mostra os dados salvos. So nao pode ficar vazio, e "tipo" (o que era) tem valor fechado.
 function conferirCriativosSemMidia(ficha, erros) {
@@ -479,6 +530,7 @@ function conferirFicha(ficha, pastaDoCaso) {
   conferirPortasParalelas(f, erros);
   conferirCriativosSemMidia(f, erros);
   conferirCloaker(f, erros);
+  conferirAnexos(f, erros);
   conferirTrocasDeNome(f, erros);
   conferirAnotacoes(f, erros, avisos);
   return { erros, avisos };
